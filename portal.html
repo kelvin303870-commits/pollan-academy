@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pollan Academy | Cổng phụ huynh và giáo viên</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#153F27">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="portal.css">
+</head>
+<body class="portal">
+  <a class="skip-link" href="#app">Bỏ qua, đến nội dung chính</a>
+
+  <header class="site-header is-scrolled">
+    <div class="container header-inner">
+      <a class="brand" href="index.html" aria-label="Pollan Academy">
+        <img class="brand-mark" src="img/logo-mark-128.png" width="48" height="48" alt="">
+        <span class="brand-name">Pollan<span class="brand-sub" data-t="portal.sub">Cổng thông tin</span></span>
+      </a>
+      <div class="header-actions">
+        <div class="lang-switch" role="group" aria-label="Ngôn ngữ / Language">
+          <button type="button" data-lang="vi" aria-pressed="true"><abbr title="Tiếng Việt">VI</abbr></button>
+          <button type="button" data-lang="en" aria-pressed="false"><abbr title="English">EN</abbr></button>
+        </div>
+        <button type="button" class="btn btn-ghost btn-sm" id="logout" hidden data-t="logout">Đăng xuất</button>
+      </div>
+    </div>
+  </header>
+
+  <main id="app" class="container portal-main" tabindex="-1" aria-live="polite">
+    <p class="note" data-t="loading">Đang tải…</p>
+    <noscript><p>Cổng thông tin cần bật JavaScript. / The portal needs JavaScript turned on.</p></noscript>
+  </main>
+
+  <footer class="portal-footer container">
+    <p><a href="index.html" data-t="backHome">← Về trang chủ Pollan Academy</a></p>
+    <p><span data-t="help">Cần giúp đỡ? Gọi hoặc nhắn Zalo</span> <a href="tel:+84975795446">0975 795 446</a></p>
+  </footer>
+
+  <script type="module" src="portal.js"></script>
+</body>
+</html>

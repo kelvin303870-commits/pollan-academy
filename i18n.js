@@ -14,6 +14,7 @@ window.POLLAN_EN = {
   "nav.stories": "Stories",
   "nav.faq": "FAQ",
   "nav.contact": "Contact",
+  "nav.login": "Log in",
   "nav.menu": "Open menu",
   "nav.menuClose": "Close menu",
   "lang.label": "Language",
