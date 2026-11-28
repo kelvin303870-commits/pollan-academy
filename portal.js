@@ -33,7 +33,7 @@ const TEXT = {
     'auth.trust': 'Thông tin của học viên chỉ hiển thị với phụ huynh và giáo viên của lớp đó.',
     'auth.zalo': 'Cần giúp đỡ? Nhắn Zalo cho trung tâm', 'pw.show': 'Hiện mật khẩu', 'pw.hide': 'Ẩn mật khẩu',
     phone: 'Số điện thoại', password: 'Mật khẩu', fullName: 'Tên hiển thị',
-    'pw.hint': 'Ít nhất 8 ký tự', 'name.hint': 'Tên trung tâm sẽ dùng để gọi bạn, ví dụ: Cô Lan, Chị Phương (mẹ bé An)',
+    'pw.hint': 'Ít nhất 8 ký tự', 'name.hint': 'Tên trung tâm sẽ dùng để gọi bạn, ví dụ: Cô Lan, Chị Phương (mẹ bé An). Muốn đổi sau này, hãy nhắn trung tâm.',
     'name.edit': 'Đổi tên hiển thị', 'name.saved': 'Đã đổi tên thành {name}.',
     'acc.rename': 'Đổi tên', 'acc.renameTitle': 'Đổi tên hiển thị của {name}',
     'acc.renameHint': 'Tên mọi người sẽ thấy trong cổng, ví dụ: Cô Lan, Chị Phương (mẹ bé An)',
@@ -124,7 +124,7 @@ const TEXT = {
     'auth.trust': 'Student information is only shown to that class’s parents and teachers.',
     'auth.zalo': 'Need help? Message the centre on Zalo', 'pw.show': 'Show password', 'pw.hide': 'Hide password',
     phone: 'Phone number', password: 'Password', fullName: 'Display name',
-    'pw.hint': 'At least 8 characters', 'name.hint': 'The name the centre will call you, for example: Ms Lan, Mrs Phuong (An’s mum)',
+    'pw.hint': 'At least 8 characters', 'name.hint': 'The name the centre will call you, for example: Ms Lan, Mrs Phuong (An’s mum). To change it later, message the centre.',
     'name.edit': 'Change display name', 'name.saved': 'Name changed to {name}.',
     'acc.rename': 'Rename', 'acc.renameTitle': 'Change {name}’s display name',
     'acc.renameHint': 'The name everyone sees in the portal, for example: Ms Lan, Mrs Phuong (An’s mum)',
@@ -314,22 +314,15 @@ function setAlert(el, msg) {
 function pageHead(title, sub) {
   const words = (me.full_name || '?').trim().split(/\s+/);
   const initial = (words[words.length - 1] || '?').charAt(0).toUpperCase();
-  const editName = async () => {
-    const v = await openDialog({ title: t('name.edit'), fields: [dText('name', 'fullName', me.full_name, { min: 2, hint: 'name.hint' })] });
-    if (!v || v.name === me.full_name) return;
-    try {
-      me.full_name = await check(sb.rpc('update_my_name', { new_name: v.name }));
-      toast(t('name.saved', { name: me.full_name }));
-      if (me.role === 'admin') await refreshAdmin(); else rerender();
-    } catch (e) { toast(t('err.generic'), 'bad'); }
-  };
+  // Only the admin changes display names (their own here, anyone's under Accounts).
+  const canRename = me.role === 'admin';
   return h('header', { class: 'page-head' },
     h('span', { class: 'avatar', 'aria-hidden': 'true', text: initial }),
     h('div', { class: 'page-head-main' },
       h('p', { class: 'role-chip', text: t('role.' + me.role) }),
       h('h1', { text: title }),
       sub ? h('p', { class: 'lead', text: sub }) : null,
-      h('button', { type: 'button', class: 'name-edit', onclick: editName }, icon('edit'), t('name.edit'))));
+      canRename ? h('button', { type: 'button', class: 'name-edit', onclick: () => renameAccount(me) }, icon('edit'), t('name.edit')) : null));
 }
 
 function setErr(input, key) {
