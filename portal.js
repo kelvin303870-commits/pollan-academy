@@ -32,8 +32,11 @@ const TEXT = {
     'auth.newTitle': 'Tạo tài khoản mới', 'auth.newSub': 'Dành cho phụ huynh và giáo viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn xem được thông tin.',
     'auth.trust': 'Thông tin của học viên chỉ hiển thị với phụ huynh và giáo viên của lớp đó.',
     'auth.zalo': 'Cần giúp đỡ? Nhắn Zalo cho trung tâm', 'pw.show': 'Hiện mật khẩu', 'pw.hide': 'Ẩn mật khẩu',
-    phone: 'Số điện thoại', password: 'Mật khẩu', fullName: 'Họ và tên',
-    'pw.hint': 'Ít nhất 8 ký tự', 'name.hint': 'Tên phụ huynh hoặc giáo viên',
+    phone: 'Số điện thoại', password: 'Mật khẩu', fullName: 'Tên hiển thị',
+    'pw.hint': 'Ít nhất 8 ký tự', 'name.hint': 'Tên trung tâm sẽ dùng để gọi bạn, ví dụ: Cô Lan, Chị Phương (mẹ bé An)',
+    'name.edit': 'Đổi tên hiển thị', 'name.saved': 'Đã đổi tên thành {name}.',
+    'acc.rename': 'Đổi tên', 'acc.renameTitle': 'Đổi tên hiển thị của {name}',
+    'acc.renameHint': 'Tên mọi người sẽ thấy trong cổng, ví dụ: Cô Lan, Chị Phương (mẹ bé An)',
     'login.btn': 'Đăng nhập', 'signup.btn': 'Tạo tài khoản',
     'login.bad': 'Sai số điện thoại hoặc mật khẩu.',
     'login.forgot': 'Quên mật khẩu? Nhắn Zalo cho trung tâm theo số 0975 795 446 để được đặt lại.',
@@ -120,8 +123,11 @@ const TEXT = {
     'auth.newTitle': 'Create your account', 'auth.newSub': 'For Pollan parents and teachers. The centre approves each account before you can see any information.',
     'auth.trust': 'Student information is only shown to that class’s parents and teachers.',
     'auth.zalo': 'Need help? Message the centre on Zalo', 'pw.show': 'Show password', 'pw.hide': 'Hide password',
-    phone: 'Phone number', password: 'Password', fullName: 'Full name',
-    'pw.hint': 'At least 8 characters', 'name.hint': 'Parent’s or teacher’s name',
+    phone: 'Phone number', password: 'Password', fullName: 'Display name',
+    'pw.hint': 'At least 8 characters', 'name.hint': 'The name the centre will call you, for example: Ms Lan, Mrs Phuong (An’s mum)',
+    'name.edit': 'Change display name', 'name.saved': 'Name changed to {name}.',
+    'acc.rename': 'Rename', 'acc.renameTitle': 'Change {name}’s display name',
+    'acc.renameHint': 'The name everyone sees in the portal, for example: Ms Lan, Mrs Phuong (An’s mum)',
     'login.btn': 'Log in', 'signup.btn': 'Create account',
     'login.bad': 'Wrong phone number or password.',
     'login.forgot': 'Forgot your password? Message the centre on Zalo at 0975 795 446 to reset it.',
@@ -308,12 +314,22 @@ function setAlert(el, msg) {
 function pageHead(title, sub) {
   const words = (me.full_name || '?').trim().split(/\s+/);
   const initial = (words[words.length - 1] || '?').charAt(0).toUpperCase();
+  const editName = async () => {
+    const v = await openDialog({ title: t('name.edit'), fields: [dText('name', 'fullName', me.full_name, { min: 2, hint: 'name.hint' })] });
+    if (!v || v.name === me.full_name) return;
+    try {
+      me.full_name = await check(sb.rpc('update_my_name', { new_name: v.name }));
+      toast(t('name.saved', { name: me.full_name }));
+      if (me.role === 'admin') await refreshAdmin(); else rerender();
+    } catch (e) { toast(t('err.generic'), 'bad'); }
+  };
   return h('header', { class: 'page-head' },
     h('span', { class: 'avatar', 'aria-hidden': 'true', text: initial }),
-    h('div', null,
+    h('div', { class: 'page-head-main' },
       h('p', { class: 'role-chip', text: t('role.' + me.role) }),
       h('h1', { text: title }),
-      sub ? h('p', { class: 'lead', text: sub }) : null));
+      sub ? h('p', { class: 'lead', text: sub }) : null,
+      h('button', { type: 'button', class: 'name-edit', onclick: editName }, icon('edit'), t('name.edit'))));
 }
 
 function setErr(input, key) {
@@ -820,9 +836,9 @@ function openDialog({ title, text, fields = [], okText, danger = false }) {
 const confirmDialog = (title, text, okText) => openDialog({ title, text, okText, danger: true });
 
 let fieldSeq = 0;
-function dText(name, labelKey, value, { required = true, min = 1, max = 80, errKey = 'err.name', placeholder = null } = {}) {
+function dText(name, labelKey, value, { required = true, min = 1, max = 80, errKey = 'err.name', placeholder = null, hint = null } = {}) {
   const input = h('input', { type: 'text', maxlength: String(max), value: value || '', placeholder });
-  return { name, node: field('dlg-' + (++fieldSeq), labelKey, input), value: () => input.value.trim(),
+  return { name, node: field('dlg-' + (++fieldSeq), labelKey, input, hint), value: () => input.value.trim().replace(/\s+/g, ' '),
     validate: () => setErr(input, !required || input.value.trim().length >= min ? null : errKey) };
 }
 function dSelect(name, labelKey, options, { required = true } = {}) {
@@ -927,6 +943,14 @@ function drawAdmin() {
   render(pageHead(t('admin.title'), t('hello', { name: me.full_name })), overview, tabs, body);
 }
 
+/* Rename any account (admin) */
+async function renameAccount(p) {
+  const v = await openDialog({ title: t('acc.renameTitle', { name: p.full_name }), fields: [dText('name', 'fullName', p.full_name, { min: 2, hint: p.id === me.id ? 'name.hint' : 'acc.renameHint' })] });
+  if (!v || v.name === p.full_name) return;
+  if (p.id === me.id) me.full_name = v.name;
+  act(sb.from('profiles').update({ full_name: v.name }).eq('id', p.id), t('name.saved', { name: v.name }));
+}
+
 /* Waiting accounts */
 function adminPending() {
   const list = people('pending').sort((a, b) => a.created_at.localeCompare(b.created_at));
@@ -935,7 +959,8 @@ function adminPending() {
   return h('div', { class: 'card-list' }, list.map((p) => h('article', { class: 'person-card' },
     h('div', { class: 'person' }, avatar(p.full_name),
       h('div', { class: 'person-main' }, h('strong', { text: p.full_name }),
-        h('span', { text: fmtPhone(p.phone) + ' · ' + t('signedUp', { date: fmtDate(p.created_at.slice(0, 10), false) }) }))),
+        h('span', { text: fmtPhone(p.phone) + ' · ' + t('signedUp', { date: fmtDate(p.created_at.slice(0, 10), false) }) })),
+      iconBtn('edit', t('acc.rename'), () => renameAccount(p))),
     h('div', { class: 'person-actions' },
       sBtn('approve.parent', 'btn-primary', () => setRole(p, 'parent', 'approved'), 'check'),
       sBtn('approve.teacher', 'btn-ghost', () => setRole(p, 'teacher', 'approved')),
@@ -1101,7 +1126,8 @@ function adminAccounts() {
       h('div', { class: 'person' }, avatar(p.full_name),
         h('div', { class: 'person-main' },
           h('strong', null, p.full_name, isMe ? h('span', { class: 'you', text: ' ' + t('acc.you') }) : null),
-          h('span', { text: fmtPhone(p.phone) }))),
+          h('span', { text: fmtPhone(p.phone) })),
+        iconBtn('edit', t('acc.rename'), () => renameAccount(p))),
       h('div', { class: 'person-actions' },
         p.role === 'teacher' ? sBtn('acc.makeParent', 'btn-ghost', () => setRole(p, 'parent'), 'swap') : null,
         p.role === 'parent' ? sBtn('acc.makeTeacher', 'btn-ghost', () => setRole(p, 'teacher'), 'swap') : null,
