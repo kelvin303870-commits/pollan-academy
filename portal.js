@@ -57,7 +57,9 @@ const TEXT = {
     present: 'Có mặt', late: 'Đi muộn', absent: 'Vắng',
     'teacher.lead': 'Chọn lớp và ngày, đánh dấu từng học viên rồi bấm Lưu.',
     'teacher.none': 'Bạn chưa được xếp lớp nào. Vui lòng liên hệ trung tâm.',
-    'att.class': 'Lớp', 'att.date': 'Ngày học', 'att.allPresent': 'Tất cả có mặt', 'att.save': 'Lưu điểm danh',
+    'att.class': 'Lớp', 'att.date': 'Ngày học', 'att.allPresent': 'Còn lại: có mặt', 'att.save': 'Lưu điểm danh',
+    'att.today': 'Hôm nay', 'att.prev': 'Ngày trước', 'att.next': 'Ngày sau', 'att.unmarked': 'Chưa đánh dấu',
+    'att.progress': 'Đã đánh dấu {n}/{total}', 'att.discard': 'Bạn chưa lưu điểm danh. Bỏ các thay đổi?',
     'att.saved': 'Đã lưu điểm danh cho {n} học viên.', 'att.pick': 'Chưa đánh dấu học viên nào.',
     'att.noStudents': 'Lớp này chưa có học viên.', 'att.recent': 'Các buổi đã điểm danh', 'att.unsaved': 'Chưa lưu',
     'admin.title': 'Quản lý trung tâm',
@@ -125,7 +127,9 @@ const TEXT = {
     present: 'Present', late: 'Late', absent: 'Absent',
     'teacher.lead': 'Choose a class and date, mark each student, then tap Save.',
     'teacher.none': 'You haven’t been added to a class yet. Please contact the centre.',
-    'att.class': 'Class', 'att.date': 'Lesson date', 'att.allPresent': 'All present', 'att.save': 'Save attendance',
+    'att.class': 'Class', 'att.date': 'Lesson date', 'att.allPresent': 'Rest: present', 'att.save': 'Save attendance',
+    'att.today': 'Today', 'att.prev': 'Previous day', 'att.next': 'Next day', 'att.unmarked': 'Not marked',
+    'att.progress': 'Marked {n} of {total}', 'att.discard': 'You haven’t saved this attendance. Discard your changes?',
     'att.saved': 'Attendance saved for {n} students.', 'att.pick': 'No students marked yet.',
     'att.noStudents': 'This class has no students yet.', 'att.recent': 'Lessons already marked', 'att.unsaved': 'Not saved',
     'admin.title': 'Manage the centre',
@@ -207,6 +211,7 @@ const ICONS = {
   shield: [['path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10' }], ['path', { d: 'm9 12 2 2 4-4' }]],
   message: [['path', { d: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z' }]],
   chevron: [['path', { d: 'm9 18 6-6-6-6' }]],
+  'chevron-left': [['path', { d: 'm15 18-6-6 6-6' }]],
   alert: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4M12 16h.01' }]],
   clock: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 6v6l4 2' }]],
   check: [['path', { d: 'M20 6 9 17l-5-5' }]],
@@ -555,84 +560,151 @@ async function showParent() {
 /* ------------------------------------------------------------------
    Taking attendance (teachers, and the admin for any class)
    ------------------------------------------------------------------ */
+const STATUSES = ['present', 'late', 'absent'];
+const STATUS_ICON = { present: 'check', late: 'clock', absent: 'x' };
+const isoOf = (d) => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+function shiftISO(iso, days) { const [y, m, d] = iso.split('-').map(Number); return isoOf(new Date(y, m - 1, d + days)); }
+function fmtLong(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'vi-VN', { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' }).format(new Date(y, m - 1, d));
+}
+function initialOf(name) { const w = String(name || '?').trim().split(/\s+/); return (w[w.length - 1] || '?').charAt(0).toUpperCase(); }
+
 function attendanceTaker(classes, state = {}) {
   if (!classes.length) return h('div', { class: 'card' }, h('p', { text: t('teacher.none') }));
-  const sel = h('select', null, classes.slice().sort(byName).map((c) => h('option', { value: c.id, text: c.name })));
-  if (state.classId && classes.some((c) => c.id === state.classId)) sel.value = state.classId;
-  const date = h('input', { type: 'date', value: state.date || todayISO() });
-  const list = h('div', { class: 'att-list' });
-  const status = h('p', { class: 'note', role: 'status' });
-  const recent = h('div', { class: 'recent' });
-  const saveBtn = h('button', { type: 'button', class: 'btn btn-primary', text: t('att.save') });
-  const allBtn = h('button', { type: 'button', class: 'btn btn-ghost', text: t('att.allPresent') });
+  const sorted = classes.slice().sort(byName);
+  if (!state.classId || !sorted.some((c) => c.id === state.classId)) state.classId = sorted[0].id;
+  if (!state.date) state.date = todayISO();
+
   let students = [];
+  let dirty = false;
+
+  const classPicker = h('div', { class: 'class-pills', role: 'radiogroup', 'aria-label': t('att.class') });
+  const dayLabel = h('h3', { class: 'day-label' });
+  const todayBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('att.today') });
+  const date = h('input', { type: 'date', class: 'date-input', 'aria-label': t('att.date') });
+  const prevBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.prev') }, icon('chevron-left'));
+  const nextBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.next') }, icon('chevron'));
+  const summary = h('div', { class: 'att-summary', 'aria-live': 'polite' });
+  const allBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('att.allPresent') });
+  const list = h('div', { class: 'att-list' });
+  const progress = h('strong', { class: 'att-progress' });
+  const status = h('span', { class: 'att-status', role: 'status' });
+  const saveBtn = h('button', { type: 'button', class: 'btn btn-light', text: t('att.save') });
+  const bar = h('div', { class: 'att-bar' }, h('div', { class: 'att-bar-text' }, progress, status), saveBtn);
+  const recent = h('ul', { class: 'recent-list' });
+
+  const okToLeave = () => !dirty || confirm(t('att.discard'));
+  function go(classId, iso) {
+    if ((classId === state.classId && iso === state.date) || !okToLeave()) { date.value = state.date; return; }
+    state.classId = classId; state.date = iso;
+    load();
+  }
+
+  function drawHeader() {
+    classPicker.replaceChildren(...sorted.map((c) => h('button', {
+      type: 'button', role: 'radio', class: 'pill', 'aria-checked': String(c.id === state.classId),
+      onclick: () => go(c.id, state.date),
+    }, c.name)));
+    dayLabel.textContent = fmtLong(state.date);
+    date.value = state.date;
+    todayBtn.hidden = state.date === todayISO();
+  }
+
+  function picked(s) { const r = list.querySelector(`input[name="st-${s.id}"]:checked`); return r ? r.value : null; }
+
+  function refreshCounts() {
+    const n = { present: 0, late: 0, absent: 0 };
+    let marked = 0;
+    students.forEach((s) => { const v = picked(s); if (v) { n[v]++; marked++; } });
+    list.querySelectorAll('.att-row').forEach((row) => { row.dataset.status = picked({ id: row.dataset.id }) || ''; });
+    summary.replaceChildren(
+      ...STATUSES.map((st) => h('span', { class: 'sum sum-' + st }, icon(STATUS_ICON[st]), `${t(st)} ${n[st]}`)),
+      h('span', { class: 'sum sum-unmarked' }, `${t('att.unmarked')} ${students.length - marked}`));
+    progress.textContent = t('att.progress', { n: marked, total: students.length });
+    bar.hidden = !students.length;
+  }
+
+  function setStatus(key, kind, vars) { status.textContent = key ? t(key, vars) : ''; status.dataset.kind = kind || ''; }
+
+  function onMark() { dirty = true; setStatus('att.unsaved', 'wait'); refreshCounts(); }
 
   async function load() {
-    state.classId = sel.value; state.date = date.value;
-    status.textContent = ''; status.className = 'note';
+    dirty = false;
+    drawHeader();
+    setStatus('');
     list.replaceChildren(h('p', { class: 'note', text: t('loading') }));
     try {
       const [cs, marks, hist] = await Promise.all([
-        check(sb.from('class_students').select('student_id, students(id, full_name, active)').eq('class_id', sel.value)),
-        check(sb.from('attendance').select('student_id, status').eq('class_id', sel.value).eq('lesson_date', date.value)),
-        check(sb.from('attendance').select('lesson_date, status').eq('class_id', sel.value).order('lesson_date', { ascending: false }).limit(500)),
+        check(sb.from('class_students').select('student_id, students(id, full_name, active)').eq('class_id', state.classId)),
+        check(sb.from('attendance').select('student_id, status').eq('class_id', state.classId).eq('lesson_date', state.date)),
+        check(sb.from('attendance').select('lesson_date, status').eq('class_id', state.classId).order('lesson_date', { ascending: false }).limit(1000)),
       ]);
       students = cs.map((r) => r.students).filter((s) => s && s.active).sort(byName);
       const mark = Object.fromEntries(marks.map((m) => [m.student_id, m.status]));
-      if (!students.length) { list.replaceChildren(h('p', { class: 'note', text: t('att.noStudents') })); }
-      else {
-        list.replaceChildren(...students.map((s) => h('div', { class: 'att-row' },
-          h('span', { class: 'name', text: s.full_name }),
-          h('div', { class: 'seg', role: 'radiogroup', 'aria-label': s.full_name },
-            ['present', 'late', 'absent'].map((st) => h('label', null,
-              h('input', { type: 'radio', name: 'st-' + s.id, value: st, checked: mark[s.id] === st, onchange: () => { status.textContent = t('att.unsaved'); status.className = 'note'; } }),
-              h('span', { text: t(st) })))))));
-      }
+      if (!students.length) list.replaceChildren(h('p', { class: 'note', text: t('att.noStudents') }));
+      else list.replaceChildren(...students.map((s) => h('div', { class: 'att-row', 'data-id': s.id },
+        h('span', { class: 'mini-avatar', 'aria-hidden': 'true', text: initialOf(s.full_name) }),
+        h('span', { class: 'name', id: 'n-' + s.id, text: s.full_name }),
+        h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'n-' + s.id },
+          STATUSES.map((st) => h('label', { class: 'seg-' + st, title: t(st) },
+            h('input', { type: 'radio', name: 'st-' + s.id, value: st, checked: mark[s.id] === st, onchange: onMark }),
+            icon(STATUS_ICON[st]),
+            h('span', { class: 'visually-hidden', text: t(st) })))))));
+      refreshCounts();
+
       const byDate = {};
       hist.forEach((r) => { (byDate[r.lesson_date] = byDate[r.lesson_date] || { present: 0, late: 0, absent: 0 })[r.status]++; });
-      const dates = Object.keys(byDate).slice(0, 12);
-      recent.replaceChildren(...dates.map((d) => h('button', { type: 'button', onclick: () => { date.value = d; load(); } },
-        fmtDate(d), h('small', { text: `${t('present')} ${byDate[d].present} · ${t('late')} ${byDate[d].late} · ${t('absent')} ${byDate[d].absent}` }))));
+      const dates = Object.keys(byDate).slice(0, 10);
+      recent.replaceChildren(...(dates.length ? dates.map((d) => h('li', null,
+        h('button', { type: 'button', class: 'recent-item', 'aria-current': d === state.date ? 'date' : null, onclick: () => go(state.classId, d) },
+          h('span', { class: 'recent-date', text: fmtDate(d) }),
+          h('span', { class: 'recent-counts' }, STATUSES.map((st) => h('span', { class: 'mini mini-' + st, title: t(st) }, icon(STATUS_ICON[st]), String(byDate[d][st]))))))) :
+        [h('li', { class: 'note', text: t('parent.noLessons') })]));
     } catch (e) {
       list.replaceChildren(h('p', { class: 'note bad', text: t('err.generic') }));
     }
   }
 
   allBtn.addEventListener('click', () => {
-    list.querySelectorAll('input[value="present"]').forEach((r) => { r.checked = true; });
-    status.textContent = t('att.unsaved'); status.className = 'note';
+    let changed = false;
+    students.forEach((s) => {
+      if (!picked(s)) { const r = list.querySelector(`input[name="st-${s.id}"][value="present"]`); if (r) { r.checked = true; changed = true; } }
+    });
+    if (changed) onMark();
   });
 
   saveBtn.addEventListener('click', async () => {
-    const rows = students.map((s) => {
-      const picked = list.querySelector(`input[name="st-${s.id}"]:checked`);
-      return picked ? { class_id: sel.value, student_id: s.id, lesson_date: date.value, status: picked.value } : null;
-    }).filter(Boolean);
-    if (!rows.length) { status.textContent = t('att.pick'); status.className = 'note bad'; return; }
+    const rows = students.map((s) => { const v = picked(s); return v ? { class_id: state.classId, student_id: s.id, lesson_date: state.date, status: v } : null; }).filter(Boolean);
+    if (!rows.length) { setStatus('att.pick', 'bad'); return; }
     busy(saveBtn, true);
     try {
       await check(sb.from('attendance').upsert(rows, { onConflict: 'class_id,student_id,lesson_date' }));
-      status.textContent = t('att.saved', { n: rows.length }); status.className = 'note ok';
       busy(saveBtn, false);
-      const keep = status.textContent;
       await load();
-      status.textContent = keep; status.className = 'note ok';
+      setStatus('att.saved', 'ok', { n: rows.length });
     } catch (e) {
       busy(saveBtn, false);
-      status.textContent = t('err.generic'); status.className = 'note bad';
+      setStatus('err.generic', 'bad');
     }
   });
 
-  sel.addEventListener('change', load);
-  date.addEventListener('change', load);
+  date.addEventListener('change', () => { if (date.value) go(state.classId, date.value); });
+  prevBtn.addEventListener('click', () => go(state.classId, shiftISO(state.date, -1)));
+  nextBtn.addEventListener('click', () => go(state.classId, shiftISO(state.date, 1)));
+  todayBtn.addEventListener('click', () => go(state.classId, todayISO()));
   load();
 
-  return h('section', { class: 'card' },
-    h('div', { class: 'row' }, field('att-class', 'att.class', sel), field('att-date', 'att.date', date)),
+  return h('section', { class: 'card att-card' },
+    h('p', { class: 'label', text: t('att.class') }),
+    classPicker,
+    h('div', { class: 'att-day' }, dayLabel, todayBtn),
+    h('div', { class: 'date-row' }, prevBtn, date, nextBtn),
+    summary,
+    h('div', { class: 'att-tools' }, allBtn),
     list,
-    h('div', { class: 'actions' }, allBtn, saveBtn),
-    status,
-    h('h3', { style: 'margin-top:1.5rem', text: t('att.recent') }),
+    bar,
+    h('h3', { class: 'recent-title', text: t('att.recent') }),
     recent);
 }
 
