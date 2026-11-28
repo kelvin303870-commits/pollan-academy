@@ -61,6 +61,8 @@ const TEXT = {
     'class.namePh': 'Kids Movers A2', 'class.schedulePh': 'Thứ Ba và Thứ Năm, 17:30 – 18:45',
     'class.none': 'Chưa có lớp nào. Thêm lớp đầu tiên ở trên.',
     'class.teachers': 'Giáo viên', 'class.students': 'Học viên', 'class.delete': 'Xoá lớp',
+    'class.edit': 'Đổi tên / lịch học', 'class.newName': 'Tên lớp mới:', 'class.newSchedule': 'Lịch học (để trống nếu không cần):',
+    'student.edit': 'Sửa tên', 'student.newName': 'Họ tên mới của học viên:',
     'class.deleteQ': 'Xoá lớp "{name}"? Toàn bộ điểm danh của lớp này cũng sẽ bị xoá.',
     addTeacher: 'Thêm giáo viên…', addStudent: 'Thêm học viên…', addParent: 'Thêm phụ huynh…', add: 'Thêm',
     remove: 'Bỏ {name}', none: 'Chưa có',
@@ -119,6 +121,8 @@ const TEXT = {
     'class.namePh': 'Kids Movers A2', 'class.schedulePh': 'Tue and Thu, 17:30 – 18:45',
     'class.none': 'No classes yet. Add the first one above.',
     'class.teachers': 'Teachers', 'class.students': 'Students', 'class.delete': 'Delete class',
+    'class.edit': 'Rename / schedule', 'class.newName': 'New class name:', 'class.newSchedule': 'Schedule (leave empty if not needed):',
+    'student.edit': 'Edit name', 'student.newName': 'New name for the student:',
     'class.deleteQ': 'Delete the class "{name}"? All its attendance will be deleted too.',
     addTeacher: 'Add teacher…', addStudent: 'Add student…', addParent: 'Add parent…', add: 'Add',
     remove: 'Remove {name}', none: 'None yet',
@@ -644,6 +648,13 @@ function adminClasses() {
       addPicker('addStudent', db.students.filter((s) => !sIds.includes(s.id)).sort(byName).map((s) => [s.id, s.full_name]),
         (id) => act(sb.from('class_students').insert({ class_id: c.id, student_id: id }))),
       h('div', { class: 'actions' },
+        h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('class.edit'), onclick: () => {
+          const n = prompt(t('class.newName'), c.name);
+          if (n == null || !n.trim()) return;
+          const s = prompt(t('class.newSchedule'), c.schedule || '');
+          if (s == null) return;
+          act(sb.from('classes').update({ name: n.trim().slice(0, 80), schedule: s.trim().slice(0, 120) }).eq('id', c.id));
+        } }),
         h('button', { type: 'button', class: 'btn btn-danger btn-sm', text: t('class.delete'), onclick: () => {
           if (confirm(t('class.deleteQ', { name: c.name }))) act(sb.from('classes').delete().eq('id', c.id));
         } })));
@@ -683,6 +694,11 @@ function adminStudents() {
       addPicker('addParent', parents.filter((p) => !pIds.includes(p.id)).map((p) => [p.id, personLabel(p)]),
         (id) => act(sb.from('student_parents').insert({ student_id: s.id, parent_id: id }))),
       h('div', { class: 'actions' },
+        h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('student.edit'), onclick: () => {
+          const n = prompt(t('student.newName'), s.full_name);
+          if (n == null || n.trim().length < 2) return;
+          act(sb.from('students').update({ full_name: n.trim().slice(0, 80) }).eq('id', s.id));
+        } }),
         h('button', { type: 'button', class: 'btn btn-danger btn-sm', text: t('student.delete'), onclick: () => {
           if (confirm(t('student.deleteQ', { name: s.full_name }))) act(sb.from('students').delete().eq('id', s.id));
         } })));
