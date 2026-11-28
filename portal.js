@@ -23,6 +23,15 @@ const TEXT = {
     'auth.title': 'Cổng phụ huynh và giáo viên',
     'auth.lead': 'Phụ huynh xem điểm danh của con. Giáo viên điểm danh lớp mình dạy.',
     'auth.login': 'Đăng nhập', 'auth.signup': 'Tạo tài khoản',
+    'auth.eyebrow': 'Cổng phụ huynh và giáo viên',
+    'auth.heroTitle': 'Theo dõi việc học của con sau mỗi buổi học.',
+    'auth.p1': 'Xem con có mặt, đi muộn hay vắng ở từng buổi',
+    'auth.p2': 'Giáo viên điểm danh nhanh ngay trên điện thoại',
+    'auth.p3': 'Chỉ người được trung tâm duyệt mới xem được',
+    'auth.welcome': 'Chào mừng bạn trở lại', 'auth.welcomeSub': 'Đăng nhập bằng số điện thoại bạn đã đăng ký.',
+    'auth.newTitle': 'Tạo tài khoản mới', 'auth.newSub': 'Dành cho phụ huynh và giáo viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn xem được thông tin.',
+    'auth.trust': 'Thông tin của học viên chỉ hiển thị với phụ huynh và giáo viên của lớp đó.',
+    'auth.zalo': 'Cần giúp đỡ? Nhắn Zalo cho trung tâm', 'pw.show': 'Hiện mật khẩu', 'pw.hide': 'Ẩn mật khẩu',
     phone: 'Số điện thoại', password: 'Mật khẩu', fullName: 'Họ và tên',
     'pw.hint': 'Ít nhất 8 ký tự', 'name.hint': 'Tên phụ huynh hoặc giáo viên',
     'login.btn': 'Đăng nhập', 'signup.btn': 'Tạo tài khoản',
@@ -83,6 +92,15 @@ const TEXT = {
     'auth.title': 'Parent and teacher portal',
     'auth.lead': 'Parents see their child’s attendance. Teachers take attendance for their classes.',
     'auth.login': 'Log in', 'auth.signup': 'Create account',
+    'auth.eyebrow': 'Parent and teacher portal',
+    'auth.heroTitle': 'Follow your child’s learning, lesson by lesson.',
+    'auth.p1': 'See if your child was present, late or absent at every lesson',
+    'auth.p2': 'Teachers take attendance in seconds on their phone',
+    'auth.p3': 'Only people approved by the centre can see it',
+    'auth.welcome': 'Welcome back', 'auth.welcomeSub': 'Log in with the phone number you signed up with.',
+    'auth.newTitle': 'Create your account', 'auth.newSub': 'For Pollan parents and teachers. The centre approves each account before you can see any information.',
+    'auth.trust': 'Student information is only shown to that class’s parents and teachers.',
+    'auth.zalo': 'Need help? Message the centre on Zalo', 'pw.show': 'Show password', 'pw.hide': 'Hide password',
     phone: 'Phone number', password: 'Password', fullName: 'Full name',
     'pw.hint': 'At least 8 characters', 'name.hint': 'Parent’s or teacher’s name',
     'login.btn': 'Log in', 'signup.btn': 'Create account',
@@ -178,14 +196,79 @@ function render(...nodes) {
   app.replaceChildren(...nodes);
 }
 
-function field(id, labelKey, input, hintKey) {
+/* Icons (Lucide-style outlines), drawn from fixed shapes, never from data */
+const SVG_NS = 'http://www.w3.org/2000/svg';
+const ICONS = {
+  phone: [['path', { d: 'M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z' }]],
+  lock: [['rect', { x: 3, y: 11, width: 18, height: 11, rx: 2 }], ['path', { d: 'M7 11V7a5 5 0 0 1 10 0v4' }]],
+  user: [['path', { d: 'M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2' }], ['circle', { cx: 12, cy: 7, r: 4 }]],
+  users: [['path', { d: 'M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2' }], ['circle', { cx: 9, cy: 7, r: 4 }], ['path', { d: 'M22 21v-2a4 4 0 0 0-3-3.87' }], ['path', { d: 'M16 3.13a4 4 0 0 1 0 7.75' }]],
+  eye: [['path', { d: 'M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z' }], ['circle', { cx: 12, cy: 12, r: 3 }]],
+  'eye-off': [['path', { d: 'M9.88 9.88a3 3 0 1 0 4.24 4.24' }], ['path', { d: 'M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68' }], ['path', { d: 'M6.61 6.61A13.53 13.53 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61' }], ['path', { d: 'M2 2l20 20' }]],
+  calendar: [['rect', { x: 3, y: 4, width: 18, height: 18, rx: 2 }], ['path', { d: 'M16 2v4M8 2v4M3 10h18' }], ['path', { d: 'm9 16 2 2 4-4' }]],
+  shield: [['path', { d: 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10' }], ['path', { d: 'm9 12 2 2 4-4' }]],
+  message: [['path', { d: 'M7.9 20A9 9 0 1 0 4 16.1L2 22Z' }]],
+  chevron: [['path', { d: 'm9 18 6-6-6-6' }]],
+  alert: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4M12 16h.01' }]],
+  clock: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 6v6l4 2' }]],
+  check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+  x: [['path', { d: 'M18 6 6 18M6 6l12 12' }]],
+};
+function icon(name, cls) {
+  const svg = document.createElementNS(SVG_NS, 'svg');
+  svg.setAttribute('viewBox', '0 0 24 24');
+  svg.setAttribute('class', 'ico' + (cls ? ' ' + cls : ''));
+  svg.setAttribute('aria-hidden', 'true');
+  svg.setAttribute('focusable', 'false');
+  (ICONS[name] || []).forEach(([tag, attrs]) => {
+    const el = document.createElementNS(SVG_NS, tag);
+    Object.entries(attrs).forEach(([k, v]) => el.setAttribute(k, v));
+    svg.append(el);
+  });
+  return svg;
+}
+
+function field(id, labelKey, input, hintKey, iconName, trailing) {
   input.id = id;
   const err = h('p', { class: 'err', id: id + '-err' });
   input.setAttribute('aria-describedby', (hintKey ? id + '-hint ' : '') + id + '-err');
+  const control = iconName || trailing
+    ? h('div', { class: 'input-wrap' + (iconName ? ' has-icon' : '') + (trailing ? ' has-trail' : '') },
+        iconName ? icon(iconName, 'input-icon') : null, input, trailing)
+    : input;
   return h('div', { class: 'field' },
     h('label', { for: id, text: t(labelKey) }),
     hintKey ? h('p', { class: 'hint', id: id + '-hint', text: t(hintKey) }) : null,
-    input, err);
+    control, err);
+}
+
+function pwToggle(input) {
+  const btn = h('button', { type: 'button', class: 'pw-toggle', 'aria-pressed': 'false', 'aria-label': t('pw.show') }, icon('eye'));
+  btn.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    btn.setAttribute('aria-pressed', String(show));
+    btn.setAttribute('aria-label', t(show ? 'pw.hide' : 'pw.show'));
+    btn.replaceChildren(icon(show ? 'eye-off' : 'eye'));
+  });
+  return btn;
+}
+
+function setAlert(el, msg) {
+  el.replaceChildren();
+  el.hidden = !msg;
+  if (msg) el.append(icon('alert'), h('span', { text: msg }));
+}
+
+function pageHead(title, sub) {
+  const words = (me.full_name || '?').trim().split(/\s+/);
+  const initial = (words[words.length - 1] || '?').charAt(0).toUpperCase();
+  return h('header', { class: 'page-head' },
+    h('span', { class: 'avatar', 'aria-hidden': 'true', text: initial }),
+    h('div', null,
+      h('p', { class: 'role-chip', text: t('role.' + me.role) }),
+      h('h1', { text: title }),
+      sub ? h('p', { class: 'lead', text: sub }) : null));
 }
 
 function setErr(input, key) {
@@ -220,8 +303,8 @@ const badge = (status) => h('span', { class: 'badge badge-' + status, text: t(st
 
 function busy(btn, on) {
   if (!btn) return;
-  if (on) { btn.dataset.label = btn.textContent; btn.textContent = t('working'); btn.disabled = true; }
-  else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; }
+  if (on) { btn.dataset.label = btn.textContent; btn.textContent = t('working'); btn.disabled = true; btn.classList.add('is-busy'); btn.setAttribute('aria-busy', 'true'); }
+  else { btn.textContent = btn.dataset.label || btn.textContent; btn.disabled = false; btn.classList.remove('is-busy'); btn.removeAttribute('aria-busy'); }
 }
 
 async function check(promise) {
@@ -268,6 +351,7 @@ async function routeForUser(userId) {
     return showAuth();
   }
   logoutBtn.hidden = false;
+  document.body.classList.remove('is-auth');
   if (me.role === 'admin') return showAdmin();
   if (me.role === 'teacher') return showTeacher();
   if (me.role === 'parent') return showParent();
@@ -287,34 +371,70 @@ logoutBtn.addEventListener('click', async () => {
 function showAuth(tab = 'login') {
   rerender = () => showAuth(tab);
   logoutBtn.hidden = true;
-  const tabs = h('div', { class: 'tabs', role: 'tablist' },
-    h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'login'), onclick: () => showAuth('login'), text: t('auth.login') }),
-    h('button', { type: 'button', role: 'tab', 'aria-selected': String(tab === 'signup'), onclick: () => showAuth('signup'), text: t('auth.signup') }));
-  render(h('div', { class: 'card card-narrow' },
-    h('h1', { text: t('auth.title') }),
-    h('p', { class: 'lead', text: t('auth.lead') }),
-    tabs,
-    tab === 'login' ? loginForm() : signupForm()));
+  document.body.classList.add('is-auth');
+  const isLogin = tab === 'login';
+
+  const switchTo = (next) => { if (next === tab) return; showAuth(next); document.getElementById('tab-' + next).focus(); };
+  const tabBtn = (id, key) => h('button', {
+    type: 'button', role: 'tab', id: 'tab-' + id, 'aria-controls': 'auth-form',
+    'aria-selected': String(tab === id), tabindex: tab === id ? '0' : '-1',
+    onclick: () => switchTo(id), text: t(key),
+  });
+  const tabs = h('div', { class: 'segmented', role: 'tablist', 'aria-label': t('auth.eyebrow') },
+    tabBtn('login', 'auth.login'), tabBtn('signup', 'auth.signup'));
+  tabs.addEventListener('keydown', (e) => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowLeft' || e.key === 'Home' || e.key === 'End') {
+      e.preventDefault();
+      switchTo(isLogin ? 'signup' : 'login');
+    }
+  });
+
+  const hero = h('aside', { class: 'auth-hero' },
+    h('img', {
+      class: 'auth-photo', src: 'img/teacher-1000.webp', srcset: 'img/teacher-600.webp 600w, img/teacher-1000.webp 1000w',
+      sizes: '(max-width: 899px) 100vw, 50vw', width: '1000', height: '750', alt: '', decoding: 'async', fetchpriority: 'high',
+    }),
+    h('div', { class: 'auth-hero-inner' },
+      h('p', { class: 'eyebrow' }, icon('shield'), t('auth.eyebrow')),
+      h('h1', { class: 'auth-title', text: t('auth.heroTitle') }),
+      h('ul', { class: 'auth-points' }, [['calendar', 'auth.p1'], ['users', 'auth.p2'], ['lock', 'auth.p3']].map(([i, k]) =>
+        h('li', null, h('span', { class: 'pt-ico' }, icon(i)), h('span', { text: t(k) }))))));
+
+  const panel = h('section', { class: 'auth-panel', 'aria-labelledby': 'auth-heading' },
+    h('div', { class: 'auth-card' },
+      h('h2', { id: 'auth-heading', text: t(isLogin ? 'auth.welcome' : 'auth.newTitle') }),
+      h('p', { class: 'auth-sub', text: t(isLogin ? 'auth.welcomeSub' : 'auth.newSub') }),
+      tabs,
+      h('div', { id: 'auth-form', role: 'tabpanel', 'aria-labelledby': 'tab-' + tab }, isLogin ? loginForm() : signupForm()),
+      h('p', { class: 'trust' }, icon('shield'), h('span', { text: t('auth.trust') }))),
+    h('a', { class: 'help-card', href: 'https://zalo.me/0975795446', target: '_blank', rel: 'noopener' },
+      h('span', { class: 'help-ico' }, icon('message')),
+      h('span', null, h('strong', { text: t('auth.zalo') }), h('small', { text: '0975 795 446' })),
+      icon('chevron', 'arrow')));
+
+  render(h('div', { class: 'auth' }, hero, panel));
 }
 
 function loginForm() {
   const phone = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '0912 345 678', required: true });
   const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true });
-  const status = h('p', { class: 'note bad', role: 'alert' });
+  const status = h('div', { class: 'alert', role: 'alert', hidden: true });
   const btn = h('button', { type: 'submit', class: 'btn btn-primary btn-block', text: t('login.btn') });
   const form = h('form', { novalidate: true },
-    field('l-phone', 'phone', phone), field('l-pw', 'password', pw), btn, status,
-    h('p', { class: 'note', style: 'margin-top:1rem', text: t('login.forgot') }));
+    field('l-phone', 'phone', phone, null, 'phone'),
+    field('l-pw', 'password', pw, null, 'lock', pwToggle(pw)),
+    btn, status,
+    h('p', { class: 'forgot', text: t('login.forgot') }));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    status.textContent = '';
+    setAlert(status, '');
     const p = normalisePhone(phone.value);
     const ok = [setErr(phone, phoneOk(p) ? null : 'err.phone'), setErr(pw, pw.value ? null : 'err.password')].every(Boolean);
-    if (!ok) return;
+    if (!ok) { (phoneOk(p) ? pw : phone).focus(); return; }
     busy(btn, true);
     const { data, error } = await sb.auth.signInWithPassword({ email: p + '@' + EMAIL_DOMAIN, password: pw.value });
     busy(btn, false);
-    if (error) { status.textContent = /fetch|network/i.test(error.message) ? t('err.network') : t('login.bad'); return; }
+    if (error) { setAlert(status, /fetch|network/i.test(error.message) ? t('err.network') : t('login.bad')); return; }
     await routeForUser(data.user.id);
     app.focus();
   });
@@ -327,17 +447,17 @@ function signupForm() {
   const pw = h('input', { type: 'password', autocomplete: 'new-password', required: true, minlength: '8' });
   const consent = h('input', { type: 'checkbox', id: 's-consent' });
   const consentErr = h('p', { class: 'err', id: 's-consent-err' });
-  const status = h('p', { class: 'note bad', role: 'alert' });
+  const status = h('div', { class: 'alert', role: 'alert', hidden: true });
   const btn = h('button', { type: 'submit', class: 'btn btn-primary btn-block', text: t('signup.btn') });
   const form = h('form', { novalidate: true },
-    field('s-name', 'fullName', name, 'name.hint'),
-    field('s-phone', 'phone', phone),
-    field('s-pw', 'password', pw, 'pw.hint'),
+    field('s-name', 'fullName', name, 'name.hint', 'user'),
+    field('s-phone', 'phone', phone, null, 'phone'),
+    field('s-pw', 'password', pw, 'pw.hint', 'lock', pwToggle(pw)),
     h('div', { class: 'field' }, h('label', { class: 'check', for: 's-consent' }, consent, h('span', { text: t('consent') })), consentErr),
     btn, status);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
-    status.textContent = '';
+    setAlert(status, '');
     const p = normalisePhone(phone.value);
     const n = name.value.trim();
     const ok = [
@@ -346,7 +466,7 @@ function signupForm() {
       setErr(pw, pw.value.length >= 8 ? null : 'err.password'),
       setErr(consent, consent.checked ? null : 'err.consent'),
     ].every(Boolean);
-    if (!ok) return;
+    if (!ok) { const first = form.querySelector('[aria-invalid="true"]'); if (first) first.focus(); return; }
     busy(btn, true);
     let res;
     try {
@@ -356,12 +476,12 @@ function signupForm() {
         body: JSON.stringify({ phone: p, full_name: n, password: pw.value, consent: true }),
       });
     } catch (err) {
-      busy(btn, false); status.textContent = t('err.network'); return;
+      busy(btn, false); setAlert(status, t('err.network')); return;
     }
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
       busy(btn, false);
-      status.textContent = body.error === 'exists' ? t('err.exists') : body.error === 'phone' ? t('err.phone') : t('err.generic');
+      setAlert(status, body.error === 'exists' ? t('err.exists') : body.error === 'phone' ? t('err.phone') : t('err.generic'));
       return;
     }
     const { data, error } = await sb.auth.signInWithPassword({ email: p + '@' + EMAIL_DOMAIN, password: pw.value });
@@ -379,7 +499,8 @@ function signupForm() {
 function showPending() {
   rerender = showPending;
   const rejected = me.role === 'rejected';
-  render(h('div', { class: 'card card-narrow' },
+  render(h('div', { class: 'card card-narrow state-card' },
+    h('span', { class: 'state-ico' }, icon(rejected ? 'alert' : 'clock')),
     h('h1', { text: rejected ? t('role.rejected') : t('pending.title') }),
     h('p', { class: 'lead', text: rejected ? t('pending.rejected') : t('pending.text', { name: me.full_name }) }),
     rejected ? null : h('button', { type: 'button', class: 'btn btn-primary', text: t('pending.check'), onclick: () => routeForUser(me.id) })));
@@ -399,7 +520,7 @@ async function showParent() {
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
 
   const kids = links.map((l) => l.students).filter(Boolean).sort(byName);
-  const head = [h('h1', { text: t('hello', { name: me.full_name }) }), h('p', { class: 'lead', text: t('parent.lead') })];
+  const head = [pageHead(t('hello', { name: me.full_name }), t('parent.lead'))];
   if (!kids.length) return render(...head, h('div', { class: 'card' }, h('p', { text: t('parent.none') })));
 
   const month = todayISO().slice(0, 7);
@@ -419,9 +540,9 @@ async function showParent() {
         : h('p', { class: 'note', text: t('noClass') }),
       h('h3', { text: t('parent.month') }),
       h('div', { class: 'stats' },
-        h('div', { class: 'stat' }, h('b', { text: n('present') }), h('span', { text: t('present') })),
-        h('div', { class: 'stat' }, h('b', { text: n('late') }), h('span', { text: t('late') })),
-        h('div', { class: 'stat' }, h('b', { text: n('absent') }), h('span', { text: t('absent') }))),
+        h('div', { class: 'stat stat-present' }, icon('check'), h('b', { text: n('present') }), h('span', { text: t('present') })),
+        h('div', { class: 'stat stat-late' }, icon('clock'), h('b', { text: n('late') }), h('span', { text: t('late') })),
+        h('div', { class: 'stat stat-absent' }, icon('x'), h('b', { text: n('absent') }), h('span', { text: t('absent') }))),
       h('h3', { text: t('parent.history') }),
       att.length
         ? h('ul', { class: 'history' }, att.slice(0, 30).map((a) => h('li', null,
@@ -528,7 +649,7 @@ async function drawTeacher(state) {
     classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active)').eq('teacher_id', me.id)))
       .map((r) => r.classes).filter((c) => c && c.active);
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
-  render(h('h1', { text: t('hello', { name: me.full_name }) }), h('p', { class: 'lead', text: t('teacher.lead') }), attendanceTaker(classes, state));
+  render(pageHead(t('hello', { name: me.full_name }), t('teacher.lead')), attendanceTaker(classes, state));
 }
 
 /* ------------------------------------------------------------------
@@ -586,7 +707,7 @@ function drawAdmin() {
     pending: adminPending, classes: adminClasses, students: adminStudents, accounts: adminAccounts,
     attendance: () => attendanceTaker(db.classes.filter((c) => c.active), adminState.attendance),
   }[adminState.tab]();
-  render(h('h1', { text: t('admin.title') }), h('p', { class: 'lead', text: t('hello', { name: me.full_name }) }), tabs, body);
+  render(pageHead(t('admin.title'), t('hello', { name: me.full_name })), tabs, body);
 }
 
 const people = (role) => db.profiles.filter((p) => p.role === role).sort(byName);
