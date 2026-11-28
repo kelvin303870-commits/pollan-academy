@@ -46,10 +46,9 @@ const TEXT = {
     'err.network': 'Không kết nối được. Kiểm tra mạng và thử lại.',
     'err.generic': 'Đã có lỗi. Thử lại hoặc nhắn Zalo cho trung tâm.',
     working: 'Đang xử lý…',
-    'pending.title': 'Tài khoản đang chờ duyệt',
-    'pending.text': 'Cảm ơn {name}! Trung tâm sẽ kiểm tra và kích hoạt tài khoản của bạn. Sau đó bạn đăng nhập lại để xem thông tin.',
-    'pending.rejected': 'Tài khoản này chưa được kích hoạt. Vui lòng liên hệ trung tâm.',
-    'pending.check': 'Kiểm tra lại',
+    'signup.done': 'Đã gửi đăng ký! Trung tâm sẽ kiểm tra và duyệt tài khoản của bạn. Sau khi được duyệt, bạn đăng nhập tại đây.',
+    'wait.login': 'Tài khoản của bạn đang chờ trung tâm duyệt. Bạn sẽ đăng nhập được sau khi được duyệt. Cần nhanh hơn? Nhắn Zalo 0975 795 446.',
+    'pending.rejected': 'Tài khoản này chưa được kích hoạt. Vui lòng liên hệ trung tâm qua Zalo 0975 795 446.',
     hello: 'Xin chào, {name}',
     'parent.lead': 'Thông tin lớp học và điểm danh của con.',
     'parent.none': 'Trung tâm chưa liên kết tài khoản của bạn với học viên nào. Vui lòng nhắn Zalo cho trung tâm.',
@@ -115,10 +114,9 @@ const TEXT = {
     'err.network': 'Couldn’t connect. Check your internet and try again.',
     'err.generic': 'Something went wrong. Try again or message the centre on Zalo.',
     working: 'Working…',
-    'pending.title': 'Your account is waiting for approval',
-    'pending.text': 'Thank you, {name}! The centre will check and activate your account. Then log in again to see your information.',
-    'pending.rejected': 'This account isn’t active. Please contact the centre.',
-    'pending.check': 'Check again',
+    'signup.done': 'Sign-up sent! The centre will check and approve your account. Once it’s approved, log in here.',
+    'wait.login': 'Your account is waiting for the centre to approve it. You can log in once it’s approved. In a hurry? Message 0975 795 446 on Zalo.',
+    'pending.rejected': 'This account isn’t active. Please contact the centre on Zalo at 0975 795 446.',
     hello: 'Hello, {name}',
     'parent.lead': 'Your child’s class and attendance.',
     'parent.none': 'The centre hasn’t linked your account to a student yet. Please message the centre on Zalo.',
@@ -343,19 +341,27 @@ async function start() {
   await routeForUser(session.user.id);
 }
 
-async function routeForUser(userId) {
+async function routeForUser(userId, phone) {
   try {
     me = await check(sb.from('profiles').select('id, full_name, role').eq('id', userId).single());
   } catch (e) {
     await sb.auth.signOut();
     return showAuth();
   }
+  if (!['admin', 'teacher', 'parent'].includes(me.role)) {
+    // Not approved (yet): never stay logged in. Explain and show the login page.
+    const notice = me.role === 'rejected'
+      ? { kind: 'bad', key: 'pending.rejected', phone }
+      : { kind: 'wait', key: 'wait.login', phone };
+    me = null;
+    await sb.auth.signOut();
+    return showAuth('login', notice);
+  }
   logoutBtn.hidden = false;
   document.body.classList.remove('is-auth');
   if (me.role === 'admin') return showAdmin();
   if (me.role === 'teacher') return showTeacher();
-  if (me.role === 'parent') return showParent();
-  return showPending();
+  return showParent();
 }
 
 logoutBtn.addEventListener('click', async () => {
@@ -368,11 +374,17 @@ logoutBtn.addEventListener('click', async () => {
 /* ------------------------------------------------------------------
    Log in / create account
    ------------------------------------------------------------------ */
-function showAuth(tab = 'login') {
-  rerender = () => showAuth(tab);
+// notice: optional { kind: 'ok' | 'wait' | 'bad', key, phone } shown above the form
+function showAuth(tab = 'login', notice = null) {
+  rerender = () => showAuth(tab, notice);
   logoutBtn.hidden = true;
   document.body.classList.add('is-auth');
   const isLogin = tab === 'login';
+  const noticeEl = notice
+    ? h('div', { class: 'notice notice-' + notice.kind, role: 'status' },
+        icon(notice.kind === 'ok' ? 'check' : notice.kind === 'wait' ? 'clock' : 'alert'),
+        h('span', { text: t(notice.key) }))
+    : null;
 
   const switchTo = (next) => { if (next === tab) return; showAuth(next); document.getElementById('tab-' + next).focus(); };
   const tabBtn = (id, key) => h('button', {
@@ -405,7 +417,8 @@ function showAuth(tab = 'login') {
       h('h2', { id: 'auth-heading', text: t(isLogin ? 'auth.welcome' : 'auth.newTitle') }),
       h('p', { class: 'auth-sub', text: t(isLogin ? 'auth.welcomeSub' : 'auth.newSub') }),
       tabs,
-      h('div', { id: 'auth-form', role: 'tabpanel', 'aria-labelledby': 'tab-' + tab }, isLogin ? loginForm() : signupForm()),
+      noticeEl,
+      h('div', { id: 'auth-form', role: 'tabpanel', 'aria-labelledby': 'tab-' + tab }, isLogin ? loginForm(notice && notice.phone) : signupForm()),
       h('p', { class: 'trust' }, icon('shield'), h('span', { text: t('auth.trust') }))),
     h('a', { class: 'help-card', href: 'https://zalo.me/0975795446', target: '_blank', rel: 'noopener' },
       h('span', { class: 'help-ico' }, icon('message')),
@@ -415,8 +428,8 @@ function showAuth(tab = 'login') {
   render(h('div', { class: 'auth' }, hero, panel));
 }
 
-function loginForm() {
-  const phone = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '0912 345 678', required: true });
+function loginForm(prefillPhone) {
+  const phone = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '0912 345 678', required: true, value: prefillPhone ? fmtPhone(prefillPhone) : null });
   const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true });
   const status = h('div', { class: 'alert', role: 'alert', hidden: true });
   const btn = h('button', { type: 'submit', class: 'btn btn-primary btn-block', text: t('login.btn') });
@@ -435,7 +448,7 @@ function loginForm() {
     const { data, error } = await sb.auth.signInWithPassword({ email: p + '@' + EMAIL_DOMAIN, password: pw.value });
     busy(btn, false);
     if (error) { setAlert(status, /fetch|network/i.test(error.message) ? t('err.network') : t('login.bad')); return; }
-    await routeForUser(data.user.id);
+    await routeForUser(data.user.id, p);
     app.focus();
   });
   return form;
@@ -484,26 +497,12 @@ function signupForm() {
       setAlert(status, body.error === 'exists' ? t('err.exists') : body.error === 'phone' ? t('err.phone') : t('err.generic'));
       return;
     }
-    const { data, error } = await sb.auth.signInWithPassword({ email: p + '@' + EMAIL_DOMAIN, password: pw.value });
+    // Not logged in until the centre approves the account.
     busy(btn, false);
-    if (error) { showAuth('login'); return; }
-    await routeForUser(data.user.id);
+    showAuth('login', { kind: 'ok', key: 'signup.done', phone: p });
     app.focus();
   });
   return form;
-}
-
-/* ------------------------------------------------------------------
-   Waiting for approval
-   ------------------------------------------------------------------ */
-function showPending() {
-  rerender = showPending;
-  const rejected = me.role === 'rejected';
-  render(h('div', { class: 'card card-narrow state-card' },
-    h('span', { class: 'state-ico' }, icon(rejected ? 'alert' : 'clock')),
-    h('h1', { text: rejected ? t('role.rejected') : t('pending.title') }),
-    h('p', { class: 'lead', text: rejected ? t('pending.rejected') : t('pending.text', { name: me.full_name }) }),
-    rejected ? null : h('button', { type: 'button', class: 'btn btn-primary', text: t('pending.check'), onclick: () => routeForUser(me.id) })));
 }
 
 /* ------------------------------------------------------------------
