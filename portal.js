@@ -52,11 +52,12 @@ const TEXT = {
     hello: 'Xin chào, {name}',
     'parent.lead': 'Thông tin lớp học và điểm danh của con.',
     'parent.none': 'Trung tâm chưa liên kết tài khoản của bạn với học viên nào. Vui lòng nhắn Zalo cho trung tâm.',
+    'parent.noneTitle': 'Chưa có học viên',
     'parent.month': 'Tháng này', 'parent.history': 'Các buổi gần đây', 'parent.noLessons': 'Chưa có buổi học nào được điểm danh.',
     teacherLabel: 'Giáo viên', schedule: 'Lịch học', noClass: 'Chưa xếp lớp',
     present: 'Có mặt', late: 'Đi muộn', absent: 'Vắng',
     'teacher.lead': 'Chọn lớp và ngày, đánh dấu từng học viên rồi bấm Lưu.',
-    'teacher.none': 'Bạn chưa được xếp lớp nào. Vui lòng liên hệ trung tâm.',
+    'teacher.none': 'Bạn chưa được xếp lớp nào. Vui lòng liên hệ trung tâm.', 'teacher.noneTitle': 'Chưa có lớp',
     'att.class': 'Lớp', 'att.date': 'Ngày học', 'att.allPresent': 'Còn lại: có mặt', 'att.save': 'Lưu điểm danh',
     'att.today': 'Hôm nay', 'att.prev': 'Ngày trước', 'att.next': 'Ngày sau', 'att.unmarked': 'Chưa đánh dấu',
     'att.progress': 'Đã đánh dấu {n}/{total}', 'att.discard': 'Bạn chưa lưu điểm danh. Bỏ các thay đổi?',
@@ -86,6 +87,23 @@ const TEXT = {
     'acc.makeParent': 'Đổi thành phụ huynh', 'acc.makeTeacher': 'Đổi thành giáo viên',
     'acc.none': 'Chưa có tài khoản nào được duyệt.',
     choose: 'Chọn…',
+    cancel: 'Huỷ', save: 'Lưu', dismiss: 'Đóng', edit: 'Sửa', del: 'Xoá',
+    'ov.classes': 'Lớp học', 'ov.students': 'Học viên', 'ov.teachers': 'Giáo viên', 'ov.parents': 'Phụ huynh',
+    'pending.emptyTitle': 'Không có ai đang chờ duyệt',
+    'approved': 'Đã duyệt {name}.', 'reject.q': 'Từ chối tài khoản của {name}? Người này sẽ không đăng nhập được. Bạn có thể đổi lại sau trong mục Tài khoản.', 'rejectedMsg': 'Đã từ chối {name}.',
+    'class.empty': 'Chưa có lớp nào', 'class.emptyText': 'Tạo lớp, rồi thêm giáo viên và học viên vào lớp.', 'class.addFirst': 'Thêm lớp đầu tiên',
+    'class.editTitle': 'Sửa lớp', 'class.added': 'Đã thêm lớp {name}.', 'class.saved': 'Đã lưu thay đổi.', 'class.deleted': 'Đã xoá lớp {name}.',
+    'class.noSchedule': 'Chưa có lịch học', 'class.nameErr': 'Nhập tên lớp.',
+    'pick.teacher': 'Thêm giáo viên vào lớp {name}', 'pick.student': 'Thêm học viên vào lớp {name}', 'pick.parent': 'Thêm phụ huynh cho {name}',
+    'pick.teacherLabel': 'Giáo viên', 'pick.studentLabel': 'Học viên', 'pick.parentLabel': 'Phụ huynh',
+    'pick.noTeacher': 'Chưa có giáo viên nào khác. Hãy duyệt tài khoản giáo viên trước.', 'pick.noStudent': 'Tất cả học viên đã ở trong lớp này, hoặc chưa có học viên nào.',
+    'pick.noParent': 'Chưa có tài khoản phụ huynh nào khác. Hãy duyệt tài khoản phụ huynh trước.', 'pick.required': 'Vui lòng chọn một mục.',
+    'added': 'Đã thêm.', 'removed': 'Đã bỏ {name}.',
+    'student.search': 'Tìm học viên theo tên', 'student.noResults': 'Không tìm thấy học viên nào khớp với "{q}". Thử gõ một phần của tên, không cần dấu.',
+    'student.empty': 'Chưa có học viên nào', 'student.emptyText': 'Thêm học viên, xếp lớp và liên kết với tài khoản phụ huynh.', 'student.addFirst': 'Thêm học viên đầu tiên',
+    'student.editTitle': 'Sửa tên học viên', 'student.added': 'Đã thêm {name}.', 'student.deleted': 'Đã xoá {name}.', 'student.renamed': 'Đã đổi tên.',
+    'acc.resetTitle': 'Đặt lại mật khẩu cho {name}', 'acc.newPw': 'Mật khẩu mới', 'acc.deleted': 'Đã xoá tài khoản {name}.', 'acc.roleChanged': 'Đã đổi vai trò của {name}.',
+    'att.discardTitle': 'Chưa lưu điểm danh', 'att.discardOk': 'Bỏ thay đổi',
   },
   en: {
     'portal.sub': 'Portal', logout: 'Log out', loading: 'Loading…',
@@ -122,11 +140,12 @@ const TEXT = {
     hello: 'Hello, {name}',
     'parent.lead': 'Your child’s class and attendance.',
     'parent.none': 'The centre hasn’t linked your account to a student yet. Please message the centre on Zalo.',
+    'parent.noneTitle': 'No students yet',
     'parent.month': 'This month', 'parent.history': 'Recent lessons', 'parent.noLessons': 'No lessons have been marked yet.',
     teacherLabel: 'Teacher', schedule: 'Schedule', noClass: 'Not in a class yet',
     present: 'Present', late: 'Late', absent: 'Absent',
     'teacher.lead': 'Choose a class and date, mark each student, then tap Save.',
-    'teacher.none': 'You haven’t been added to a class yet. Please contact the centre.',
+    'teacher.none': 'You haven’t been added to a class yet. Please contact the centre.', 'teacher.noneTitle': 'No classes yet',
     'att.class': 'Class', 'att.date': 'Lesson date', 'att.allPresent': 'Rest: present', 'att.save': 'Save attendance',
     'att.today': 'Today', 'att.prev': 'Previous day', 'att.next': 'Next day', 'att.unmarked': 'Not marked',
     'att.progress': 'Marked {n} of {total}', 'att.discard': 'You haven’t saved this attendance. Discard your changes?',
@@ -156,6 +175,23 @@ const TEXT = {
     'acc.makeParent': 'Change to parent', 'acc.makeTeacher': 'Change to teacher',
     'acc.none': 'No approved accounts yet.',
     choose: 'Choose…',
+    cancel: 'Cancel', save: 'Save', dismiss: 'Dismiss', edit: 'Edit', del: 'Delete',
+    'ov.classes': 'Classes', 'ov.students': 'Students', 'ov.teachers': 'Teachers', 'ov.parents': 'Parents',
+    'pending.emptyTitle': 'Nobody is waiting',
+    'approved': '{name} approved.', 'reject.q': 'Reject {name}’s account? They won’t be able to log in. You can change this later under Accounts.', 'rejectedMsg': '{name} rejected.',
+    'class.empty': 'No classes yet', 'class.emptyText': 'Create a class, then add its teachers and students.', 'class.addFirst': 'Add the first class',
+    'class.editTitle': 'Edit class', 'class.added': 'Class {name} added.', 'class.saved': 'Changes saved.', 'class.deleted': 'Class {name} deleted.',
+    'class.noSchedule': 'No schedule yet', 'class.nameErr': 'Enter a class name.',
+    'pick.teacher': 'Add a teacher to {name}', 'pick.student': 'Add a student to {name}', 'pick.parent': 'Add a parent for {name}',
+    'pick.teacherLabel': 'Teacher', 'pick.studentLabel': 'Student', 'pick.parentLabel': 'Parent',
+    'pick.noTeacher': 'There are no other teachers. Approve a teacher account first.', 'pick.noStudent': 'Every student is already in this class, or there are no students yet.',
+    'pick.noParent': 'There are no other parent accounts. Approve a parent account first.', 'pick.required': 'Choose one.',
+    'added': 'Added.', 'removed': '{name} removed.',
+    'student.search': 'Search students by name', 'student.noResults': 'No student matches "{q}". Try part of the name; accents are optional.',
+    'student.empty': 'No students yet', 'student.emptyText': 'Add students, put them in a class and link them to their parents’ accounts.', 'student.addFirst': 'Add the first student',
+    'student.editTitle': 'Edit student’s name', 'student.added': '{name} added.', 'student.deleted': '{name} deleted.', 'student.renamed': 'Name changed.',
+    'acc.resetTitle': 'Reset password for {name}', 'acc.newPw': 'New password', 'acc.deleted': '{name}’s account deleted.', 'acc.roleChanged': '{name}’s role changed.',
+    'att.discardTitle': 'Attendance not saved', 'att.discardOk': 'Discard changes',
   },
 };
 
@@ -215,6 +251,12 @@ const ICONS = {
   alert: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 8v4M12 16h.01' }]],
   clock: [['circle', { cx: 12, cy: 12, r: 10 }], ['path', { d: 'M12 6v6l4 2' }]],
   check: [['path', { d: 'M20 6 9 17l-5-5' }]],
+  plus: [['path', { d: 'M12 5v14M5 12h14' }]],
+  edit: [['path', { d: 'M17 3a2.85 2.85 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z' }]],
+  trash: [['path', { d: 'M3 6h18' }], ['path', { d: 'M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6' }], ['path', { d: 'M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2' }]],
+  search: [['circle', { cx: 11, cy: 11, r: 8 }], ['path', { d: 'm21 21-4.3-4.3' }]],
+  key: [['circle', { cx: 7.5, cy: 15.5, r: 5.5 }], ['path', { d: 'm21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3' }]],
+  swap: [['path', { d: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5' }]],
   x: [['path', { d: 'M18 6 6 18M6 6l12 12' }]],
 };
 function icon(name, cls) {
@@ -302,7 +344,7 @@ function fmtDate(iso, withWeekday = true) {
   ).format(date);
 }
 const byName = (a, b) => (a.full_name || a.name || '').localeCompare(b.full_name || b.name || '', 'vi');
-const badge = (status) => h('span', { class: 'badge badge-' + status, text: t(status) });
+const badge = (status) => h('span', { class: 'badge badge-' + status }, icon(STATUS_ICON[status]), t(status));
 
 function busy(btn, on) {
   if (!btn) return;
@@ -525,7 +567,7 @@ async function showParent() {
 
   const kids = links.map((l) => l.students).filter(Boolean).sort(byName);
   const head = [pageHead(t('hello', { name: me.full_name }), t('parent.lead'))];
-  if (!kids.length) return render(...head, h('div', { class: 'card' }, h('p', { text: t('parent.none') })));
+  if (!kids.length) return render(...head, emptyState('users', 'parent.noneTitle', 'parent.none'));
 
   const month = todayISO().slice(0, 7);
   const cards = kids.map((kid) => {
@@ -534,20 +576,20 @@ async function showParent() {
     const att = (kid.attendance || []).slice().sort((a, b) => b.lesson_date.localeCompare(a.lesson_date));
     const thisMonth = att.filter((a) => a.lesson_date.startsWith(month));
     const n = (s) => thisMonth.filter((a) => a.status === s).length;
-    return h('section', { class: 'card' },
-      h('h2', { text: kid.full_name }),
-      classes.length ? classes.map((c) => h('div', { class: 'stack', style: 'margin-bottom:1rem' },
-        h('h3', { text: c.name }),
-        c.schedule ? h('p', null, h('span', { class: 'label', text: t('schedule') + ': ' }), c.schedule) : null,
-        h('p', null, h('span', { class: 'label', text: t('teacherLabel') + ': ' }),
-          (c.class_teachers || []).map((ct) => ct.profiles && ct.profiles.full_name).filter(Boolean).join(', ') || t('none'))))
+    return h('section', { class: 'card kid-card' },
+      h('header', { class: 'kid-head' }, h('span', { class: 'kid-avatar', 'aria-hidden': 'true', text: initialOf(kid.full_name) }), h('h2', { text: kid.full_name })),
+      classes.length ? classes.map((c) => h('div', { class: 'class-info' },
+        h('p', { class: 'class-info-name', text: c.name }),
+        h('p', { class: 'info-row' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
+        h('p', { class: 'info-row' }, icon('user'), h('span', { text:
+          (c.class_teachers || []).map((ct) => ct.profiles && ct.profiles.full_name).filter(Boolean).join(', ') || t('none') }))))
         : h('p', { class: 'note', text: t('noClass') }),
-      h('h3', { text: t('parent.month') }),
+      h('h3', { class: 'kid-section', text: t('parent.month') }),
       h('div', { class: 'stats' },
         h('div', { class: 'stat stat-present' }, icon('check'), h('b', { text: n('present') }), h('span', { text: t('present') })),
         h('div', { class: 'stat stat-late' }, icon('clock'), h('b', { text: n('late') }), h('span', { text: t('late') })),
         h('div', { class: 'stat stat-absent' }, icon('x'), h('b', { text: n('absent') }), h('span', { text: t('absent') }))),
-      h('h3', { text: t('parent.history') }),
+      h('h3', { class: 'kid-section', text: t('parent.history') }),
       att.length
         ? h('ul', { class: 'history' }, att.slice(0, 30).map((a) => h('li', null,
             h('span', null, fmtDate(a.lesson_date), classes.length > 1 ? h('span', { class: 'note', text: ' · ' + (classNames[a.class_id] || '') }) : null),
@@ -571,7 +613,7 @@ function fmtLong(iso) {
 function initialOf(name) { const w = String(name || '?').trim().split(/\s+/); return (w[w.length - 1] || '?').charAt(0).toUpperCase(); }
 
 function attendanceTaker(classes, state = {}) {
-  if (!classes.length) return h('div', { class: 'card' }, h('p', { text: t('teacher.none') }));
+  if (!classes.length) return emptyState('calendar', 'teacher.noneTitle', 'teacher.none');
   const sorted = classes.slice().sort(byName);
   if (!state.classId || !sorted.some((c) => c.id === state.classId)) state.classId = sorted[0].id;
   if (!state.date) state.date = todayISO();
@@ -594,9 +636,10 @@ function attendanceTaker(classes, state = {}) {
   const bar = h('div', { class: 'att-bar' }, h('div', { class: 'att-bar-text' }, progress, status), saveBtn);
   const recent = h('ul', { class: 'recent-list' });
 
-  const okToLeave = () => !dirty || confirm(t('att.discard'));
-  function go(classId, iso) {
-    if ((classId === state.classId && iso === state.date) || !okToLeave()) { date.value = state.date; return; }
+  const okToLeave = async () => !dirty || !!(await confirmDialog(t('att.discardTitle'), t('att.discard'), t('att.discardOk')));
+  async function go(classId, iso) {
+    if (classId === state.classId && iso === state.date) return;
+    if (!(await okToLeave())) { date.value = state.date; return; }
     state.classId = classId; state.date = iso;
     load();
   }
@@ -724,9 +767,101 @@ async function drawTeacher(state) {
 }
 
 /* ------------------------------------------------------------------
+   Dialogs (in-page, replace browser pop-ups) and short messages
+   ------------------------------------------------------------------ */
+const modal = document.createElement('dialog');
+modal.className = 'modal';
+document.body.append(modal);
+modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+const toasts = h('div', { class: 'toasts' });
+document.body.append(toasts);
+
+// Success notes disappear after a few seconds; errors stay until dismissed.
+function toast(msg, kind = 'ok') {
+  const isErr = kind === 'bad';
+  const el = h('div', { class: 'toast toast-' + kind, role: isErr ? 'alert' : 'status' },
+    icon(isErr ? 'alert' : kind === 'info' ? 'clock' : 'check'), h('span', { text: msg }));
+  if (isErr) el.append(h('button', { type: 'button', class: 'toast-close', 'aria-label': t('dismiss'), onclick: () => el.remove() }, icon('x')));
+  toasts.append(el);
+  if (!isErr) setTimeout(() => el.remove(), 3800);
+}
+
+// Resolves with the field values on OK, or null on Cancel / Escape / tap outside.
+function openDialog({ title, text, fields = [], okText, danger = false }) {
+  return new Promise((resolve) => {
+    const opener = document.activeElement;
+    let result = null;
+    const ok = h('button', { type: 'submit', class: 'btn ' + (danger ? 'btn-danger-solid' : 'btn-primary'), text: okText || t('save') });
+    const cancel = h('button', { type: 'button', class: 'btn btn-ghost', text: t('cancel'), onclick: () => modal.close() });
+    const form = h('form', { class: 'modal-card', novalidate: true },
+      h('h2', { id: 'modal-title', text: title }),
+      text ? h('p', { class: 'modal-text', text }) : null,
+      fields.map((f) => f.node),
+      h('div', { class: 'modal-actions' }, cancel, ok));
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const valid = fields.map((f) => (f.validate ? f.validate() : true)).every(Boolean);
+      if (!valid) { const first = form.querySelector('[aria-invalid="true"]'); if (first) first.focus(); return; }
+      result = Object.fromEntries(fields.map((f) => [f.name, f.value()]));
+      modal.close();
+    });
+    modal.onclose = () => {
+      modal.onclose = null;
+      resolve(result);
+      if (opener && opener.isConnected) opener.focus();
+    };
+    modal.setAttribute('aria-labelledby', 'modal-title');
+    modal.replaceChildren(form);
+    modal.showModal();
+    // Start on the first field; for delete/reject questions start on Cancel, the safe choice.
+    (form.querySelector('input, select') || (danger ? cancel : ok)).focus();
+  });
+}
+const confirmDialog = (title, text, okText) => openDialog({ title, text, okText, danger: true });
+
+let fieldSeq = 0;
+function dText(name, labelKey, value, { required = true, min = 1, max = 80, errKey = 'err.name', placeholder = null } = {}) {
+  const input = h('input', { type: 'text', maxlength: String(max), value: value || '', placeholder });
+  return { name, node: field('dlg-' + (++fieldSeq), labelKey, input), value: () => input.value.trim(),
+    validate: () => setErr(input, !required || input.value.trim().length >= min ? null : errKey) };
+}
+function dSelect(name, labelKey, options, { required = true } = {}) {
+  const sel = h('select', null, h('option', { value: '', text: t('choose') }), options.map(([v, label]) => h('option', { value: v, text: label })));
+  return { name, node: field('dlg-' + (++fieldSeq), labelKey, sel), value: () => sel.value,
+    validate: () => setErr(sel, !required || sel.value ? null : 'pick.required') };
+}
+function dPassword(name, labelKey) {
+  const input = h('input', { type: 'password', autocomplete: 'new-password' });
+  return { name, node: field('dlg-' + (++fieldSeq), labelKey, input, 'pw.hint', 'lock', pwToggle(input)), value: () => input.value,
+    validate: () => setErr(input, input.value.length >= 8 ? null : 'err.password') };
+}
+
+/* Small building blocks */
+const avatar = (name) => h('span', { class: 'mini-avatar', 'aria-hidden': 'true', text: initialOf(name) });
+function sBtn(labelKey, cls, onclick, ic, vars) {
+  return h('button', { type: 'button', class: 'btn btn-sm ' + cls, onclick }, ic ? icon(ic) : null, t(labelKey, vars));
+}
+function iconBtn(ic, label, onclick, danger) {
+  return h('button', { type: 'button', class: 'icon-btn' + (danger ? ' icon-btn-danger' : ''), 'aria-label': label, title: label, onclick }, icon(ic));
+}
+function emptyState(ic, titleKey, textKey, action) {
+  return h('div', { class: 'card empty' },
+    h('span', { class: 'state-ico' }, icon(ic)),
+    h('h2', { text: t(titleKey) }),
+    textKey ? h('p', { class: 'lead', text: t(textKey) }) : null,
+    action || null);
+}
+function chip(label, onRemove) {
+  return h('span', { class: 'chip' }, label,
+    h('button', { type: 'button', 'aria-label': t('remove', { name: label }), title: t('remove', { name: label }), onclick: onRemove }, icon('x')));
+}
+const addChip = (onclick) => h('button', { type: 'button', class: 'chip-add', onclick }, icon('plus'), t('add'));
+const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/g, 'd').replace(/Đ/g, 'D').toLowerCase();
+
+/* ------------------------------------------------------------------
    Admin
    ------------------------------------------------------------------ */
-const adminState = { tab: null, attendance: {} };
+const adminState = { tab: null, attendance: {}, q: '' };
 let db = null;
 
 async function loadAdminData() {
@@ -757,148 +892,183 @@ async function showAdmin() {
 }
 
 async function refreshAdmin() {
-  try { await loadAdminData(); } catch (e) { alert(t('err.generic')); }
+  try { await loadAdminData(); } catch (e) { toast(t('err.generic'), 'bad'); }
   drawAdmin();
 }
 
-async function act(promise) {
-  try { await check(promise); } catch (e) { alert(t('err.generic')); }
+async function act(promise, okMsg) {
+  try { await check(promise); if (okMsg) toast(okMsg); } catch (e) { toast(t('err.generic'), 'bad'); }
   await refreshAdmin();
 }
 
+const people = (role) => db.profiles.filter((p) => p.role === role).sort(byName);
+function personLabel(p) { return p.full_name + (p.phone ? ' · ' + fmtPhone(p.phone) : ''); }
+function setTab(id) { adminState.tab = id; drawAdmin(); }
+
 function drawAdmin() {
-  const pendingN = db.profiles.filter((p) => p.role === 'pending').length;
-  const tabDefs = [['pending', 'tab.pending'], ['classes', 'tab.classes'], ['students', 'tab.students'], ['accounts', 'tab.accounts'], ['attendance', 'tab.attendance']];
-  const tabs = h('div', { class: 'tabs', role: 'tablist' }, tabDefs.map(([id, key]) => h('button', {
-    type: 'button', role: 'tab', 'aria-selected': String(adminState.tab === id),
-    onclick: () => { adminState.tab = id; drawAdmin(); },
-  }, t(key), id === 'pending' && pendingN ? h('span', { class: 'count', text: pendingN }) : null)));
+  const pendingN = people('pending').length;
+  const overview = h('div', { class: 'overview' }, [
+    ['classes', 'ov.classes', db.classes.length, 'calendar'],
+    ['students', 'ov.students', db.students.length, 'users'],
+    ['accounts', 'ov.teachers', people('teacher').length, 'user'],
+    ['accounts', 'ov.parents', people('parent').length, 'users'],
+  ].map(([tab, key, n, ic]) => h('button', { type: 'button', class: 'ov', onclick: () => setTab(tab) },
+    h('span', { class: 'ov-ico' }, icon(ic)), h('b', { text: n }), h('span', { text: t(key) }))));
+
+  const tabDefs = [['pending', 'tab.pending', 'clock'], ['classes', 'tab.classes', 'calendar'], ['students', 'tab.students', 'users'], ['accounts', 'tab.accounts', 'user'], ['attendance', 'tab.attendance', 'check']];
+  const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': t('admin.title') }, tabDefs.map(([id, key, ic]) => h('button', {
+    type: 'button', role: 'tab', 'aria-selected': String(adminState.tab === id), onclick: () => setTab(id),
+  }, icon(ic), h('span', { text: t(key) }), id === 'pending' && pendingN ? h('span', { class: 'count', text: pendingN }) : null)));
 
   const body = {
     pending: adminPending, classes: adminClasses, students: adminStudents, accounts: adminAccounts,
     attendance: () => attendanceTaker(db.classes.filter((c) => c.active), adminState.attendance),
   }[adminState.tab]();
-  render(pageHead(t('admin.title'), t('hello', { name: me.full_name })), tabs, body);
+  render(pageHead(t('admin.title'), t('hello', { name: me.full_name })), overview, tabs, body);
 }
 
-const people = (role) => db.profiles.filter((p) => p.role === role).sort(byName);
-function personLabel(p) { return p.full_name + (p.phone ? ' · ' + fmtPhone(p.phone) : ''); }
-
+/* Waiting accounts */
 function adminPending() {
   const list = people('pending').sort((a, b) => a.created_at.localeCompare(b.created_at));
-  if (!list.length) return h('div', { class: 'card' }, h('p', { text: t('pending.none') }));
-  return h('div', { class: 'card' }, h('div', { class: 'list' }, list.map((p) => h('div', { class: 'item' },
-    h('div', { class: 'item-main' }, h('strong', { text: p.full_name }), h('span', { text: fmtPhone(p.phone) + ' · ' + t('signedUp', { date: fmtDate(p.created_at.slice(0, 10), false) }) })),
-    h('div', { class: 'actions', style: 'margin:0' },
-      h('button', { type: 'button', class: 'btn btn-primary btn-sm', text: t('approve.parent'), onclick: () => act(sb.from('profiles').update({ role: 'parent' }).eq('id', p.id)) }),
-      h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('approve.teacher'), onclick: () => act(sb.from('profiles').update({ role: 'teacher' }).eq('id', p.id)) }),
-      h('button', { type: 'button', class: 'btn btn-danger btn-sm', text: t('reject'), onclick: () => act(sb.from('profiles').update({ role: 'rejected' }).eq('id', p.id)) }))))));
+  if (!list.length) return emptyState('check', 'pending.emptyTitle', 'pending.none');
+  const setRole = (p, role, msgKey) => act(sb.from('profiles').update({ role }).eq('id', p.id), t(msgKey, { name: p.full_name }));
+  return h('div', { class: 'card-list' }, list.map((p) => h('article', { class: 'person-card' },
+    h('div', { class: 'person' }, avatar(p.full_name),
+      h('div', { class: 'person-main' }, h('strong', { text: p.full_name }),
+        h('span', { text: fmtPhone(p.phone) + ' · ' + t('signedUp', { date: fmtDate(p.created_at.slice(0, 10), false) }) }))),
+    h('div', { class: 'person-actions' },
+      sBtn('approve.parent', 'btn-primary', () => setRole(p, 'parent', 'approved'), 'check'),
+      sBtn('approve.teacher', 'btn-ghost', () => setRole(p, 'teacher', 'approved')),
+      sBtn('reject', 'btn-text-danger', async () => {
+        if (await confirmDialog(t('reject'), t('reject.q', { name: p.full_name }), t('reject'))) setRole(p, 'rejected', 'rejectedMsg');
+      })))));
 }
 
-function chip(label, onRemove) {
-  return h('span', { class: 'chip' }, label, h('button', { type: 'button', 'aria-label': t('remove', { name: label }), text: '×', onclick: onRemove }));
+/* Classes */
+async function addClassDialog() {
+  const v = await openDialog({ title: t('class.add'), okText: t('class.add'), fields: [
+    dText('name', 'class.name', '', { placeholder: t('class.namePh'), errKey: 'class.nameErr' }),
+    dText('schedule', 'class.schedule', '', { required: false, max: 120, placeholder: t('class.schedulePh') }),
+  ] });
+  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule }), t('class.added', { name: v.name }));
 }
 
-function addPicker(placeholderKey, options, onAdd) {
-  if (!options.length) return null;
-  const sel = h('select', { 'aria-label': t(placeholderKey) }, h('option', { value: '', text: t(placeholderKey) }), options.map(([v, label]) => h('option', { value: v, text: label })));
-  return h('div', { class: 'add-row' }, sel,
-    h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('add'), onclick: () => { if (sel.value) onAdd(sel.value); } }));
+async function pickDialog(titleKey, vars, labelKey, options, emptyKey, onPick) {
+  if (!options.length) { toast(t(emptyKey), 'info'); return; }
+  const v = await openDialog({ title: t(titleKey, vars), okText: t('add'), fields: [dSelect('id', labelKey, options)] });
+  if (v) onPick(v.id);
 }
 
 function adminClasses() {
-  const name = h('input', { type: 'text', maxlength: '80', placeholder: t('class.namePh') });
-  const sched = h('input', { type: 'text', maxlength: '120', placeholder: t('class.schedulePh') });
-  const addBtn = h('button', { type: 'submit', class: 'btn btn-primary', text: t('class.add') });
-  const form = h('form', { class: 'card', novalidate: true },
-    h('h2', { text: t('class.add') }),
-    h('div', { class: 'row' }, field('c-name', 'class.name', name), field('c-sched', 'class.schedule', sched), addBtn));
-  form.addEventListener('submit', (e) => {
-    e.preventDefault();
-    if (!setErr(name, name.value.trim() ? null : 'class.name')) return;
-    busy(addBtn, true);
-    act(sb.from('classes').insert({ name: name.value.trim(), schedule: sched.value.trim() }));
-  });
-
+  if (!db.classes.length) {
+    return emptyState('calendar', 'class.empty', 'class.emptyText', sBtn('class.addFirst', 'btn-primary', addClassDialog, 'plus'));
+  }
   const teachers = people('teacher');
-  const classes = db.classes.slice().sort(byName);
-  const cards = classes.map((c) => {
+  const cards = db.classes.slice().sort(byName).map((c) => {
     const tIds = db.classTeachers.filter((x) => x.class_id === c.id).map((x) => x.teacher_id);
     const sIds = db.classStudents.filter((x) => x.class_id === c.id).map((x) => x.student_id);
     const studentsIn = sIds.map((id) => db.student[id]).filter(Boolean).sort(byName);
-    return h('div', { class: 'class-card' },
-      h('h3', { text: c.name }),
-      c.schedule ? h('p', { class: 'note', text: c.schedule }) : null,
+    const edit = async () => {
+      const v = await openDialog({ title: t('class.editTitle'), fields: [
+        dText('name', 'class.name', c.name, { errKey: 'class.nameErr' }),
+        dText('schedule', 'class.schedule', c.schedule, { required: false, max: 120, placeholder: t('class.schedulePh') }),
+      ] });
+      if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule }).eq('id', c.id), t('class.saved'));
+    };
+    const del = async () => {
+      if (await confirmDialog(t('class.delete'), t('class.deleteQ', { name: c.name }), t('class.delete'))) {
+        act(sb.from('classes').delete().eq('id', c.id), t('class.deleted', { name: c.name }));
+      }
+    };
+    return h('article', { class: 'class-card' },
+      h('header', { class: 'cc-head' },
+        h('div', { class: 'cc-title' },
+          h('h3', { text: c.name }),
+          h('p', { class: 'cc-sub' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') }))),
+        h('div', { class: 'cc-tools' }, iconBtn('edit', t('class.edit'), edit), iconBtn('trash', t('class.delete'), del, true))),
       h('p', { class: 'label', text: t('class.teachers') }),
-      h('div', { class: 'chips' }, tIds.length ? tIds.map((id) => db.byId[id]).filter(Boolean).map((p) =>
-        chip(p.full_name, () => act(sb.from('class_teachers').delete().eq('class_id', c.id).eq('teacher_id', p.id)))) : h('span', { class: 'chip-empty', text: t('none') })),
-      addPicker('addTeacher', teachers.filter((p) => !tIds.includes(p.id)).map((p) => [p.id, personLabel(p)]),
-        (id) => act(sb.from('class_teachers').insert({ class_id: c.id, teacher_id: id }))),
-      h('p', { class: 'label', text: t('class.students') + ` (${studentsIn.length})` }),
-      h('div', { class: 'chips' }, studentsIn.length ? studentsIn.map((s) =>
-        chip(s.full_name, () => act(sb.from('class_students').delete().eq('class_id', c.id).eq('student_id', s.id)))) : h('span', { class: 'chip-empty', text: t('none') })),
-      addPicker('addStudent', db.students.filter((s) => !sIds.includes(s.id)).sort(byName).map((s) => [s.id, s.full_name]),
-        (id) => act(sb.from('class_students').insert({ class_id: c.id, student_id: id }))),
-      h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('class.edit'), onclick: () => {
-          const n = prompt(t('class.newName'), c.name);
-          if (n == null || !n.trim()) return;
-          const s = prompt(t('class.newSchedule'), c.schedule || '');
-          if (s == null) return;
-          act(sb.from('classes').update({ name: n.trim().slice(0, 80), schedule: s.trim().slice(0, 120) }).eq('id', c.id));
-        } }),
-        h('button', { type: 'button', class: 'btn btn-danger btn-sm', text: t('class.delete'), onclick: () => {
-          if (confirm(t('class.deleteQ', { name: c.name }))) act(sb.from('classes').delete().eq('id', c.id));
-        } })));
+      h('div', { class: 'chips' },
+        tIds.map((id) => db.byId[id]).filter(Boolean).map((p) =>
+          chip(p.full_name, () => act(sb.from('class_teachers').delete().eq('class_id', c.id).eq('teacher_id', p.id), t('removed', { name: p.full_name })))),
+        addChip(() => pickDialog('pick.teacher', { name: c.name }, 'pick.teacherLabel',
+          teachers.filter((p) => !tIds.includes(p.id)).map((p) => [p.id, personLabel(p)]), 'pick.noTeacher',
+          (id) => act(sb.from('class_teachers').insert({ class_id: c.id, teacher_id: id }), t('added'))))),
+      h('p', { class: 'label', text: `${t('class.students')} · ${studentsIn.length}` }),
+      h('div', { class: 'chips' },
+        studentsIn.map((s) => chip(s.full_name, () => act(sb.from('class_students').delete().eq('class_id', c.id).eq('student_id', s.id), t('removed', { name: s.full_name })))),
+        addChip(() => pickDialog('pick.student', { name: c.name }, 'pick.studentLabel',
+          db.students.filter((s) => !sIds.includes(s.id)).sort(byName).map((s) => [s.id, s.full_name]), 'pick.noStudent',
+          (id) => act(sb.from('class_students').insert({ class_id: c.id, student_id: id }), t('added'))))));
   });
-  return h('div', null, form, h('section', { class: 'card' }, h('h2', { text: t('tab.classes') }),
-    cards.length ? cards : h('p', { class: 'note', text: t('class.none') })));
+  return h('div', null,
+    h('div', { class: 'section-bar' }, h('h2', { text: `${t('tab.classes')} · ${db.classes.length}` }), sBtn('class.add', 'btn-primary', addClassDialog, 'plus')),
+    h('div', { class: 'card-grid' }, cards));
+}
+
+/* Students */
+async function addStudentDialog() {
+  const v = await openDialog({ title: t('student.add'), okText: t('student.add'), fields: [
+    dText('name', 'student.name', '', { min: 2 }),
+    dSelect('classId', 'student.class', db.classes.slice().sort(byName).map((c) => [c.id, c.name]), { required: false }),
+  ] });
+  if (!v) return;
+  try {
+    const s = await check(sb.from('students').insert({ full_name: v.name }).select('id').single());
+    if (v.classId) await check(sb.from('class_students').insert({ class_id: v.classId, student_id: s.id }));
+    toast(t('student.added', { name: v.name }));
+  } catch (err) { toast(t('err.generic'), 'bad'); }
+  await refreshAdmin();
 }
 
 function adminStudents() {
-  const name = h('input', { type: 'text', maxlength: '80' });
-  const cls = h('select', null, h('option', { value: '', text: t('choose') }), db.classes.slice().sort(byName).map((c) => h('option', { value: c.id, text: c.name })));
-  const addBtn = h('button', { type: 'submit', class: 'btn btn-primary', text: t('student.add') });
-  const form = h('form', { class: 'card', novalidate: true },
-    h('h2', { text: t('student.add') }),
-    h('div', { class: 'row' }, field('st-name', 'student.name', name), field('st-class', 'student.class', cls), addBtn));
-  form.addEventListener('submit', async (e) => {
-    e.preventDefault();
-    if (!setErr(name, name.value.trim().length >= 2 ? null : 'err.name')) return;
-    busy(addBtn, true);
-    try {
-      const s = await check(sb.from('students').insert({ full_name: name.value.trim() }).select('id').single());
-      if (cls.value) await check(sb.from('class_students').insert({ class_id: cls.value, student_id: s.id }));
-    } catch (err) { alert(t('err.generic')); }
-    await refreshAdmin();
-  });
-
+  if (!db.students.length) {
+    return emptyState('users', 'student.empty', 'student.emptyText', sBtn('student.addFirst', 'btn-primary', addStudentDialog, 'plus'));
+  }
   const parents = people('parent');
-  const cards = db.students.slice().sort(byName).map((s) => {
+  const all = db.students.slice().sort(byName);
+  const card = (s) => {
     const pIds = db.studentParents.filter((x) => x.student_id === s.id).map((x) => x.parent_id);
     const cNames = db.classStudents.filter((x) => x.student_id === s.id).map((x) => db.class[x.class_id]).filter(Boolean).map((c) => c.name);
-    return h('div', { class: 'student-card' },
-      h('h3', { text: s.full_name }),
-      h('p', { class: 'note', text: t('student.classes') + ': ' + (cNames.join(', ') || t('noClass')) }),
+    const edit = async () => {
+      const v = await openDialog({ title: t('student.editTitle'), fields: [dText('name', 'student.name', s.full_name, { min: 2 })] });
+      if (v) act(sb.from('students').update({ full_name: v.name }).eq('id', s.id), t('student.renamed'));
+    };
+    const del = async () => {
+      if (await confirmDialog(t('student.delete'), t('student.deleteQ', { name: s.full_name }), t('student.delete'))) {
+        act(sb.from('students').delete().eq('id', s.id), t('student.deleted', { name: s.full_name }));
+      }
+    };
+    return h('article', { class: 'student-card' },
+      h('header', { class: 'cc-head' },
+        h('div', { class: 'person' }, avatar(s.full_name),
+          h('div', { class: 'person-main' }, h('strong', { text: s.full_name }), h('span', { text: cNames.join(', ') || t('noClass') }))),
+        h('div', { class: 'cc-tools' }, iconBtn('edit', t('student.edit'), edit), iconBtn('trash', t('student.delete'), del, true))),
       h('p', { class: 'label', text: t('student.parents') }),
-      h('div', { class: 'chips' }, pIds.length ? pIds.map((id) => db.byId[id]).filter(Boolean).map((p) =>
-        chip(personLabel(p), () => act(sb.from('student_parents').delete().eq('student_id', s.id).eq('parent_id', p.id)))) : h('span', { class: 'chip-empty', text: t('none') })),
-      addPicker('addParent', parents.filter((p) => !pIds.includes(p.id)).map((p) => [p.id, personLabel(p)]),
-        (id) => act(sb.from('student_parents').insert({ student_id: s.id, parent_id: id }))),
-      h('div', { class: 'actions' },
-        h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('student.edit'), onclick: () => {
-          const n = prompt(t('student.newName'), s.full_name);
-          if (n == null || n.trim().length < 2) return;
-          act(sb.from('students').update({ full_name: n.trim().slice(0, 80) }).eq('id', s.id));
-        } }),
-        h('button', { type: 'button', class: 'btn btn-danger btn-sm', text: t('student.delete'), onclick: () => {
-          if (confirm(t('student.deleteQ', { name: s.full_name }))) act(sb.from('students').delete().eq('id', s.id));
-        } })));
-  });
-  return h('div', null, form, h('section', { class: 'card' }, h('h2', { text: t('tab.students') }),
-    cards.length ? cards : h('p', { class: 'note', text: t('student.none') })));
+      h('div', { class: 'chips' },
+        pIds.map((id) => db.byId[id]).filter(Boolean).map((p) =>
+          chip(personLabel(p), () => act(sb.from('student_parents').delete().eq('student_id', s.id).eq('parent_id', p.id), t('removed', { name: p.full_name })))),
+        addChip(() => pickDialog('pick.parent', { name: s.full_name }, 'pick.parentLabel',
+          parents.filter((p) => !pIds.includes(p.id)).map((p) => [p.id, personLabel(p)]), 'pick.noParent',
+          (id) => act(sb.from('student_parents').insert({ student_id: s.id, parent_id: id }), t('added'))))));
+  };
+
+  const search = h('input', { type: 'search', class: 'search-input', placeholder: t('student.search'), 'aria-label': t('student.search'), value: adminState.q || '' });
+  const grid = h('div', { class: 'card-grid' });
+  const draw = () => {
+    adminState.q = search.value;
+    const q = fold(search.value.trim());
+    const shown = q ? all.filter((s) => fold(s.full_name).includes(q)) : all;
+    grid.replaceChildren(...(shown.length ? shown.map(card) : [h('p', { class: 'note', text: t('student.noResults', { q: search.value.trim() }) })]));
+  };
+  search.addEventListener('input', draw);
+  draw();
+  return h('div', null,
+    h('div', { class: 'section-bar' }, h('h2', { text: `${t('tab.students')} · ${all.length}` }), sBtn('student.add', 'btn-primary', addStudentDialog, 'plus')),
+    h('div', { class: 'input-wrap has-icon search-wrap' }, icon('search', 'input-icon'), search),
+    grid);
 }
 
+/* Accounts */
 async function callAdminFn(payload) {
   const { data: { session } } = await sb.auth.getSession();
   const res = await fetch(SUPABASE_URL + '/functions/v1/admin-users', {
@@ -910,31 +1080,39 @@ async function callAdminFn(payload) {
 }
 
 function adminAccounts() {
-  const list = db.profiles.filter((p) => p.role !== 'pending').sort(byName);
-  if (!list.length) return h('div', { class: 'card' }, h('p', { text: t('acc.none') }));
-  return h('div', { class: 'card' }, h('div', { class: 'list' }, list.map((p) => {
+  const groups = ['teacher', 'parent', 'admin', 'rejected'].map((role) => [role, people(role)]).filter(([, list]) => list.length);
+  if (!groups.length) return emptyState('user', 'acc.none', null);
+  const setRole = (p, role) => act(sb.from('profiles').update({ role }).eq('id', p.id), t('acc.roleChanged', { name: p.full_name }));
+  const row = (p) => {
     const isMe = p.id === me.id;
-    return h('div', { class: 'item' },
-      h('div', { class: 'item-main' },
-        h('strong', null, p.full_name, isMe ? ' ' + t('acc.you') : ''),
-        h('span', { text: t('role.' + p.role) + (p.phone ? ' · ' + fmtPhone(p.phone) : '') })),
-      h('div', { class: 'actions', style: 'margin:0' },
-        p.role === 'teacher' ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('acc.makeParent'), onclick: () => act(sb.from('profiles').update({ role: 'parent' }).eq('id', p.id)) }) : null,
-        p.role === 'parent' || p.role === 'rejected' ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('acc.makeTeacher'), onclick: () => act(sb.from('profiles').update({ role: 'teacher' }).eq('id', p.id)) }) : null,
-        p.role === 'rejected' ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('acc.makeParent'), onclick: () => act(sb.from('profiles').update({ role: 'parent' }).eq('id', p.id)) }) : null,
-        h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('acc.reset'), onclick: async () => {
-          const pw = prompt(t('acc.resetQ', { name: p.full_name }));
-          if (pw == null) return;
-          if (pw.length < 8) { alert(t('err.password')); return; }
-          try { await callAdminFn({ action: 'reset_password', user_id: p.id, password: pw }); alert(t('acc.resetDone', { name: p.full_name })); }
-          catch (e) { alert(t('err.generic')); }
-        } }),
-        isMe ? null : h('button', { type: 'button', class: 'btn btn-danger btn-sm', text: t('acc.delete'), onclick: async () => {
-          if (!confirm(t('acc.deleteQ', { name: p.full_name }))) return;
-          try { await callAdminFn({ action: 'delete_user', user_id: p.id }); } catch (e) { alert(t('err.generic')); }
-          await refreshAdmin();
-        } })));
-  })));
+    const reset = async () => {
+      const v = await openDialog({ title: t('acc.resetTitle', { name: p.full_name }), fields: [dPassword('pw', 'acc.newPw')] });
+      if (!v) return;
+      try { await callAdminFn({ action: 'reset_password', user_id: p.id, password: v.pw }); toast(t('acc.resetDone', { name: p.full_name })); }
+      catch (e) { toast(t('err.generic'), 'bad'); }
+    };
+    const del = async () => {
+      if (!(await confirmDialog(t('acc.delete'), t('acc.deleteQ', { name: p.full_name }), t('acc.delete')))) return;
+      try { await callAdminFn({ action: 'delete_user', user_id: p.id }); toast(t('acc.deleted', { name: p.full_name })); }
+      catch (e) { toast(t('err.generic'), 'bad'); }
+      await refreshAdmin();
+    };
+    return h('article', { class: 'person-card' },
+      h('div', { class: 'person' }, avatar(p.full_name),
+        h('div', { class: 'person-main' },
+          h('strong', null, p.full_name, isMe ? h('span', { class: 'you', text: ' ' + t('acc.you') }) : null),
+          h('span', { text: fmtPhone(p.phone) }))),
+      h('div', { class: 'person-actions' },
+        p.role === 'teacher' ? sBtn('acc.makeParent', 'btn-ghost', () => setRole(p, 'parent'), 'swap') : null,
+        p.role === 'parent' ? sBtn('acc.makeTeacher', 'btn-ghost', () => setRole(p, 'teacher'), 'swap') : null,
+        p.role === 'rejected' ? sBtn('approve.parent', 'btn-ghost', () => setRole(p, 'parent'), 'check') : null,
+        p.role === 'rejected' ? sBtn('approve.teacher', 'btn-ghost', () => setRole(p, 'teacher'), 'check') : null,
+        sBtn('acc.reset', 'btn-ghost', reset, 'key'),
+        isMe ? null : sBtn('acc.delete', 'btn-text-danger', del, 'trash')));
+  };
+  return h('div', null, groups.map(([role, list]) => h('section', { class: 'acc-group' },
+    h('h2', { class: 'group-title', text: `${t('role.' + role)} · ${list.length}` }),
+    h('div', { class: 'card-list' }, list.map(row)))));
 }
 
 start();
