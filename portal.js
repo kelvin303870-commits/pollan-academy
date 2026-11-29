@@ -186,7 +186,7 @@ const TEXT = {
     'ann.teacherHint': 'Thông báo bạn đăng chỉ hiện với phụ huynh và giáo viên của lớp bạn chọn, ví dụ lịch thi của lớp.',
     'ann.adminHint': 'Chọn “Mọi người” để hiện trên trang chủ, hoặc gửi riêng cho phụ huynh và giáo viên, hoặc một lớp.',
     'ann.forYou': 'Thông báo mới', 'ann.today': 'Hôm nay', 'ann.ongoing': 'Đang diễn ra', 'ann.inDays': 'Còn {n} ngày', 'ann.tomorrow': 'Ngày mai',
-    'ann.until': 'đến {date}', 'ann.by': 'Đăng bởi {name}', 'ann.noClasses': 'Bạn chưa được xếp lớp nào nên chưa đăng thông báo được.',    'student.groupSum': '{n} học viên', 'student.noClassGroup': 'Chưa xếp lớp', 'student.found': 'Tìm thấy {n} học viên', 'student.searchHint': 'Gõ tên học viên hoặc tên phụ huynh, không cần dấu.',
+    'ann.until': 'đến {date}', 'ann.by': 'Đăng bởi {name}', 'ann.noClasses': 'Bạn chưa được xếp lớp nào nên chưa đăng thông báo được.',    'student.no': 'Số {n}', 'student.groupSum': '{n} học viên', 'student.noClassGroup': 'Chưa xếp lớp', 'student.found': 'Tìm thấy {n} học viên', 'student.searchHint': 'Gõ tên học viên hoặc tên phụ huynh, không cần dấu.',
     'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
     'auth.staffWelcomeSub': 'Đăng nhập bằng tên đăng nhập (hoặc số điện thoại nếu bạn chưa có tên đăng nhập).',
     'auth.staffNewSub': 'Dành cho giáo viên và nhân viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn dùng được.',
@@ -386,7 +386,7 @@ const TEXT = {
     'ann.teacherHint': 'Your notices are only shown to the parents and teachers of the class you choose, e.g. that class’s exam dates.',
     'ann.adminHint': 'Choose “Everyone” to show it on the homepage, or send it to parents and teachers, or to one class.',
     'ann.forYou': 'Latest notices', 'ann.today': 'Today', 'ann.ongoing': 'Happening now', 'ann.inDays': 'In {n} days', 'ann.tomorrow': 'Tomorrow',
-    'ann.until': 'until {date}', 'ann.by': 'Posted by {name}', 'ann.noClasses': 'You haven’t been added to a class yet, so you can’t post notices.',    'student.groupSum': '{n} students', 'student.noClassGroup': 'Not in a class yet', 'student.found': '{n} students found', 'student.searchHint': 'Type a student’s or a parent’s name; accents are optional.',
+    'ann.until': 'until {date}', 'ann.by': 'Posted by {name}', 'ann.noClasses': 'You haven’t been added to a class yet, so you can’t post notices.',    'student.no': 'Number {n}', 'student.groupSum': '{n} students', 'student.noClassGroup': 'Not in a class yet', 'student.found': '{n} students found', 'student.searchHint': 'Type a student’s or a parent’s name; accents are optional.',
     'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
     'auth.staffWelcomeSub': 'Log in with your username (or your phone number if you don’t have a username yet).',
     'auth.staffNewSub': 'For Pollan teachers and staff. The centre approves each account before you can use it.',
@@ -2131,7 +2131,8 @@ function adminStudents() {
   }
   const parents = people('parent');
   const all = db.students.slice().sort(byName);
-  const card = (s) => {
+  // n: the student's number in the list shown (1, 2, 3…), so long lists are easy to count and refer to
+  const card = (s, n) => {
     const links = db.studentParents.filter((x) => x.student_id === s.id)
       .sort((a, b) => { const r = (x) => { const i = RELATIONS.indexOf(x.relation); return i < 0 ? 99 : i; }; return r(a) - r(b); });
     const pIds = links.map((x) => x.parent_id);
@@ -2147,7 +2148,7 @@ function adminStudents() {
     };
     return h('article', { class: 'student-card' },
       h('header', { class: 'cc-head' },
-        h('div', { class: 'person' }, avatar(s.full_name),
+        h('div', { class: 'person' }, n ? h('span', { class: 'row-num', 'aria-label': t('student.no', { n }) , text: String(n) }) : null, avatar(s.full_name),
           h('div', { class: 'person-main' }, h('strong', { text: s.full_name }), h('span', { text: cNames.join(', ') || t('noClass') }))),
         h('div', { class: 'cc-tools' }, iconBtn('edit', t('student.edit'), edit), iconBtn('trash', t('student.delete'), del, true))),
       h('p', { class: 'label', text: t('student.parents') }),
@@ -2190,7 +2191,7 @@ function adminStudents() {
       const shown = all.filter((s) => fold(s.full_name).includes(q) || fold(parentNames(s)).includes(q));
       results.replaceChildren(
         h('p', { class: 'note search-count', text: t('student.found', { n: shown.length }) }),
-        shown.length ? h('div', { class: 'card-grid' }, shown.map(card)) : h('p', { class: 'note', text: t('student.noResults', { q: search.value.trim() }) }));
+        shown.length ? h('div', { class: 'card-grid' }, shown.map((st, i) => card(st, i + 1))) : h('p', { class: 'note', text: t('student.noResults', { q: search.value.trim() }) }));
       return;
     }
     const groups = db.classes.slice().sort(byName).map((c) => [c.id, c.name,
@@ -2205,7 +2206,7 @@ function adminStudents() {
           h('span', { class: 'mini-avatar group-ico', 'aria-hidden': 'true' }, icon(id === 'none' ? 'alert' : 'users')),
           h('div', { class: 'person-main' }, h('strong', { text: name }), h('span', { text: t('student.groupSum', { n: list.length }) })),
           icon('chevron', 'fold-chev')),
-        list.length ? h('div', { class: 'card-grid group-body' }, list.map(card)) : h('p', { class: 'note', text: t('att.noStudents') }));
+        list.length ? h('div', { class: 'card-grid group-body' }, list.map((st, i) => card(st, i + 1))) : h('p', { class: 'note', text: t('att.noStudents') }));
       g.addEventListener('toggle', () => { if (g.open) adminState.openGroups.add(key); else adminState.openGroups.delete(key); });
       return g;
     }));
