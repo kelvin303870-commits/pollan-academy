@@ -73,6 +73,7 @@ const TEXT = {
     'teacher.none': 'Bạn chưa được xếp lớp nào. Vui lòng liên hệ trung tâm.', 'teacher.noneTitle': 'Chưa có lớp',
     'att.class': 'Lớp', 'att.date': 'Ngày học', 'att.allPresent': 'Còn lại: có mặt', 'att.save': 'Lưu điểm danh',
     'att.today': 'Hôm nay', 'att.prev': 'Ngày trước', 'att.next': 'Ngày sau', 'att.unmarked': 'Chưa đánh dấu',
+    'att.savedShort': 'Đã lưu', 'att.savedAt': 'Đã lưu {n} học viên lúc {time}.', 'att.savedBefore': 'Điểm danh ngày này đã được lưu.',
     'att.progress': 'Đã đánh dấu {n}/{total}', 'att.discard': 'Bạn chưa lưu điểm danh. Bỏ các thay đổi?',
     'att.saved': 'Đã lưu điểm danh cho {n} học viên.', 'att.pick': 'Chưa đánh dấu học viên nào.',
     'att.noStudents': 'Lớp này chưa có học viên.', 'att.recent': 'Các buổi đã điểm danh', 'att.unsaved': 'Chưa lưu',
@@ -174,6 +175,7 @@ const TEXT = {
     'teacher.none': 'You haven’t been added to a class yet. Please contact the centre.', 'teacher.noneTitle': 'No classes yet',
     'att.class': 'Class', 'att.date': 'Lesson date', 'att.allPresent': 'Rest: present', 'att.save': 'Save attendance',
     'att.today': 'Today', 'att.prev': 'Previous day', 'att.next': 'Next day', 'att.unmarked': 'Not marked',
+    'att.savedShort': 'Saved', 'att.savedAt': '{n} students saved at {time}.', 'att.savedBefore': 'This day’s attendance is saved.',
     'att.progress': 'Marked {n} of {total}', 'att.discard': 'You haven’t saved this attendance. Discard your changes?',
     'att.saved': 'Attendance saved for {n} students.', 'att.pick': 'No students marked yet.',
     'att.noStudents': 'This class has no students yet.', 'att.recent': 'Lessons already marked', 'att.unsaved': 'Not saved',
@@ -677,6 +679,7 @@ function attendanceTaker(classes, state = {}) {
 
   let students = [];
   let dirty = false;
+  let savedCount = 0; // marks already stored for this class and day
 
   const classPicker = h('div', { class: 'class-pills', role: 'radiogroup', 'aria-label': t('att.class') });
   const dayLabel = h('h3', { class: 'day-label' });
@@ -727,7 +730,14 @@ function attendanceTaker(classes, state = {}) {
 
   function setStatus(key, kind, vars) { status.textContent = key ? t(key, vars) : ''; status.dataset.kind = kind || ''; }
 
-  function onMark() { dirty = true; setStatus('att.unsaved', 'wait'); refreshCounts(); }
+  // Button shows "✓ Đã lưu" while what's on screen matches what's saved; "Lưu điểm danh" once anything changes.
+  function drawSaveBtn() {
+    const saved = !dirty && savedCount > 0;
+    saveBtn.classList.toggle('is-saved', saved);
+    saveBtn.replaceChildren(...(saved ? [icon('check'), t('att.savedShort')] : [t('att.save')]));
+  }
+
+  function onMark() { dirty = true; setStatus('att.unsaved', 'wait'); refreshCounts(); drawSaveBtn(); }
 
   async function load() {
     dirty = false;
@@ -742,6 +752,10 @@ function attendanceTaker(classes, state = {}) {
       ]);
       students = cs.map((r) => r.students).filter((s) => s && s.active).sort(byName);
       const mark = Object.fromEntries(marks.map((m) => [m.student_id, m.status]));
+      savedCount = marks.length;
+      dirty = false;
+      drawSaveBtn();
+      if (savedCount) setStatus('att.savedBefore', 'ok');
       if (!students.length) list.replaceChildren(h('p', { class: 'note', text: t('att.noStudents') }));
       else list.replaceChildren(...students.map((s) => h('div', { class: 'att-row', 'data-id': s.id },
         h('span', { class: 'mini-avatar', 'aria-hidden': 'true', text: initialOf(s.full_name) }),
@@ -782,9 +796,11 @@ function attendanceTaker(classes, state = {}) {
       await check(sb.from('attendance').upsert(rows, { onConflict: 'class_id,student_id,lesson_date' }));
       busy(saveBtn, false);
       await load();
-      setStatus('att.saved', 'ok', { n: rows.length });
+      const time = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'vi-VN', { hour: '2-digit', minute: '2-digit' }).format(new Date());
+      setStatus('att.savedAt', 'ok', { n: rows.length, time });
     } catch (e) {
       busy(saveBtn, false);
+      drawSaveBtn();
       setStatus('err.generic', 'bad');
     }
   });

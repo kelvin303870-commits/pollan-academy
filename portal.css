@@ -452,6 +452,11 @@ body.is-auth .portal-footer { display: none; }
 .att-status[data-kind="wait"] { color: #FAD58A; }
 .att-status[data-kind="bad"] { color: #FFB4AB; }
 .att-bar .btn { flex: none; min-height: 48px; padding-inline: 1.125rem; font-size: .9375rem; }
+.att-bar .btn.is-saved { --btn-bg: var(--mint-2); --btn-fg: var(--ink); box-shadow: none; }
+.att-bar .btn.is-saved .ico { width: 18px; height: 18px; stroke-width: 3; }
+@media (prefers-reduced-motion: no-preference) {
+  .att-bar .btn.is-saved { animation: portal-pop .25s var(--ease-out); }
+}
 
 .recent-title { margin-top: 1.75rem; }
 .recent-list { display: grid; gap: .375rem; }
