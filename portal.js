@@ -159,7 +159,20 @@ const TEXT = {
     'pay.waitingNote': 'Giáo viên đã gửi ngày {date}. Kiểm tra từng tuần rồi bấm Duyệt hoặc Trả lại.',
     'pay.approvedNote': 'Đã duyệt. Bấm Chốt khi bạn đã trả tiền.',
     'pay.allSub2': '{t} giáo viên · {n} ca · chờ duyệt {w} · đã trả {p}/{t}',
-  },
+    'type.part_time': 'Part time', 'type.full_time': 'Full time', 'type.label': 'Loại nhân viên',
+    'type.partHint': 'Part time: tính theo số giờ dạy', 'type.fullHint': 'Full time: lương cứng + tiền làm thêm cho mỗi ca',
+    'pay.hourly': 'Lương theo giờ (đồng)', 'pay.base': 'Lương cứng mỗi tháng (đồng)', 'pay.extra': 'Lương làm thêm mỗi ca (đồng)',
+    'pay.extraHint': 'Mỗi ca dạy được cộng thêm số tiền này. Để 0 nếu không có.',
+    'pay.payTitle': 'Lương của {name}', 'pay.paySaved': 'Đã lưu lương cho {name}.',
+    'sh.payBox': 'Lương', 'sh.perHour': '{money} / giờ', 'sh.plusPerCa': '+ {money} / ca làm thêm', 'sh.hours': '{h} giờ',
+    'sh.formulaPart': '{h} giờ × {rate} = {amount}', 'sh.formulaFull': '{base} lương cứng + {n} ca × {extra} = {amount}',
+    'sh.missingHours': '{k} ca chưa có số giờ (lớp chưa đặt thời lượng) nên chưa được tính vào lương.',
+    'pay.needHours': 'Còn {k} ca chưa có số giờ. Hãy đặt thời lượng cho lớp trong mục Lớp học trước khi chốt.',
+    'pay.closeQ2': '{formula}. Sau khi chốt, giáo viên không thêm hoặc bỏ ca của tháng này được nữa.',
+    'pay.paidNote2': 'Đã trả {amount} ngày {date} ({formula}).',
+    'class.hours': 'Thời lượng mỗi buổi (giờ)', 'class.hoursHint': 'Dùng để tính lương part time. Ví dụ: 1,5', 'class.hoursErr': 'Nhập số giờ từ 0,25 đến 12, ví dụ 1,5.',
+    'class.perLesson': '{h} giờ / buổi', 'class.noHours': 'Chưa đặt thời lượng',
+    'sh.otherHours': 'Số giờ', 'sh.otherHoursHint': 'Ví dụ: 1,5',  },
   en: {
     'portal.sub': 'Portal', logout: 'Log out', loading: 'Loading…',
     backHome: '← Back to Pollan Academy home', help: 'Need help? Call or message on Zalo',
@@ -302,7 +315,20 @@ const TEXT = {
     'pay.waitingNote': 'Sent by the teacher on {date}. Check the weeks, then Approve or Send back.',
     'pay.approvedNote': 'Approved. Tap Close when you’ve paid.',
     'pay.allSub2': '{t} teachers · {n} shifts · {w} waiting · {p}/{t} paid',
-  },
+    'type.part_time': 'Part time', 'type.full_time': 'Full time', 'type.label': 'Type of staff',
+    'type.partHint': 'Part time: paid by hours taught', 'type.fullHint': 'Full time: fixed salary + extra pay for every shift',
+    'pay.hourly': 'Pay per hour (đồng)', 'pay.base': 'Fixed monthly salary (đồng)', 'pay.extra': 'Extra pay per shift (đồng)',
+    'pay.extraHint': 'Added for every shift taught. Use 0 if none.',
+    'pay.payTitle': '{name}’s pay', 'pay.paySaved': 'Pay saved for {name}.',
+    'sh.payBox': 'Pay', 'sh.perHour': '{money} / hour', 'sh.plusPerCa': '+ {money} / extra shift', 'sh.hours': '{h} hours',
+    'sh.formulaPart': '{h} hours × {rate} = {amount}', 'sh.formulaFull': '{base} salary + {n} shifts × {extra} = {amount}',
+    'sh.missingHours': '{k} shifts have no hours yet (the class has no lesson length), so they aren’t counted.',
+    'pay.needHours': '{k} shifts have no hours. Set the lesson length for the class under Classes before closing.',
+    'pay.closeQ2': '{formula}. After closing, the teacher can’t add or remove shifts for this month.',
+    'pay.paidNote2': 'Paid {amount} on {date} ({formula}).',
+    'class.hours': 'Lesson length (hours)', 'class.hoursHint': 'Used for part-time pay. For example: 1.5', 'class.hoursErr': 'Enter 0.25 to 12 hours, for example 1.5.',
+    'class.perLesson': '{h} h / lesson', 'class.noHours': 'No lesson length yet',
+    'sh.otherHours': 'Hours', 'sh.otherHoursHint': 'For example: 1.5',  },
 };
 
 let lang = (() => {
@@ -916,7 +942,7 @@ async function drawTeacher(state) {
   render(h('p', { class: 'note', text: t('loading') }));
   let classes;
   try {
-    classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active)').eq('teacher_id', me.id)))
+    classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active, hours)').eq('teacher_id', me.id)))
       .map((r) => r.classes).filter((c) => c && c.active);
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
   const views = [['att', 'tview.att', 'check'], ['shifts', 'tview.shifts', 'clock']];
@@ -947,45 +973,77 @@ function monthDays(month) {
   return Array.from({ length: n }, (_, i) => isoOf(new Date(y, m - 1, i + 1)));
 }
 async function loadShiftMonth(teacherId, month) {
-  const [shifts, payouts, rates, subs] = await Promise.all([
-    check(sb.from('shifts').select('id, work_date, class_id, label').eq('teacher_id', teacherId)
+  const [shifts, payouts, pays, subs] = await Promise.all([
+    check(sb.from('shifts').select('id, work_date, class_id, label, hours').eq('teacher_id', teacherId)
       .gte('work_date', month).lt('work_date', addMonths(month, 1)).order('created_at')),
-    check(sb.from('payouts').select('month, shifts, rate, amount, paid_at').eq('teacher_id', teacherId).eq('month', month)),
-    check(sb.from('teacher_rates').select('rate').eq('teacher_id', teacherId)),
+    check(sb.from('payouts').select(PAYOUT_COLS).eq('teacher_id', teacherId).eq('month', month)),
+    check(sb.from('teacher_rates').select(PAY_COLS).eq('teacher_id', teacherId)),
     check(sb.from('month_submissions').select('status, note, submitted_at, decided_at').eq('teacher_id', teacherId).eq('month', month)),
   ]);
-  return { shifts, payout: payouts[0] || null, rate: rates[0] ? rates[0].rate : null, sub: subs[0] || null };
+  return { shifts, payout: payouts[0] || null, pay: pays[0] || null, sub: subs[0] || null };
 }
+const PAY_COLS = 'teacher_id, pay_type, hourly_rate, base_salary, extra_rate';
+const PAYOUT_COLS = 'teacher_id, month, pay_type, shifts, hours, base_salary, rate, amount, paid_at';
 // Where a teacher's month stands: notSent → submitted → (returned →) approved → paid
 function monthStatus(payout, sub) {
   if (payout) return 'paid';
   return sub ? sub.status : 'notSent';
 }
 const dateOf = (ts) => fmtDate(ts.slice(0, 10), false);
+const fmtHours = (h) => new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'vi-VN', { maximumFractionDigits: 2 }).format(h);
+function parseHours(v) { const x = Number(String(v || '').trim().replace(',', '.')); return Number.isFinite(x) ? x : NaN; }
 
-/* Month summary (total, rate, amount) and a week-by-week table like a paper timesheet.
+/* Pay for a month.
+   part_time: hours taught × pay per hour (a class shift's hours = the class's lesson length)
+   full_time: fixed salary + every shift × extra pay per shift
+   Once a month is paid, the saved figures are used as they were. */
+function computePay(shifts, pay, payout, classHours = {}) {
+  if (payout) {
+    const type = payout.pay_type;
+    return { type, set: true, n: payout.shifts, hours: Number(payout.hours), missing: 0, amount: Number(payout.amount),
+      hourly: payout.rate, base: payout.base_salary, extra: payout.rate };
+  }
+  const type = pay ? pay.pay_type : null;
+  const hoursOf = (s) => (s.hours != null ? Number(s.hours) : (s.class_id && classHours[s.class_id] != null ? Number(classHours[s.class_id]) : null));
+  let hours = 0, missing = 0;
+  shifts.forEach((s) => { const x = hoursOf(s); if (x == null) missing++; else hours += x; });
+  const n = shifts.length;
+  const out = { type, n, hours, missing, hourly: pay && pay.hourly_rate, base: pay && pay.base_salary, extra: pay && pay.extra_rate, set: false, amount: null };
+  if (type === 'part_time' && pay.hourly_rate != null) { out.set = true; out.amount = Math.round(hours * pay.hourly_rate); }
+  if (type === 'full_time' && pay.base_salary != null) { out.set = true; out.amount = pay.base_salary + n * (pay.extra_rate || 0); }
+  return out;
+}
+function payFormula(c) {
+  if (!c.set) return '';
+  return c.type === 'part_time'
+    ? t('sh.formulaPart', { h: fmtHours(c.hours), rate: money(c.hourly), amount: money(c.amount) })
+    : t('sh.formulaFull', { base: money(c.base || 0), n: c.n, extra: money(c.extra || 0), amount: money(c.amount) });
+}
+
+/* Month summary (shifts, pay, total) and a week-by-week table like a paper timesheet.
    Weeks stay folded so the page stays short. */
-function monthReport(month, { shifts, payout, rate, sub }, onPickDay, onEditRate) {
+function monthReport(month, { shifts, payout, pay, sub, classHours }, onPickDay, onEditPay) {
+  const hoursOf = (s) => (s.hours != null ? Number(s.hours) : (s.class_id && classHours && classHours[s.class_id] != null ? Number(classHours[s.class_id]) : null));
   const byDay = {};
-  shifts.forEach((s) => { (byDay[s.work_date] = byDay[s.work_date] || []).push(s.label); });
-  const n = payout ? payout.shifts : shifts.length;
-  const r = payout ? payout.rate : rate;
-  const amount = payout ? payout.amount : (r == null ? null : n * r);
+  shifts.forEach((s) => { (byDay[s.work_date] = byDay[s.work_date] || []).push(s); });
+  const c = computePay(shifts, pay, payout, classHours);
+  const partTime = c.type === 'part_time';
   const perDay = {};
   Object.values(byDay).forEach((list) => { perDay[list.length] = (perDay[list.length] || 0) + 1; });
   const breakdown = Object.keys(perDay).map(Number).sort((a, b) => a - b).map((k) => t('sh.breakdown', { d: perDay[k], k })).join(' · ');
 
-  const stat = (label, value, cls, extra) => h('div', { class: 'pay-stat' + (cls ? ' ' + cls : '') }, h('span', { text: label }), h('strong', { text: value }), extra || null);
+  const stat = (label, value, cls, ...extra) => h('div', { class: 'pay-stat' + (cls ? ' ' + cls : '') }, h('span', { text: label }), h('strong', { text: value }), extra);
+  const payValue = !c.set ? t('sh.noRate') : partTime ? t('sh.perHour', { money: money(c.hourly) }) : money(c.base || 0);
   const summary = h('div', { class: 'pay-sum' },
-    stat(t('sh.total'), t('sh.n', { n })),
+    stat(t('sh.total'), t('sh.n', { n: c.n }), null, partTime ? h('small', { text: t('sh.hours', { h: fmtHours(c.hours) }) }) : null),
     // The admin changes the pay right inside its box (not once the month is paid: that amount is final)
-    stat(t('sh.rate'), r == null ? t('sh.noRate') : t('sh.perCa', { money: money(r) }), r == null ? 'is-empty' : null,
-      onEditRate && !payout ? h('button', { type: 'button', class: 'stat-edit', onclick: onEditRate }, icon('edit'), t(r == null ? 'pay.setRate' : 'pay.changeRate')) : null),
-    stat(t('sh.payout'), amount == null ? '—' : money(amount), 'pay-stat-main'));
+    stat(c.type ? t('sh.payBox') + ' · ' + t('type.' + c.type) : t('sh.payBox'), payValue, c.set ? null : 'is-empty',
+      c.set && !partTime ? h('small', { text: t('sh.plusPerCa', { money: money(c.extra || 0) }) }) : null,
+      onEditPay && !payout ? h('button', { type: 'button', class: 'stat-edit', onclick: onEditPay }, icon('edit'), t(c.set ? 'pay.changeRate' : 'pay.setRate')) : null),
+    stat(t('sh.payout'), c.amount == null ? '—' : money(c.amount), 'pay-stat-main'));
   const st = monthStatus(payout, sub);
   const status = h('p', { class: 'pay-status st-' + st }, icon(st === 'paid' || st === 'approved' ? 'check' : st === 'returned' ? 'alert' : 'clock'),
     h('span', { text: st === 'paid' ? t('sh.paid', { date: dateOf(payout.paid_at) }) : t('st.' + st) }));
-
   // Weeks run Monday to Sunday, cut at the month's edges.
   const weeks = [];
   monthDays(month).forEach((d) => {
@@ -1002,8 +1060,8 @@ function monthReport(month, { shifts, payout, rate, sub }, onPickDay, onEditRate
         : ddmm(d);
       return h('tr', { class: list.length ? (list.length > 1 ? 'is-busy' : '') : 'is-off' },
         h('td', null, dateCell), h('td', { text: weekdayLong(d) }),
-        h('td', { class: 'num', text: list.length ? t('sh.n', { n: list.length }) : t('sh.off') }),
-        h('td', { text: list.join(', ') }));
+        h('td', { class: 'num', text: !list.length ? t('sh.off') : t('sh.n', { n: list.length }) + (partTime ? ' · ' + t('sh.hours', { h: fmtHours(list.reduce((a, s) => a + (hoursOf(s) || 0), 0)) }) : '') }),
+        h('td', { text: list.map((s) => s.label).join(', ') }));
     });
     return h('details', { class: 'week fold' },
       h('summary', null,
@@ -1017,6 +1075,8 @@ function monthReport(month, { shifts, payout, rate, sub }, onPickDay, onEditRate
 
   return h('div', { class: 'month-report' },
     summary, status,
+    c.set && c.n ? h('p', { class: 'pay-formula', text: payFormula(c) }) : null,
+    partTime && c.missing ? h('p', { class: 'note bad', text: t('sh.missingHours', { k: c.missing }) }) : null,
     shifts.length ? h('p', { class: 'note', text: breakdown }) : h('p', { class: 'note', text: t('sh.noShifts') }),
     h('h3', { class: 'weeks-title', text: t('sh.weeks') }),
     h('p', { class: 'note', text: t('sh.weeksHint') }),
@@ -1056,7 +1116,9 @@ function teacherShifts(classes, state) {
     working = false;
     await load();
   }
-  const addShift = (classId, label) => change(sb.from('shifts').insert({ teacher_id: me.id, work_date: state.date, class_id: classId, label }), t('sh.added', { name: label }));
+  const classHours = Object.fromEntries(classes.map((c) => [c.id, c.hours]));
+  // A class shift's hours are set by the database from the class; other shifts carry their own hours.
+  const addShift = (classId, label, hours = null) => change(sb.from('shifts').insert({ teacher_id: me.id, work_date: state.date, class_id: classId, label, hours }), t('sh.added', { name: label }));
   const removeShift = (s) => change(sb.from('shifts').delete().eq('id', s.id), t('sh.removed', { name: s.label }));
 
   // Send the whole month to the admin; take it back while it's still waiting.
@@ -1090,8 +1152,8 @@ function teacherShifts(classes, state) {
     });
     const others = today.filter((s) => !s.class_id || !sorted.some((c) => c.id === s.class_id));
     const otherBtn = h('button', { type: 'button', class: 'chip-add', disabled: locked, onclick: async () => {
-      const v = await openDialog({ title: t('sh.otherTitle'), okText: t('add'), fields: [dText('label', 'sh.otherLabel', '', { placeholder: t('sh.otherPh'), errKey: 'sh.otherErr' })] });
-      if (v) addShift(null, v.label);
+      const v = await openDialog({ title: t('sh.otherTitle'), okText: t('add'), fields: [dText('label', 'sh.otherLabel', '', { placeholder: t('sh.otherPh'), errKey: 'sh.otherErr' }), dHours('hours', 'sh.otherHours', '', true)] });
+      if (v) addShift(null, v.label, v.hours);
     } }, icon('plus'), t('sh.other'));
 
     const entry = h('section', { class: 'card shift-card' },
@@ -1124,7 +1186,7 @@ function teacherShifts(classes, state) {
     }[st]();
     const report = h('section', { class: 'card' },
       monthNav(month, (mm) => go(mm === monthOf(todayISO()) ? todayISO() : mm)),
-      monthReport(month, data, (d) => { go(d); wrap.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }),
+      monthReport(month, { ...data, classHours }, (d) => { go(d); wrap.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }),
       submit.length ? h('div', { class: 'submit-box' }, submit) : null);
     wrap.replaceChildren(entry, report);
   }
@@ -1205,6 +1267,13 @@ function dSelect(name, labelKey, options, { required = true, value = '', errKey 
   return { name, node: field('dlg-' + (++fieldSeq), labelKey, sel), value: () => sel.value,
     validate: () => setErr(sel, !required || sel.value ? null : errKey) };
 }
+// Hours like "1,5" or "1.5"; empty is allowed when not required
+function dHours(name, labelKey, value, required) {
+  const input = h('input', { type: 'text', inputmode: 'decimal', maxlength: '5', value: value == null || value === '' ? '' : fmtHours(value), placeholder: '1,5' });
+  const ok = () => { const v = input.value.trim(); if (!v) return !required; const x = parseHours(v); return x >= 0.25 && x <= 12; };
+  return { name, node: field('dlg-' + (++fieldSeq), labelKey, input, 'class.hoursHint'), value: () => (input.value.trim() ? parseHours(input.value) : null),
+    validate: () => setErr(input, ok() ? null : 'class.hoursErr') };
+}
 function dPassword(name, labelKey) {
   const input = h('input', { type: 'password', autocomplete: 'new-password' });
   return { name, node: field('dlg-' + (++fieldSeq), labelKey, input, 'pw.hint', 'lock', pwToggle(input)), value: () => input.value,
@@ -1242,7 +1311,7 @@ let db = null;
 async function loadAdminData() {
   const [profiles, classes, classTeachers, students, classStudents, studentParents, waiting] = await Promise.all([
     check(sb.from('profiles').select('id, full_name, role, title, created_at, profile_phones(phone)')),
-    check(sb.from('classes').select('id, name, schedule, active, created_at')),
+    check(sb.from('classes').select('id, name, schedule, active, hours, created_at')),
     check(sb.from('class_teachers').select('class_id, teacher_id')),
     check(sb.from('students').select('id, full_name, active')),
     check(sb.from('class_students').select('class_id, student_id')),
@@ -1347,8 +1416,9 @@ async function addClassDialog() {
   const v = await openDialog({ title: t('class.add'), okText: t('class.add'), fields: [
     dText('name', 'class.name', '', { placeholder: t('class.namePh'), errKey: 'class.nameErr' }),
     dText('schedule', 'class.schedule', '', { required: false, max: 120, placeholder: t('class.schedulePh') }),
+    dHours('hours', 'class.hours', '', false),
   ] });
-  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule }), t('class.added', { name: v.name }));
+  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, hours: v.hours }), t('class.added', { name: v.name }));
 }
 
 async function pickDialog(titleKey, vars, labelKey, options, emptyKey, onPick) {
@@ -1370,8 +1440,9 @@ function adminClasses() {
       const v = await openDialog({ title: t('class.editTitle'), fields: [
         dText('name', 'class.name', c.name, { errKey: 'class.nameErr' }),
         dText('schedule', 'class.schedule', c.schedule, { required: false, max: 120, placeholder: t('class.schedulePh') }),
+        dHours('hours', 'class.hours', c.hours, false),
       ] });
-      if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule }).eq('id', c.id), t('class.saved'));
+      if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule, hours: v.hours }).eq('id', c.id), t('class.saved'));
     };
     const del = async () => {
       if (await confirmDialog(t('class.delete'), t('class.deleteQ', { name: c.name }), t('class.delete'))) {
@@ -1384,6 +1455,7 @@ function adminClasses() {
         h('div', { class: 'cc-title' },
           h('h3', { text: c.name }),
           h('p', { class: 'cc-sub' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
+          h('p', { class: 'cc-sub' }, icon('clock'), h('span', { text: c.hours != null ? t('class.perLesson', { h: fmtHours(c.hours) }) : t('class.noHours') })),
           h('p', { class: 'cc-meta', text: t('class.summary', { t: tIds.length, s: studentsIn.length }) })),
         icon('chevron', 'fold-chev')),
       h('div', { class: 'cc-tools', role: 'group', 'aria-label': t('class.tools') },
@@ -1434,9 +1506,9 @@ function adminPay() {
     let shifts, payouts, rates, subs;
     try {
       [shifts, payouts, rates, subs] = await Promise.all([
-        check(sb.from('shifts').select('id, teacher_id, work_date, class_id, label').gte('work_date', month).lt('work_date', addMonths(month, 1)).order('created_at')),
-        check(sb.from('payouts').select('teacher_id, month, shifts, rate, amount, paid_at').eq('month', month)),
-        check(sb.from('teacher_rates').select('teacher_id, rate')),
+        check(sb.from('shifts').select('id, teacher_id, work_date, class_id, label, hours').gte('work_date', month).lt('work_date', addMonths(month, 1)).order('created_at')),
+        check(sb.from('payouts').select(PAYOUT_COLS).eq('month', month)),
+        check(sb.from('teacher_rates').select(PAY_COLS)),
         check(sb.from('month_submissions').select('teacher_id, status, note, submitted_at, decided_at').eq('month', month)),
       ]);
     } catch (e) { wrap.replaceChildren(h('p', { class: 'note bad', text: t('err.generic') })); return; }
@@ -1450,7 +1522,8 @@ function adminPay() {
   }
 
   function draw(month, shifts, payouts, rates, subs) {
-    const rateOf = Object.fromEntries(rates.map((r) => [r.teacher_id, r.rate]));
+    const payOf = Object.fromEntries(rates.map((r) => [r.teacher_id, r]));
+    const classHours = Object.fromEntries(db.classes.map((c) => [c.id, c.hours]));
     const paidOf = Object.fromEntries(payouts.map((p) => [p.teacher_id, p]));
     const subOf = Object.fromEntries(subs.map((s) => [s.teacher_id, s]));
     // Everyone who teaches now, plus anyone else who has shifts or a payout this month.
@@ -1463,33 +1536,52 @@ function adminPay() {
       const mine = shifts.filter((s) => s.teacher_id === p.id);
       const payout = paidOf[p.id] || null;
       const sub = subOf[p.id] || null;
-      const rate = rateOf[p.id] ?? null;
-      const n = payout ? payout.shifts : mine.length;
-      const amount = payout ? payout.amount : (rate == null ? null : n * rate);
-      return { p, mine, payout, sub, st: monthStatus(payout, sub), rate, n, amount };
+      const pay = payOf[p.id] || null;
+      const c = computePay(mine, pay, payout, classHours);
+      return { p, mine, payout, sub, st: monthStatus(payout, sub), pay, c, n: c.n, amount: c.amount };
     });
     const total = rows.reduce((sum, r) => sum + (r.amount || 0), 0);
     const totalShifts = rows.reduce((sum, r) => sum + r.n, 0);
     const paidN = rows.filter((r) => r.payout).length;
     const waitN = rows.filter((r) => r.st === 'submitted').length;
 
+    // Pay setup: part time (per hour) or full time (fixed salary + extra per shift)
     const setRate = async (p, current) => {
-      let input;
-      const f = dText('rate', 'pay.rateLabel', current == null ? '' : String(current), { max: 14, hint: 'pay.rateHint', errKey: 'pay.rateErr' });
-      input = f.node.querySelector('input');
-      input.setAttribute('inputmode', 'numeric');
-      f.validate = () => { const v = parseMoney(input.value); return setErr(input, Number.isFinite(v) && v > 0 && v <= 100000000 ? null : 'pay.rateErr'); };
-      const v = await openDialog({ title: t('pay.rateTitle', { name: displayName(p) }), fields: [f] });
-      if (v) run(sb.from('teacher_rates').upsert({ teacher_id: p.id, rate: parseMoney(v.rate), updated_at: new Date().toISOString() }), t('pay.rateSaved', { name: displayName(p) }));
+      const cur = current || { pay_type: 'part_time' };
+      const typeSel = dSelect('pay_type', 'type.label', [['part_time', t('type.partHint')], ['full_time', t('type.fullHint')]], { value: cur.pay_type });
+      const moneyField = (name, labelKey, value, hint) => {
+        const f = dText(name, labelKey, value == null ? '' : String(value), { required: false, max: 14, hint: hint || 'pay.rateHint', errKey: 'pay.rateErr' });
+        const input = f.node.querySelector('input');
+        input.setAttribute('inputmode', 'numeric');
+        f.input = input;
+        return f;
+      };
+      const hourly = moneyField('hourly', 'pay.hourly', cur.hourly_rate);
+      const base = moneyField('base', 'pay.base', cur.base_salary);
+      const extra = moneyField('extra', 'pay.extra', cur.extra_rate == null ? (cur.pay_type === 'full_time' ? '' : '0') : cur.extra_rate, 'pay.extraHint');
+      const sel = typeSel.node.querySelector('select');
+      const show = () => { const full = sel.value === 'full_time'; hourly.node.hidden = full; base.node.hidden = !full; extra.node.hidden = !full; };
+      sel.addEventListener('change', show);
+      show();
+      const okMoney = (f, allowZero) => { const v = parseMoney(f.input.value); return setErr(f.input, Number.isFinite(v) && (allowZero ? v >= 0 : v > 0) && v <= 1000000000 ? null : 'pay.rateErr'); };
+      hourly.validate = () => sel.value !== 'part_time' || okMoney(hourly, false);
+      base.validate = () => sel.value !== 'full_time' || okMoney(base, false);
+      extra.validate = () => sel.value !== 'full_time' || okMoney(extra, true);
+      const v = await openDialog({ title: t('pay.payTitle', { name: displayName(p) }), fields: [typeSel, hourly, base, extra] });
+      if (!v) return;
+      const num = (x) => { const n = parseMoney(x); return Number.isFinite(n) ? n : null; };
+      run(sb.from('teacher_rates').upsert({ teacher_id: p.id, pay_type: v.pay_type, hourly_rate: num(v.hourly), base_salary: num(v.base), extra_rate: num(v.extra), updated_at: new Date().toISOString() }),
+        t('pay.paySaved', { name: displayName(p) }));
     };
     const closeMonth = async (r) => {
-      if (r.rate == null) { toast(t('pay.needRate'), 'info'); return; }
+      if (!r.c.set) { toast(t('pay.needRate'), 'info'); return; }
+      if (r.c.type === 'part_time' && r.c.missing) { toast(t('pay.needHours', { k: r.c.missing }), 'info'); return; }
       const ok = await openDialog({ title: t('pay.closeTitle', { m: monthLabel(month), name: displayName(r.p) }),
-        text: t('pay.closeQ', { n: r.n, rate: money(r.rate), amount: money(r.n * r.rate) }), okText: t('pay.closeOk') });
-      if (ok) run(sb.from('payouts').insert({ teacher_id: r.p.id, month, shifts: r.n, rate: r.rate, amount: r.n * r.rate, paid_by: me.id }),
+        text: t('pay.closeQ2', { formula: payFormula(r.c) }), okText: t('pay.closeOk') });
+      if (ok) run(sb.from('payouts').insert({ teacher_id: r.p.id, month, pay_type: r.c.type, shifts: r.c.n, hours: r.c.hours, base_salary: r.c.type === 'full_time' ? (r.c.base || 0) : 0,
+        rate: r.c.type === 'part_time' ? r.c.hourly : (r.c.extra || 0), amount: r.c.amount, paid_by: me.id }),
         t('pay.closed', { m: monthLabel(month), name: displayName(r.p) }));
-    };
-    const reopen = async (r) => {
+    };    const reopen = async (r) => {
       if (await confirmDialog(t('pay.reopenTitle', { m: monthLabel(month), name: displayName(r.p) }), t('pay.reopenQ', { amount: money(r.payout.amount) }), t('pay.reopen'))) {
         run(sb.from('payouts').delete().eq('teacher_id', r.p.id).eq('month', month), t('pay.reopened', { m: monthLabel(month), name: displayName(r.p) }));
       }
@@ -1508,7 +1600,7 @@ function adminPay() {
     function actionsFor(r) {
       switch (r.st) {
         case 'paid': return [
-          h('p', { class: 'note ok', text: t('pay.paidNote', { amount: money(r.payout.amount), date: dateOf(r.payout.paid_at), n: r.payout.shifts, rate: money(r.payout.rate) }) }),
+          h('p', { class: 'note ok', text: t('pay.paidNote2', { amount: money(r.c.amount), date: dateOf(r.payout.paid_at), formula: payFormula(r.c) }) }),
           sBtn('pay.reopen', 'btn-text-danger', () => reopen(r))];
         case 'approved': return [h('p', { class: 'note', text: t('pay.approvedNote') }),
           sBtn('pay.return', 'btn-text-danger', () => sendBack(r)), sBtn('pay.close', 'btn-primary', () => closeMonth(r), 'check')];
@@ -1525,10 +1617,10 @@ function adminPay() {
           avatar(r.p.full_name),
           h('div', { class: 'person-main' },
             h('strong', { text: displayName(r.p) }),
-            h('span', { text: t('sh.n', { n: r.n }) + ' · ' + (r.amount == null ? t('sh.noRate') : money(r.amount)) })),
+            h('span', { text: (r.c.type ? t('type.' + r.c.type) + ' · ' : '') + t('sh.n', { n: r.n }) + ' · ' + (r.amount == null ? t('sh.noRate') : money(r.amount)) })),
           h('span', { class: 'pay-chip st-' + r.st, text: t('st.' + r.st) }),
           icon('chevron', 'fold-chev')),
-        monthReport(month, { shifts: r.mine, payout: r.payout, rate: r.rate, sub: r.sub }, null, () => setRate(r.p, r.rate)),
+        monthReport(month, { shifts: r.mine, payout: r.payout, pay: r.pay, sub: r.sub, classHours }, null, () => setRate(r.p, r.pay)),
         h('div', { class: 'pay-actions' }, actionsFor(r)));
       card.addEventListener('toggle', () => { if (card.open) adminState.payOpen.add(r.p.id); else adminState.payOpen.delete(r.p.id); });
       return card;

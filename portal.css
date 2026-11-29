@@ -535,6 +535,8 @@ body.is-auth .portal-footer { display: none; }
 .pay-stat { display: grid; gap: .125rem; padding: .75rem .875rem; border-radius: 16px; background: var(--mist); min-width: 0; }
 .pay-stat span { font-size: .8125rem; font-weight: 600; color: var(--muted); }
 .pay-stat strong { font: 700 1.0625rem/1.25 var(--font-text); overflow-wrap: anywhere; }
+.pay-stat small { font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.pay-formula { margin: .5rem 0 .25rem; padding: .625rem .75rem; border-radius: 12px; background: var(--mist); font-weight: 600; font-size: .9375rem; overflow-wrap: anywhere; }
 .pay-stat.is-empty { background: #FFF6E0; }
 .pay-stat.is-empty strong { color: #6B4B00; }
 .stat-edit {
