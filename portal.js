@@ -194,6 +194,12 @@ const TEXT = {
     'pick.studentHint': 'Chỉ hiện học viên chưa có lớp. Mỗi học viên chỉ học một lớp.',
     'sh.whatLabel': 'Ca của lớp nào', 'sh.otherOpt': 'Ca khác (ví dụ dạy thế)', 'sh.addAnyDay': 'Thêm ca vào ngày khác',
     'sh.dayInMonth': 'Chọn một ngày trong tháng đang xem.', 'sh.noClassDays': 'Tháng này không có ngày nào có lớp của bạn.',
+    'les.title': 'Ghi chú buổi học', 'les.content': 'Nội dung bài học', 'les.contentPh': 'Ví dụ: Unit 5 – Food. Từ vựng về đồ ăn, mẫu câu "I like…"',
+    'les.homework': 'Bài tập về nhà', 'les.homeworkPh': 'Ví dụ: Workbook trang 20, học thuộc 10 từ mới',
+    'les.teachers': 'Giáo viên phụ trách', 'les.teachersHint': 'Mặc định là giáo viên chính của lớp. Nếu hôm đó có giáo viên khác dạy thay, bấm “Thêm giáo viên”.',
+    'les.main': 'GV chính', 'les.addTeacher': 'Thêm giáo viên', 'les.pickTitle': 'Thêm giáo viên dạy buổi này', 'les.pickLabel': 'Giáo viên',
+    'les.noOther': 'Không còn giáo viên nào khác để thêm.', 'les.parentTitle': 'Bài học và bài tập về nhà', 'les.taughtBy': 'Giáo viên: {names}',
+    'les.noNotes': 'Chưa có ghi chú bài học nào.', 'les.savedAt': 'Đã lưu ghi chú buổi học lúc {time}.', 'att.pickOrNote': 'Hãy điểm danh học viên hoặc ghi nội dung bài học trước khi lưu.',
     'att.classDay': 'ngày có lớp', 'att.legendLesson': 'Ngày học của {cls}: {days}',
     'att.noDays': 'Trung tâm chưa đặt ngày học cố định cho lớp này, bạn vẫn chọn được bất kỳ ngày nào.',
     'att.noDaysAdmin': 'Lớp này chưa có ngày học cố định. Vào Lớp học → Đổi tên / lịch học để chọn ngày học.',
@@ -407,6 +413,12 @@ const TEXT = {
     'pick.studentHint': 'Only students without a class are listed. Each student is in one class.',
     'sh.whatLabel': 'Which class', 'sh.otherOpt': 'Another shift (e.g. covering)', 'sh.addAnyDay': 'Add a shift on another day',
     'sh.dayInMonth': 'Choose a day in the month you’re viewing.', 'sh.noClassDays': 'None of your classes meet this month.',
+    'les.title': 'Lesson notes', 'les.content': 'What was taught', 'les.contentPh': 'For example: Unit 5 – Food. Food words, "I like…"',
+    'les.homework': 'Homework', 'les.homeworkPh': 'For example: Workbook page 20, learn 10 new words',
+    'les.teachers': 'Teacher(s) in charge', 'les.teachersHint': 'The class’s main teacher by default. If someone else covered the lesson, tap “Add teacher”.',
+    'les.main': 'Main', 'les.addTeacher': 'Add teacher', 'les.pickTitle': 'Add a teacher for this lesson', 'les.pickLabel': 'Teacher',
+    'les.noOther': 'There are no other teachers to add.', 'les.parentTitle': 'Lessons and homework', 'les.taughtBy': 'Teacher: {names}',
+    'les.noNotes': 'No lesson notes yet.', 'les.savedAt': 'Lesson notes saved at {time}.', 'att.pickOrNote': 'Mark the students or write what was taught before saving.',
     'att.classDay': 'class day', 'att.legendLesson': '{cls} meets on: {days}',
     'att.noDays': 'The centre hasn’t set fixed class days for this class; you can still pick any day.',
     'att.noDaysAdmin': 'This class has no fixed days yet. Go to Classes → Rename / schedule to choose them.',
@@ -1059,6 +1071,18 @@ async function showParent() {
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
 
   const kids = links.map((l) => l.students).filter(Boolean).sort(byName);
+  // Lesson notes (what was taught, homework, who taught) for the children's classes
+  let lessonNotes = [];
+  let teacherById = {};
+  try {
+    const classIds = [...new Set(kids.flatMap((k) => (k.class_students || []).map((cs) => cs.classes && cs.classes.id).filter(Boolean)))];
+    if (classIds.length) {
+      lessonNotes = (await check(sb.from('lessons').select('class_id, lesson_date, content, homework, teacher_ids')
+        .in('class_id', classIds).order('lesson_date', { ascending: false }).limit(40))).filter((l) => l.content || l.homework);
+      const ids = [...new Set(lessonNotes.flatMap((l) => l.teacher_ids || []))];
+      if (ids.length) teacherById = Object.fromEntries((await check(sb.from('profiles').select('id, full_name, title').in('id', ids))).map((p) => [p.id, p]));
+    }
+  } catch (e) { lessonNotes = []; }
   const head = [pageHead(t('hello', { name: displayName(me) }), t('parent.lead'))];
   if (!kids.length) return render(...head, annFeed(), emptyState('users', 'parent.noneTitle', 'parent.none'));
 
@@ -1083,6 +1107,16 @@ async function showParent() {
         h('div', { class: 'stat stat-present' }, icon('check'), h('b', { text: n('present') }), h('span', { text: t('present') })),
         h('div', { class: 'stat stat-late' }, icon('clock'), h('b', { text: n('late') }), h('span', { text: t('late') })),
         h('div', { class: 'stat stat-absent' }, icon('x'), h('b', { text: n('absent') }), h('span', { text: t('absent') }))),
+      h('h3', { class: 'kid-section', text: t('les.parentTitle') }),
+      (() => {
+        const mine = lessonNotes.filter((l) => classes.some((c) => c.id === l.class_id)).slice(0, 6);
+        if (!mine.length) return h('p', { class: 'note', text: t('les.noNotes') });
+        return h('ul', { class: 'lesson-list' }, mine.map((l) => h('li', { class: 'lesson-item' },
+          h('p', { class: 'lesson-date' }, h('strong', { text: fmtDate(l.lesson_date) }), classes.length > 1 ? h('span', { text: ' · ' + (classNames[l.class_id] || '') }) : null),
+          l.content ? h('p', null, h('b', { text: t('les.content') + ': ' }), l.content) : null,
+          l.homework ? h('p', { class: 'lesson-hw' }, h('b', { text: t('les.homework') + ': ' }), l.homework) : null,
+          (l.teacher_ids || []).length ? h('p', { class: 'note', text: t('les.taughtBy', { names: l.teacher_ids.map((id) => teacherById[id] ? displayName(teacherById[id]) : '').filter(Boolean).join(', ') }) }) : null)));
+      })(),
       h('h3', { class: 'kid-section', text: t('parent.history') }),
       att.length
         ? h('ul', { class: 'history' }, att.slice(0, 30).map((a) => h('li', null,
@@ -1134,6 +1168,43 @@ function attendanceTaker(classes, state = {}) {
   const saveBtn = h('button', { type: 'button', class: 'btn btn-light', text: t('att.save') });
   const bar = h('div', { class: 'att-bar' }, h('div', { class: 'att-bar-text' }, progress, status), saveBtn);
   const recent = h('ul', { class: 'recent-list' });
+
+  // Lesson note: what was taught, homework and who taught it. The class's own teachers are filled in;
+  // another teacher can be added when they covered the lesson. Saved with the same Save button.
+  let lessonSaved = false;
+  let lessonTeachers = []; // ids, in order
+  let classTeacherIds = [];
+  let staff = null; // { id: profile } for every teacher and admin
+  const contentIn = h('textarea', { id: 'les-content', rows: '3', maxlength: '2000', placeholder: t('les.contentPh') });
+  const homeworkIn = h('textarea', { id: 'les-homework', rows: '2', maxlength: '2000', placeholder: t('les.homeworkPh') });
+  const teacherChips = h('div', { class: 'chips' });
+  const staffName = (id) => (staff && staff[id] ? displayName(staff[id]) : '…');
+  function drawTeachers() {
+    teacherChips.replaceChildren(
+      ...lessonTeachers.map((id) => {
+        const main = classTeacherIds.includes(id);
+        return h('span', { class: 'chip' + (main ? ' chip-main-teacher' : '') },
+          main ? h('b', { class: 'rel-tag', text: t('les.main') }) : null, staffName(id),
+          lessonTeachers.length > 1 ? h('button', { type: 'button', 'aria-label': t('remove', { name: staffName(id) }), title: t('remove', { name: staffName(id) }),
+            onclick: () => { lessonTeachers = lessonTeachers.filter((x) => x !== id); drawTeachers(); onMark(); } }, icon('x')) : null);
+      }),
+      h('button', { type: 'button', class: 'chip-add', onclick: addTeacher }, icon('plus'), t('les.addTeacher')));
+  }
+  async function addTeacher() {
+    const options = Object.values(staff || {}).filter((p) => !lessonTeachers.includes(p.id)).sort(byName).map((p) => [p.id, displayName(p)]);
+    if (!options.length) { toast(t('les.noOther'), 'info'); return; }
+    const v = await openDialog({ title: t('les.pickTitle'), okText: t('add'), fields: [dSelect('id', 'les.pickLabel', options)] });
+    if (v) { lessonTeachers.push(v.id); drawTeachers(); onMark(); }
+  }
+  const noteBox = h('section', { class: 'lesson-note', 'aria-labelledby': 'les-title' },
+    h('h3', { id: 'les-title' }, icon('file'), t('les.title')),
+    h('div', { class: 'field' }, h('label', { for: 'les-content', text: t('les.content') }), contentIn),
+    h('div', { class: 'field' }, h('label', { for: 'les-homework', text: t('les.homework') }), homeworkIn),
+    h('p', { class: 'label', text: t('les.teachers') }),
+    h('p', { class: 'note', text: t('les.teachersHint') }),
+    teacherChips);
+  contentIn.addEventListener('input', () => onMark());
+  homeworkIn.addEventListener('input', () => onMark());
 
   const okToLeave = async () => !dirty || !!(await confirmDialog(t('att.discardTitle'), t('att.discard'), t('att.discardOk')));
   const currentClass = () => sorted.find((c) => c.id === state.classId);
@@ -1211,7 +1282,7 @@ function attendanceTaker(classes, state = {}) {
 
   // Button shows "✓ Đã lưu" while what's on screen matches what's saved; "Lưu điểm danh" once anything changes.
   function drawSaveBtn() {
-    const saved = !dirty && savedCount > 0;
+    const saved = !dirty && (savedCount > 0 || lessonSaved);
     saveBtn.classList.toggle('is-saved', saved);
     saveBtn.replaceChildren(...(saved ? [icon('check'), t('att.savedShort')] : [t('att.save')]));
   }
@@ -1224,17 +1295,29 @@ function attendanceTaker(classes, state = {}) {
     setStatus('');
     list.replaceChildren(h('p', { class: 'note', text: t('loading') }));
     try {
-      const [cs, marks, hist] = await Promise.all([
+      const [cs, marks, hist, notes, cts, staffRows] = await Promise.all([
         check(sb.from('class_students').select('student_id, students(id, full_name, active)').eq('class_id', state.classId)),
         check(sb.from('attendance').select('student_id, status').eq('class_id', state.classId).eq('lesson_date', state.date)),
         check(sb.from('attendance').select('lesson_date, status').eq('class_id', state.classId).order('lesson_date', { ascending: false }).limit(1000)),
+        check(sb.from('lessons').select('content, homework, teacher_ids').eq('class_id', state.classId).eq('lesson_date', state.date)),
+        check(sb.from('class_teachers').select('teacher_id').eq('class_id', state.classId)),
+        staff ? Promise.resolve(null) : check(sb.from('profiles').select('id, full_name, title, role').in('role', ['teacher', 'admin'])),
       ]);
+      if (staffRows) staff = Object.fromEntries(staffRows.map((p) => [p.id, p]));
       students = cs.map((r) => r.students).filter((s) => s && s.active).sort(byName);
       const mark = Object.fromEntries(marks.map((m) => [m.student_id, m.status]));
       savedCount = marks.length;
+      // Lesson note: the saved one, or an empty one with the class's own teachers
+      const note = notes[0] || null;
+      lessonSaved = !!note;
+      classTeacherIds = cts.map((r) => r.teacher_id);
+      contentIn.value = note ? note.content : '';
+      homeworkIn.value = note ? note.homework : '';
+      lessonTeachers = note && note.teacher_ids && note.teacher_ids.length ? note.teacher_ids.slice() : classTeacherIds.slice();
+      drawTeachers();
       dirty = false;
       drawSaveBtn();
-      if (savedCount) setStatus('att.savedBefore', 'ok');
+      if (savedCount || lessonSaved) setStatus('att.savedBefore', 'ok');
       if (!students.length) list.replaceChildren(h('p', { class: 'note', text: t('att.noStudents') }));
       else list.replaceChildren(...students.map((s, i) => h('div', { class: 'att-row', 'data-id': s.id },
         h('span', { class: 'row-num', 'aria-hidden': 'true', text: String(i + 1) }),
@@ -1271,14 +1354,18 @@ function attendanceTaker(classes, state = {}) {
 
   saveBtn.addEventListener('click', async () => {
     const rows = students.map((s) => { const v = picked(s); return v ? { class_id: state.classId, student_id: s.id, lesson_date: state.date, status: v } : null; }).filter(Boolean);
-    if (!rows.length) { setStatus('att.pick', 'bad'); return; }
+    const content = contentIn.value.trim(), homework = homeworkIn.value.trim();
+    if (!rows.length && !content && !homework) { setStatus('att.pickOrNote', 'bad'); return; }
     busy(saveBtn, true);
     try {
-      await check(sb.from('attendance').upsert(rows, { onConflict: 'class_id,student_id,lesson_date' }));
+      if (rows.length) await check(sb.from('attendance').upsert(rows, { onConflict: 'class_id,student_id,lesson_date' }));
+      // The lesson note is saved with the attendance: content, homework and the teachers in charge
+      await check(sb.from('lessons').upsert({ class_id: state.classId, lesson_date: state.date, content, homework,
+        teacher_ids: lessonTeachers, updated_at: new Date().toISOString() }, { onConflict: 'class_id,lesson_date' }));
       busy(saveBtn, false);
       await load();
       const time = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'vi-VN', { hour: '2-digit', minute: '2-digit' }).format(new Date());
-      setStatus('att.savedAt', 'ok', { n: rows.length, time });
+      setStatus(rows.length ? 'att.savedAt' : 'les.savedAt', 'ok', { n: rows.length, time });
     } catch (e) {
       busy(saveBtn, false);
       drawSaveBtn();
@@ -1304,6 +1391,7 @@ function attendanceTaker(classes, state = {}) {
     summary,
     h('div', { class: 'att-tools' }, allBtn),
     list,
+    noteBox,
     bar,
     h('h3', { class: 'recent-title', text: t('att.recent') }),
     recent);
