@@ -187,6 +187,11 @@ const TEXT = {
     'ann.adminHint': 'Chọn “Mọi người” để hiện trên trang chủ, hoặc gửi riêng cho phụ huynh và giáo viên, hoặc một lớp.',
     'ann.forYou': 'Thông báo mới', 'ann.today': 'Hôm nay', 'ann.ongoing': 'Đang diễn ra', 'ann.inDays': 'Còn {n} ngày', 'ann.tomorrow': 'Ngày mai',
     'ann.until': 'đến {date}', 'ann.by': 'Đăng bởi {name}', 'ann.noClasses': 'Bạn chưa được xếp lớp nào nên chưa đăng thông báo được.',    'student.no': 'Số {n}', 'student.groupSum': '{n} học viên', 'student.noClassGroup': 'Chưa xếp lớp', 'student.found': 'Tìm thấy {n} học viên', 'student.searchHint': 'Gõ tên học viên hoặc tên phụ huynh, không cần dấu.',
+    'stu.inClass': 'Lớp: {name}', 'stu.noClass': 'Chưa xếp lớp', 'stu.remove': 'Xoá khỏi lớp', 'stu.assign': 'Xếp vào lớp',
+    'stu.removeTitle': 'Xoá {name} khỏi lớp {cls}?', 'stu.removeQ': 'Điểm danh cũ của học viên vẫn được giữ. Sau đó bạn có thể xếp học viên vào lớp khác.', 'stu.removed': 'Đã xoá {name} khỏi lớp {cls}.',
+    'stu.assignTitle': 'Xếp {name} vào lớp', 'stu.assigned': 'Đã xếp {name} vào lớp {cls}.', 'stu.alreadyIn': 'Học viên này đã có lớp. Hãy xoá khỏi lớp cũ trước rồi mới xếp vào lớp mới.',
+    'pick.noStudentFree': 'Không còn học viên nào chưa có lớp. Muốn chuyển học viên từ lớp khác, hãy vào tab Học viên và bấm “Xoá khỏi lớp” ở lớp cũ trước.',
+    'pick.studentHint': 'Chỉ hiện học viên chưa có lớp. Mỗi học viên chỉ học một lớp.',
     'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
     'auth.staffWelcomeSub': 'Đăng nhập bằng tên đăng nhập (hoặc số điện thoại nếu bạn chưa có tên đăng nhập).',
     'auth.staffNewSub': 'Dành cho giáo viên và nhân viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn dùng được.',
@@ -387,6 +392,11 @@ const TEXT = {
     'ann.adminHint': 'Choose “Everyone” to show it on the homepage, or send it to parents and teachers, or to one class.',
     'ann.forYou': 'Latest notices', 'ann.today': 'Today', 'ann.ongoing': 'Happening now', 'ann.inDays': 'In {n} days', 'ann.tomorrow': 'Tomorrow',
     'ann.until': 'until {date}', 'ann.by': 'Posted by {name}', 'ann.noClasses': 'You haven’t been added to a class yet, so you can’t post notices.',    'student.no': 'Number {n}', 'student.groupSum': '{n} students', 'student.noClassGroup': 'Not in a class yet', 'student.found': '{n} students found', 'student.searchHint': 'Type a student’s or a parent’s name; accents are optional.',
+    'stu.inClass': 'Class: {name}', 'stu.noClass': 'Not in a class', 'stu.remove': 'Remove from class', 'stu.assign': 'Put in a class',
+    'stu.removeTitle': 'Remove {name} from {cls}?', 'stu.removeQ': 'Their past attendance is kept. You can then put them in another class.', 'stu.removed': '{name} removed from {cls}.',
+    'stu.assignTitle': 'Put {name} in a class', 'stu.assigned': '{name} is now in {cls}.', 'stu.alreadyIn': 'This student is already in a class. Remove them from it first, then add them to the new one.',
+    'pick.noStudentFree': 'Every student already has a class. To move a student, go to Students and tap “Remove from class” on their current class first.',
+    'pick.studentHint': 'Only students without a class are listed. Each student is in one class.',
     'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
     'auth.staffWelcomeSub': 'Log in with your username (or your phone number if you don’t have a username yet).',
     'auth.staffNewSub': 'For Pollan teachers and staff. The centre approves each account before you can use it.',
@@ -1843,11 +1853,21 @@ async function addClassDialog() {
   if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null }), t('class.added', { name: v.name }));
 }
 
-async function pickDialog(titleKey, vars, labelKey, options, emptyKey, onPick) {
+async function pickDialog(titleKey, vars, labelKey, options, emptyKey, onPick, hintKey) {
   if (!options.length) { toast(t(emptyKey), 'info'); return; }
-  const v = await openDialog({ title: t(titleKey, vars), okText: t('add'), fields: [dSelect('id', labelKey, options)] });
+  const v = await openDialog({ title: t(titleKey, vars), text: hintKey ? t(hintKey) : null, okText: t('add'), fields: [dSelect('id', labelKey, options)] });
   if (v) onPick(v.id);
 }
+
+// Put a student in a class; the database refuses if they already have one (one class per student)
+async function addToClass(classId, student, cls) {
+  try {
+    await check(sb.from('class_students').insert({ class_id: classId, student_id: student.id }));
+    toast(t('stu.assigned', { name: student.full_name, cls: cls.name }));
+  } catch (e) { toast(t(e && e.code === '23505' ? 'stu.alreadyIn' : 'err.generic'), 'bad'); }
+  await refreshAdmin();
+}
+const classOfStudent = (sid) => { const x = db.classStudents.find((r) => r.student_id === sid); return x ? db.class[x.class_id] : null; };
 
 const teacherIdsOf = (c) => db.classTeachers.filter((x) => x.class_id === c.id).map((x) => x.teacher_id);
 const studentIdsOf = (c) => db.classStudents.filter((x) => x.class_id === c.id).map((x) => x.student_id);
@@ -1897,8 +1917,8 @@ function classCard(c, key) {
     h('div', { class: 'chips' },
       studentsIn.map((s) => chip(s.full_name, () => act(sb.from('class_students').delete().eq('class_id', c.id).eq('student_id', s.id), t('removed', { name: s.full_name })))),
       addChip(() => pickDialog('pick.student', { name: c.name }, 'pick.studentLabel',
-        db.students.filter((s) => !sIds.includes(s.id)).sort(byName).map((s) => [s.id, s.full_name]), 'pick.noStudent',
-        (id) => act(sb.from('class_students').insert({ class_id: c.id, student_id: id }), t('added'))))));
+        db.students.filter((s) => !classOfStudent(s.id)).sort(byName).map((s) => [s.id, s.full_name]), 'pick.noStudentFree',
+        (id) => addToClass(c.id, db.student[id], c), 'pick.studentHint'))));
   card.addEventListener('toggle', () => { if (card.open) adminState.openClasses.add(openKey); else adminState.openClasses.delete(openKey); });
   return card;
 }
@@ -2149,8 +2169,24 @@ function adminStudents() {
     return h('article', { class: 'student-card' },
       h('header', { class: 'cc-head' },
         h('div', { class: 'person' }, n ? h('span', { class: 'row-num', 'aria-label': t('student.no', { n }) , text: String(n) }) : null, avatar(s.full_name),
-          h('div', { class: 'person-main' }, h('strong', { text: s.full_name }), h('span', { text: cNames.join(', ') || t('noClass') }))),
+          h('div', { class: 'person-main' }, h('strong', { text: s.full_name }))),
         h('div', { class: 'cc-tools' }, iconBtn('edit', t('student.edit'), edit), iconBtn('trash', t('student.delete'), del, true))),
+      // The student's class, with a button to take them out of it (needed before moving to another class)
+      (() => {
+        const cls = classOfStudent(s.id);
+        const remove = async () => {
+          if (!(await confirmDialog(t('stu.removeTitle', { name: s.full_name, cls: cls.name }), t('stu.removeQ'), t('stu.remove')))) return;
+          act(sb.from('class_students').delete().eq('class_id', cls.id).eq('student_id', s.id), t('stu.removed', { name: s.full_name, cls: cls.name }));
+        };
+        const assign = async () => {
+          const opts = db.classes.slice().sort(byName).map((c) => [c.id, c.name]);
+          const v = await openDialog({ title: t('stu.assignTitle', { name: s.full_name }), okText: t('stu.assign'), fields: [dSelect('id', 'student.class', opts)] });
+          if (v) addToClass(v.id, s, db.class[v.id]);
+        };
+        return h('div', { class: 'stu-class' + (cls ? '' : ' is-none') },
+          h('span', { class: 'stu-class-name' }, icon('calendar'), h('span', { text: cls ? t('stu.inClass', { name: cls.name }) : t('stu.noClass') })),
+          cls ? sBtn('stu.remove', 'btn-text-danger', remove, 'x') : sBtn('stu.assign', 'btn-ghost', assign, 'plus'));
+      })(),
       h('p', { class: 'label', text: t('student.parents') }),
       h('div', { class: 'chips' },
         links.map((l) => {
