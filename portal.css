@@ -708,6 +708,11 @@ body.is-auth .portal-footer { display: none; }
 .group-ico .ico { width: 18px; height: 18px; }
 .group-body .class-card { box-shadow: none; border: 1px solid var(--line); }
 
+/* Students: search stays at the top while scrolling through the class groups */
+.student-search { position: sticky; top: calc(var(--header-h) + 4px); z-index: 5; margin: 0 -.25rem 1rem; padding: .5rem .25rem .25rem; background: var(--mist); }
+.student-search .search-wrap { margin-bottom: .25rem; }
+.search-count { margin-bottom: .75rem; font-weight: 600; }
+
 /* ---------- Admin: shifts and pay ---------- */
 .pay-head .month-nav { margin-bottom: .75rem; }
 .pay-total { display: grid; justify-items: center; gap: .125rem; text-align: center; }

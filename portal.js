@@ -186,7 +186,8 @@ const TEXT = {
     'ann.teacherHint': 'Thông báo bạn đăng chỉ hiện với phụ huynh và giáo viên của lớp bạn chọn, ví dụ lịch thi của lớp.',
     'ann.adminHint': 'Chọn “Mọi người” để hiện trên trang chủ, hoặc gửi riêng cho phụ huynh và giáo viên, hoặc một lớp.',
     'ann.forYou': 'Thông báo mới', 'ann.today': 'Hôm nay', 'ann.ongoing': 'Đang diễn ra', 'ann.inDays': 'Còn {n} ngày', 'ann.tomorrow': 'Ngày mai',
-    'ann.until': 'đến {date}', 'ann.by': 'Đăng bởi {name}', 'ann.noClasses': 'Bạn chưa được xếp lớp nào nên chưa đăng thông báo được.',    'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
+    'ann.until': 'đến {date}', 'ann.by': 'Đăng bởi {name}', 'ann.noClasses': 'Bạn chưa được xếp lớp nào nên chưa đăng thông báo được.',    'student.groupSum': '{n} học viên', 'student.noClassGroup': 'Chưa xếp lớp', 'student.found': 'Tìm thấy {n} học viên', 'student.searchHint': 'Gõ tên học viên hoặc tên phụ huynh, không cần dấu.',
+    'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
     'auth.staffWelcomeSub': 'Đăng nhập bằng tên đăng nhập (hoặc số điện thoại nếu bạn chưa có tên đăng nhập).',
     'auth.staffNewSub': 'Dành cho giáo viên và nhân viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn dùng được.',
     'auth.staffHeroTitle': 'Điểm danh và ghi ca dạy ngay trên điện thoại.',
@@ -385,7 +386,8 @@ const TEXT = {
     'ann.teacherHint': 'Your notices are only shown to the parents and teachers of the class you choose, e.g. that class’s exam dates.',
     'ann.adminHint': 'Choose “Everyone” to show it on the homepage, or send it to parents and teachers, or to one class.',
     'ann.forYou': 'Latest notices', 'ann.today': 'Today', 'ann.ongoing': 'Happening now', 'ann.inDays': 'In {n} days', 'ann.tomorrow': 'Tomorrow',
-    'ann.until': 'until {date}', 'ann.by': 'Posted by {name}', 'ann.noClasses': 'You haven’t been added to a class yet, so you can’t post notices.',    'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
+    'ann.until': 'until {date}', 'ann.by': 'Posted by {name}', 'ann.noClasses': 'You haven’t been added to a class yet, so you can’t post notices.',    'student.groupSum': '{n} students', 'student.noClassGroup': 'Not in a class yet', 'student.found': '{n} students found', 'student.searchHint': 'Type a student’s or a parent’s name; accents are optional.',
+    'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
     'auth.staffWelcomeSub': 'Log in with your username (or your phone number if you don’t have a username yet).',
     'auth.staffNewSub': 'For Pollan teachers and staff. The centre approves each account before you can use it.',
     'auth.staffHeroTitle': 'Take attendance and record shifts on your phone.',
@@ -2175,22 +2177,48 @@ function adminStudents() {
         })));
   };
 
+  // Without a search: one folded group per class (a student in two classes is in both).
+  // With a search: every matching student from all classes, in one list.
   const search = h('input', { type: 'search', class: 'search-input', placeholder: t('student.search'), 'aria-label': t('student.search'), value: adminState.q || '' });
-  const grid = h('div', { class: 'card-grid' });
+  const results = h('div', { 'aria-live': 'polite' });
+  const parentNames = (s) => db.studentParents.filter((x) => x.student_id === s.id).map((x) => db.byId[x.parent_id]).filter(Boolean).map((p) => displayName(p)).join(' ');
   const draw = () => {
     adminState.q = search.value;
     const q = fold(search.value.trim());
-    const shown = q ? all.filter((s) => fold(s.full_name).includes(q)) : all;
-    grid.replaceChildren(...(shown.length ? shown.map(card) : [h('p', { class: 'note', text: t('student.noResults', { q: search.value.trim() }) })]));
+    results.className = q ? '' : 'card-list';
+    if (q) {
+      const shown = all.filter((s) => fold(s.full_name).includes(q) || fold(parentNames(s)).includes(q));
+      results.replaceChildren(
+        h('p', { class: 'note search-count', text: t('student.found', { n: shown.length }) }),
+        shown.length ? h('div', { class: 'card-grid' }, shown.map(card)) : h('p', { class: 'note', text: t('student.noResults', { q: search.value.trim() }) }));
+      return;
+    }
+    const groups = db.classes.slice().sort(byName).map((c) => [c.id, c.name,
+      db.classStudents.filter((x) => x.class_id === c.id).map((x) => db.student[x.student_id]).filter(Boolean).sort(byName)]);
+    const inAClass = new Set(db.classStudents.map((x) => x.student_id));
+    const none = all.filter((s) => !inAClass.has(s.id));
+    if (none.length) groups.push(['none', t('student.noClassGroup'), none]);
+    results.replaceChildren(...groups.map(([id, name, list]) => {
+      const key = 's:' + id;
+      const g = h('details', { class: 'group-card fold', open: adminState.openGroups.has(key) },
+        h('summary', null,
+          h('span', { class: 'mini-avatar group-ico', 'aria-hidden': 'true' }, icon(id === 'none' ? 'alert' : 'users')),
+          h('div', { class: 'person-main' }, h('strong', { text: name }), h('span', { text: t('student.groupSum', { n: list.length }) })),
+          icon('chevron', 'fold-chev')),
+        list.length ? h('div', { class: 'card-grid group-body' }, list.map(card)) : h('p', { class: 'note', text: t('att.noStudents') }));
+      g.addEventListener('toggle', () => { if (g.open) adminState.openGroups.add(key); else adminState.openGroups.delete(key); });
+      return g;
+    }));
   };
   search.addEventListener('input', draw);
   draw();
   return h('div', null,
     h('div', { class: 'section-bar' }, h('h2', { text: `${t('tab.students')} · ${all.length}` }), sBtn('student.add', 'btn-primary', addStudentDialog, 'plus')),
-    h('div', { class: 'input-wrap has-icon search-wrap' }, icon('search', 'input-icon'), search),
-    grid);
+    h('div', { class: 'student-search' },
+      h('div', { class: 'input-wrap has-icon search-wrap' }, icon('search', 'input-icon'), search),
+      h('p', { class: 'note', text: t('student.searchHint') })),
+    results);
 }
-
 /* Accounts */
 async function callAdminFn(payload) {
   const { data: { session } } = await sb.auth.getSession();
