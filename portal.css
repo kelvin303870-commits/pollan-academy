@@ -601,7 +601,8 @@ body.is-auth .portal-footer { display: none; }
 .shift-tick-name > span { font-weight: 700; font-size: .875rem; }
 .shift-tick-name small { font-size: .75rem; color: var(--muted); }
 .shift-opts .chip { min-height: 40px; }
-.add-any { margin-top: .75rem; }
+.tick-head-actions { display: flex; flex-wrap: wrap; gap: .5rem; }
+.add-any .ico { width: 16px; height: 16px; }
 /* Lesson notes: on the attendance screen and for parents */
 .lesson-note { margin-top: 1.25rem; padding: 1rem; border-radius: 16px; background: var(--mist); }
 .portal .lesson-note h3 { display: flex; align-items: center; gap: .5rem; margin-bottom: .75rem; }

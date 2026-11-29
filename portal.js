@@ -159,7 +159,7 @@ const TEXT = {
     'pay.waitingNote': 'Giáo viên đã gửi ngày {date}. Kiểm tra từng tuần rồi bấm Duyệt hoặc Trả lại.',
     'pay.approvedNote': 'Đã duyệt. Bấm Chốt khi bạn đã trả tiền.',
     'pay.allSub2': '{t} giáo viên · {n} ca · chờ duyệt {w} · đã trả {p}/{t}',
-    'sh.tickTitle': 'Chấm ca từng ngày', 'sh.tickHint': 'Chỉ hiện những ngày bạn có lớp. Bấm vào lớp đã dạy để tích (mỗi dấu tích là 1 ca), bấm lại để bỏ. Dạy bù hoặc dạy thế thì bấm dấu +.',
+    'sh.tickTitle': 'Chấm ca từng ngày', 'sh.tickHint': 'Chỉ hiện những ngày bạn có lớp. Bấm vào lớp đã dạy để tích (mỗi dấu tích là 1 ca), bấm lại để bỏ. Dạy bù hoặc dạy thế thì bấm “Thêm ca” ở trên.',
     'sh.toToday': 'Đến hôm nay', 'sh.addOtherOn': 'Thêm ca khác ngày {date}', 'sh.monthPick': 'Chọn tháng', 'sh.tickOn': '{cls}, ngày {date}',
     'sh.noClassesTick': 'Bạn chưa được xếp lớp nào. Bạn vẫn có thể bấm + để thêm ca.',
     'class.viewTeacher': 'Theo giáo viên', 'class.viewType': 'Theo loại lớp', 'class.viewLabel': 'Cách xếp lớp',
@@ -192,7 +192,7 @@ const TEXT = {
     'stu.assignTitle': 'Xếp {name} vào lớp', 'stu.assigned': 'Đã xếp {name} vào lớp {cls}.', 'stu.alreadyIn': 'Học viên này đã có lớp. Hãy xoá khỏi lớp cũ trước rồi mới xếp vào lớp mới.',
     'pick.noStudentFree': 'Không còn học viên nào chưa có lớp. Muốn chuyển học viên từ lớp khác, hãy vào tab Học viên và bấm “Xoá khỏi lớp” ở lớp cũ trước.',
     'pick.studentHint': 'Chỉ hiện học viên chưa có lớp. Mỗi học viên chỉ học một lớp.',
-    'sh.whatLabel': 'Ca của lớp nào', 'sh.otherOpt': 'Ca khác (ví dụ dạy thế)', 'sh.addAnyDay': 'Thêm ca vào ngày khác',
+    'sh.whatLabel': 'Ca của lớp nào', 'sh.otherOpt': 'Ca khác (ví dụ dạy thế)', 'sh.addAnyDay': 'Thêm ca', 'sh.addShift': 'Thêm ca',
     'sh.dayInMonth': 'Chọn một ngày trong tháng đang xem.', 'sh.noClassDays': 'Tháng này không có ngày nào có lớp của bạn.',
     'les.title': 'Ghi chú buổi học', 'les.content': 'Nội dung bài học', 'les.contentPh': 'Ví dụ: Unit 5 – Food. Từ vựng về đồ ăn, mẫu câu "I like…"',
     'les.homework': 'Bài tập về nhà', 'les.homeworkPh': 'Ví dụ: Workbook trang 20, học thuộc 10 từ mới',
@@ -379,7 +379,7 @@ const TEXT = {
     'pay.waitingNote': 'Sent by the teacher on {date}. Check the weeks, then Approve or Send back.',
     'pay.approvedNote': 'Approved. Tap Close when you’ve paid.',
     'pay.allSub2': '{t} teachers · {n} shifts · {w} waiting · {p}/{t} paid',
-    'sh.tickTitle': 'Tick your shifts day by day', 'sh.tickHint': 'Only days with your classes are shown. Tap a class you taught to tick it (every tick is 1 shift); tap again to undo. For a make-up lesson or covering, tap +.',
+    'sh.tickTitle': 'Tick your shifts day by day', 'sh.tickHint': 'Only days with your classes are shown. Tap a class you taught to tick it (every tick is 1 shift); tap again to undo. For a make-up lesson or covering, tap “Add shift” above.',
     'sh.toToday': 'Go to today', 'sh.addOtherOn': 'Add another shift on {date}', 'sh.monthPick': 'Choose month', 'sh.tickOn': '{cls}, {date}',
     'sh.noClassesTick': 'You haven’t been added to a class yet. You can still tap + to add shifts.',
     'class.viewTeacher': 'By teacher', 'class.viewType': 'By class type', 'class.viewLabel': 'Group classes',
@@ -412,7 +412,7 @@ const TEXT = {
     'stu.assignTitle': 'Put {name} in a class', 'stu.assigned': '{name} is now in {cls}.', 'stu.alreadyIn': 'This student is already in a class. Remove them from it first, then add them to the new one.',
     'pick.noStudentFree': 'Every student already has a class. To move a student, go to Students and tap “Remove from class” on their current class first.',
     'pick.studentHint': 'Only students without a class are listed. Each student is in one class.',
-    'sh.whatLabel': 'Which class', 'sh.otherOpt': 'Another shift (e.g. covering)', 'sh.addAnyDay': 'Add a shift on another day',
+    'sh.whatLabel': 'Which class', 'sh.otherOpt': 'Another shift (e.g. covering)', 'sh.addAnyDay': 'Add a shift', 'sh.addShift': 'Add shift',
     'sh.dayInMonth': 'Choose a day in the month you’re viewing.', 'sh.noClassDays': 'None of your classes meet this month.',
     'les.title': 'Lesson notes', 'les.content': 'What was taught', 'les.contentPh': 'For example: Unit 5 – Food. Food words, "I like…"',
     'les.homework': 'Homework', 'les.homeworkPh': 'For example: Workbook page 20, learn 10 new words',
@@ -1750,12 +1750,9 @@ function teacherShifts(classes, state) {
       return h('li', { class: 'shift-day' + (list.length ? ' has-ca' : '') + (d === today ? ' is-today' : ''), id: 'day-' + d },
         h('div', { class: 'shift-date' }, h('span', { text: weekdayShort(d) }), h('strong', { text: ddmm(d) }),
           list.length ? h('small', { text: t('sh.n', { n: list.length }) }) : null),
-        h('div', { class: 'shift-opts' }, ticks, others,
-          locked ? null : h('button', { type: 'button', class: 'tick-add', 'aria-label': t('sh.addOtherOn', { date: fmtDate(d, false) }), title: t('sh.addOtherOn', { date: fmtDate(d, false) }), onclick: () => addOther(d) }, icon('plus'))));
+        h('div', { class: 'shift-opts' }, ticks, others));
     });
-    const grid = h('div', null,
-      rows.length ? h('ul', { class: 'shift-days' }, rows) : h('p', { class: 'note', text: t('sh.noClassDays') }),
-      locked ? null : h('button', { type: 'button', class: 'btn btn-ghost btn-block add-any', onclick: () => addOther(null) }, icon('plus'), t('sh.addAnyDay')));    const submit = {
+    const grid = rows.length ? h('ul', { class: 'shift-days' }, rows) : h('p', { class: 'note', text: t('sh.noClassDays') });    const submit = {
       notSent: () => [h('p', { class: 'note', text: t('sh.sendHint') }),
         h('button', { type: 'button', class: 'btn btn-primary btn-block', disabled: !data.shifts.length, onclick: sendMonth }, icon('check'), t('sh.send', { m }))],
       returned: () => [h('p', { class: 'note', text: t('sh.sendHint') }),
@@ -1771,8 +1768,10 @@ function teacherShifts(classes, state) {
       monthReport(month, { ...data, classHours }, null, null, me, false));
     const sheet = h('section', { class: 'card tick-card' },
       h('div', { class: 'tick-head' }, h('h2', { text: t('sh.tickTitle') }),
-        monthOf(today) === month ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('sh.toToday'),
-          onclick: () => { const r = document.getElementById('day-' + today); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }) : null),
+        h('div', { class: 'tick-head-actions' },
+          monthOf(today) === month ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('sh.toToday'),
+            onclick: () => { const r = document.getElementById('day-' + today); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }) : null,
+          locked ? null : h('button', { type: 'button', class: 'btn btn-primary btn-sm add-any', onclick: () => addOther(null) }, icon('plus'), t('sh.addShift')))),
       locked ? h('p', { class: 'lock-note' }, icon('lock'), h('span', { text: t(lockKey) })) : null,
       st === 'returned' ? h('p', { class: 'lock-note is-returned' }, icon('alert'), h('span', { text: t('sh.returnedNote', { note: data.sub.note || '' }) })) : null,
       h('p', { class: 'note', text: t(sorted.length ? 'sh.tickHint' : 'sh.noClassesTick') }),
