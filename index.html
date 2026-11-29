@@ -4,27 +4,37 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title data-i18n="meta.title">Pollan Academy | Trung tâm Anh ngữ tại Vĩnh Long</title>
-  <meta name="description" data-i18n-attr="content:meta.description" content="Trung tâm Anh ngữ Pollan Academy tại Vĩnh Long: tiếng Anh trẻ em, học sinh, luyện thi IELTS/TOEIC và giao tiếp cho người đi làm. Gọi hoặc nhắn Zalo 0975 795 446.">
+  <meta name="description" data-i18n-attr="content:meta.description" content="Trung tâm Anh ngữ Pollan Academy tại Vĩnh Long. Chương trình tiếng Anh cho trẻ em từ 4 tuổi, học sinh THCS – THPT, luyện thi IELTS/TOEIC và người đi làm.">
   <meta name="theme-color" content="#153F27">
+  <link rel="canonical" href="https://kelvin303870-commits.github.io/pollan-academy/">
+  <meta property="og:site_name" content="Pollan Academy">
   <meta property="og:title" content="Pollan Academy | Trung tâm Anh ngữ tại Vĩnh Long">
-  <meta property="og:description" content="Tiếng Anh cho trẻ em, học sinh, luyện thi IELTS/TOEIC và người đi làm tại Vĩnh Long. Gọi hoặc nhắn Zalo 0975 795 446.">
+  <meta property="og:description" content="Chương trình tiếng Anh cho trẻ em từ 4 tuổi, học sinh THCS – THPT, luyện thi IELTS/TOEIC và người đi làm tại Vĩnh Long.">
   <meta property="og:type" content="website">
   <meta property="og:locale" content="vi_VN">
-  <meta property="og:image" content="img/hero-1400.webp">
+  <meta property="og:url" content="https://kelvin303870-commits.github.io/pollan-academy/">
+  <meta property="og:image" content="https://kelvin303870-commits.github.io/pollan-academy/img/hero-1400.webp">
+  <meta property="og:image:width" content="1400">
+  <meta property="og:image:height" content="933">
   <link rel="icon" href="favicon.png" type="image/png">
   <link rel="apple-touch-icon" href="favicon.png">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
   <link rel="preload" as="image" href="img/hero-1400.webp" imagesrcset="img/hero-800.webp 800w, img/hero-1400.webp 1400w" imagesizes="(max-width: 900px) 92vw, 46vw">
-  <link rel="stylesheet" href="styles.css">
+  <!-- ?v= changes with every update so phones fetch the new files instead of an old saved copy -->
+  <link rel="stylesheet" href="styles.css?v=20261129s">
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
     "@type": "EducationalOrganization",
     "name": "Pollan Academy",
+    "alternateName": "Trung tâm Anh ngữ Pollan Academy",
     "description": "Trung tâm Anh ngữ tại Vĩnh Long",
+    "url": "https://kelvin303870-commits.github.io/pollan-academy/",
+    "logo": "https://kelvin303870-commits.github.io/pollan-academy/img/logo-mark-128.png",
+    "slogan": "Place of language learners and nature.",
     "telephone": "+84975795446",
     "address": {"@type": "PostalAddress", "addressLocality": "Vĩnh Long", "addressCountry": "VN"},
     "geo": {"@type": "GeoCoordinates", "latitude": 10.256218, "longitude": 105.9300407},
@@ -32,7 +42,7 @@
   }
   </script>
 </head>
-<body>
+<body class="home">
   <a class="skip-link" href="#main" data-i18n="a11y.skip">Bỏ qua, đến nội dung chính</a>
 
   <!-- ============ HEADER ============ -->
@@ -40,20 +50,19 @@
     <div class="container header-inner">
       <a class="brand" href="#top" aria-label="Pollan Academy">
         <img class="brand-mark" src="img/logo-mark-128.png" width="48" height="48" alt="">
-        <span class="brand-name">Pollan<span class="brand-sub">Academy</span></span>
+        <span class="brand-name">Pollan<span class="brand-sub" data-i18n="brand.sub">Trung tâm Anh ngữ</span></span>
       </a>
 
       <nav class="main-nav" id="main-nav" aria-label="Chính" data-i18n-attr="aria-label:nav.label">
         <ul>
-          <li><a href="#top" data-i18n="nav.home">Trang chủ</a></li>
-          <li><a href="#courses" data-i18n="nav.courses">Khoá học</a></li>
-          <li><a href="#journey" data-i18n="nav.journey">Lộ trình</a></li>
-          <li><a href="#gallery" data-i18n="nav.gallery">Lớp học</a></li>
-          <li><a href="#faq" data-i18n="nav.faq">Hỏi đáp</a></li>
-          <li><a href="#book" data-i18n="nav.contact">Liên hệ</a></li>
-          <li><a href="portal.html" data-i18n="nav.login">Đăng nhập</a></li>
+          <li><a href="#about" data-i18n="nav.about">Giới thiệu</a></li>
+          <li><a href="#programmes" data-i18n="nav.programmes">Chương trình học</a></li>
+          <li><a href="#approach" data-i18n="nav.approach">Phương pháp</a></li>
+          <li><a href="#activities" data-i18n="nav.activities">Hoạt động</a></li>
+          <li><a href="#admissions" data-i18n="nav.admissions">Tuyển sinh</a></li>
+          <li><a href="#contact" data-i18n="nav.contact">Liên hệ</a></li>
+          <li class="nav-portal"><a href="portal.html" data-i18n="nav.portal">Cổng phụ huynh</a></li>
         </ul>
-        <a class="btn btn-primary nav-cta-mobile" href="#book" data-i18n="cta.book">Đăng ký tư vấn</a>
       </nav>
 
       <div class="header-actions">
@@ -61,7 +70,6 @@
           <button type="button" data-lang="vi" aria-pressed="true"><abbr title="Tiếng Việt">VI</abbr></button>
           <button type="button" data-lang="en" aria-pressed="false"><abbr title="English">EN</abbr></button>
         </div>
-        <a class="btn btn-primary btn-sm header-cta" href="#book" data-i18n="cta.bookShort">Đăng ký tư vấn</a>
         <button class="menu-toggle" type="button" aria-expanded="false" aria-controls="main-nav">
           <span class="visually-hidden" data-i18n="nav.menu">Mở menu</span>
           <span class="menu-icon" aria-hidden="true"><span></span><span></span></span>
@@ -71,311 +79,292 @@
   </header>
 
   <main id="main">
-    <!-- ============ HERO ============ -->
-    <section class="hero" id="top">
-      <div class="container hero-grid">
-        <div class="hero-copy">
-          <h1 class="hero-title" data-i18n="hero.title" data-split>Tự tin nói tiếng Anh, ngay tại Vĩnh Long.</h1>
-          <p class="hero-lead" data-i18n="hero.lead">Pollan Academy dạy tiếng Anh cho trẻ em, học sinh, người luyện thi IELTS/TOEIC và người đi làm. Học qua hoạt động và trò chơi, phụ huynh nhận báo cáo tiến bộ của con mỗi tháng qua Zalo.</p>
-          <div class="hero-actions">
-            <a class="btn btn-primary btn-lg" href="#book" id="hero-cta" data-i18n="cta.book">Đăng ký tư vấn</a>
-            <a class="btn btn-ghost btn-lg" href="#courses" data-i18n="cta.courses">Xem các khoá học</a>
+    <!-- ============ INTRO ============ -->
+    <section class="intro" id="top" aria-labelledby="intro-title">
+      <div class="container intro-grid">
+        <div class="intro-copy">
+          <p class="eyebrow" data-i18n="intro.eyebrow">Trung tâm Anh ngữ · Vĩnh Long</p>
+          <h1 id="intro-title">Pollan Academy</h1>
+          <p class="intro-lead" data-i18n="intro.lead">Pollan Academy dạy tiếng Anh cho trẻ em từ 4 tuổi, học sinh THCS – THPT, người luyện thi IELTS/TOEIC và người đi làm. Chúng tôi chú trọng nền tảng phát âm, học qua hoạt động, và gửi báo cáo tiến bộ cho phụ huynh mỗi tháng.</p>
+          <div class="intro-actions">
+            <a class="btn btn-primary" href="#programmes" data-i18n="intro.programmes">Xem chương trình học</a>
+            <a class="text-link" href="#admissions"><span data-i18n="intro.admissions">Thông tin tuyển sinh</span> <span aria-hidden="true">→</span></a>
           </div>
-          <p class="hero-note" data-i18n="hero.note">Gọi hoặc nhắn Zalo 0975 795 446 để được tư vấn khoá học phù hợp.</p>
+        </div>
+        <figure class="intro-photo">
+          <img src="img/hero-1400.webp" srcset="img/hero-800.webp 800w, img/hero-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 46vw" width="1400" height="933" fetchpriority="high" decoding="async"
+            alt="Học viên Pollan Kids cầm những chú dơi giấy, đứng trước bức tường vẽ trái cây có ghi tên tiếng Anh" data-i18n-attr="alt:hero.photoAlt">
+          <figcaption data-i18n="intro.caption">Học viên Pollan Kids trước bức tường từ vựng của trung tâm.</figcaption>
+        </figure>
+      </div>
+    </section>
+
+    <!-- ============ ABOUT ============ -->
+    <section class="section" id="about" aria-labelledby="about-title">
+      <div class="container about-grid reveal">
+        <div class="about-text">
+          <p class="eyebrow" data-i18n="about.eyebrow">Giới thiệu</p>
+          <h2 id="about-title" data-i18n="about.title">Về Pollan Academy</h2>
+          <p data-i18n="about.p1">Pollan Academy là trung tâm Anh ngữ tại Vĩnh Long, có các lớp cho trẻ em, học sinh phổ thông, người luyện thi chứng chỉ quốc tế và người đi làm.</p>
+          <p data-i18n="about.p2">Phòng học được trang trí bằng tranh vẽ kèm từ vựng tiếng Anh, để học viên tiếp xúc với ngôn ngữ trong suốt buổi học. Bài học kết hợp phát âm, từ vựng theo chủ đề và các hoạt động thực hành.</p>
+          <p data-i18n="about.p3">Phụ huynh được thông tin đều đặn về việc học của con qua báo cáo hằng tháng và cổng phụ huynh trực tuyến.</p>
+          <p class="motto" lang="en">Place of language learners and nature.</p>
+        </div>
+        <div class="fact-card">
+          <h3 data-i18n="about.factsTitle">Thông tin chung</h3>
+          <dl class="fact-list">
+            <div><dt data-i18n="about.f1.t">Loại hình</dt><dd data-i18n="about.f1.d">Trung tâm ngoại ngữ (tiếng Anh)</dd></div>
+            <div><dt data-i18n="about.f2.t">Học viên</dt><dd data-i18n="about.f2.d">Từ 4 tuổi đến người đi làm</dd></div>
+            <div><dt data-i18n="about.f3.t">Chương trình</dt><dd data-i18n="about.f3.d">Cambridge Starters, Movers, Flyers; tiếng Anh THCS – THPT; IELTS/TOEIC; giao tiếp</dd></div>
+            <div><dt data-i18n="about.f4.t">Theo dõi học tập</dt><dd data-i18n="about.f4.d">Báo cáo tiến bộ hằng tháng qua Zalo, điểm danh trực tuyến</dd></div>
+            <div><dt data-i18n="about.f5.t">Điện thoại và Zalo</dt><dd><a href="tel:+84975795446">0975 795 446</a></dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ PROGRAMMES ============ -->
+    <section class="section section-alt" id="programmes" aria-labelledby="programmes-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow" data-i18n="programmes.eyebrow">Chương trình học</p>
+          <h2 id="programmes-title" data-i18n="programmes.title">Bốn chương trình theo độ tuổi và mục tiêu</h2>
+          <p data-i18n="programmes.lead">Mỗi chương trình có giáo trình và lịch học riêng. Trước khi vào học, học viên được kiểm tra trình độ để xếp vào lớp phù hợp.</p>
         </div>
 
-        <div class="hero-art">
-          <span class="sun" aria-hidden="true"></span>
-          <span class="grain" style="--i:0;left:58%;top:0%" aria-hidden="true"></span>
-          <span class="grain" style="--i:1;left:98%;top:44%" aria-hidden="true"></span>
-          <span class="grain" style="--i:2;left:4%;top:12%" aria-hidden="true"></span>
-          <span class="grain grain-sm" style="--i:3;left:50%;top:4%" aria-hidden="true"></span>
-          <span class="grain grain-sm" style="--i:4;left:101%;top:62%" aria-hidden="true"></span>
-          <figure class="hero-photo">
-            <img src="img/hero-1400.webp" srcset="img/hero-800.webp 800w, img/hero-1400.webp 1400w" sizes="(max-width: 900px) 92vw, 46vw" width="1400" height="933" fetchpriority="high" decoding="async"
-              alt="Học viên Pollan Kids cầm những chú dơi giấy, đứng trước bức tường vẽ trái cây có ghi tên tiếng Anh" data-i18n-attr="alt:hero.photoAlt">
+        <div class="programme-grid">
+          <article class="programme reveal" aria-labelledby="p-kids">
+            <header class="programme-head">
+              <h3 id="p-kids">Pollan Kids</h3>
+              <p class="tag" data-i18n="kids.age">Trẻ em 4–11 tuổi</p>
+            </header>
+            <p class="programme-desc" data-i18n="kids.promise">Làm quen tiếng Anh qua âm thanh, câu chuyện và trò chơi; xây nền tảng phát âm, từ vựng và những câu nói đầu tiên.</p>
+            <h4 data-i18n="course.content">Nội dung chính</h4>
+            <ul class="tick-list">
+              <li data-i18n="kids.l1">Phonics: đọc đúng âm ngay từ những buổi đầu</li>
+              <li data-i18n="kids.l2">Từ vựng theo chủ đề gần gũi: gia đình, trường học, trái cây miền Tây</li>
+              <li data-i18n="kids.l3">Chuẩn bị cho chứng chỉ Cambridge Starters, Movers và Flyers</li>
+            </ul>
+            <dl class="programme-facts">
+              <div><dt data-i18n="course.schedule">Lịch học</dt><dd data-i18n="kids.schedule" data-placeholder>2 buổi mỗi tuần, 75 phút</dd></div>
+              <div><dt data-i18n="course.length">Thời lượng</dt><dd data-i18n="kids.length" data-placeholder>3 tháng mỗi cấp độ</dd></div>
+              <div><dt data-i18n="course.fee">Học phí từ</dt><dd data-i18n="kids.fee" data-placeholder>1.200.000đ / tháng</dd></div>
+            </dl>
+          </article>
+
+          <article class="programme reveal" aria-labelledby="p-teens">
+            <header class="programme-head">
+              <h3 id="p-teens">Pollan Teens</h3>
+              <p class="tag" data-i18n="teens.age">Học sinh 11–17 tuổi</p>
+            </header>
+            <p class="programme-desc" data-i18n="teens.promise">Củng cố ngữ pháp và từ vựng theo chương trình trên trường, đồng thời rèn kỹ năng nói và thuyết trình.</p>
+            <h4 data-i18n="course.content">Nội dung chính</h4>
+            <ul class="tick-list">
+              <li data-i18n="teens.l1">Bám sát chương trình tiếng Anh THCS và THPT</li>
+              <li data-i18n="teens.l2">Luyện đề thi vào lớp 10 và thi tốt nghiệp THPT</li>
+              <li data-i18n="teens.l3">Luyện kỹ năng nói và thuyết trình bằng tiếng Anh</li>
+            </ul>
+            <dl class="programme-facts">
+              <div><dt data-i18n="course.schedule">Lịch học</dt><dd data-i18n="teens.schedule" data-placeholder>2 buổi mỗi tuần, 90 phút</dd></div>
+              <div><dt data-i18n="course.length">Thời lượng</dt><dd data-i18n="teens.length" data-placeholder>4 tháng mỗi cấp độ</dd></div>
+              <div><dt data-i18n="course.fee">Học phí từ</dt><dd data-i18n="teens.fee" data-placeholder>1.500.000đ / tháng</dd></div>
+            </dl>
+          </article>
+
+          <article class="programme reveal" aria-labelledby="p-exam">
+            <header class="programme-head">
+              <h3 id="p-exam">Pollan Exam</h3>
+              <p class="tag" data-i18n="exam.age">Luyện thi IELTS / TOEIC</p>
+            </header>
+            <p class="programme-desc" data-i18n="exam.promise">Lộ trình theo mục tiêu điểm số, luyện đủ bốn kỹ năng với đề thi đúng định dạng.</p>
+            <h4 data-i18n="course.content">Nội dung chính</h4>
+            <ul class="tick-list">
+              <li data-i18n="exam.l1">Kiểm tra đầu vào đủ bốn kỹ năng để xếp đúng trình độ</li>
+              <li data-i18n="exam.l2">Thi thử định kỳ theo đúng định dạng bài thi thật</li>
+              <li data-i18n="exam.l3">Chấm và chữa bài viết, bài nói chi tiết</li>
+            </ul>
+            <dl class="programme-facts">
+              <div><dt data-i18n="course.schedule">Lịch học</dt><dd data-i18n="exam.schedule" data-placeholder>3 buổi mỗi tuần, 90 phút</dd></div>
+              <div><dt data-i18n="course.length">Thời lượng</dt><dd data-i18n="exam.length" data-placeholder>3 tháng mỗi giai đoạn</dd></div>
+              <div><dt data-i18n="course.fee">Học phí từ</dt><dd data-i18n="exam.fee" data-placeholder>2.800.000đ / tháng</dd></div>
+            </dl>
+          </article>
+
+          <article class="programme reveal" aria-labelledby="p-talk">
+            <header class="programme-head">
+              <h3 id="p-talk">Pollan Talk</h3>
+              <p class="tag" data-i18n="talk.age">Người đi làm</p>
+            </header>
+            <p class="programme-desc" data-i18n="talk.promise">Tiếng Anh giao tiếp cho công việc, du lịch và cuộc sống, học vào buổi tối.</p>
+            <h4 data-i18n="course.content">Nội dung chính</h4>
+            <ul class="tick-list">
+              <li data-i18n="talk.l1">Phản xạ giao tiếp qua các tình huống thực tế</li>
+              <li data-i18n="talk.l2">Viết email, họp và thuyết trình bằng tiếng Anh</li>
+              <li data-i18n="talk.l3">Lịch học buổi tối phù hợp người đi làm</li>
+            </ul>
+            <dl class="programme-facts">
+              <div><dt data-i18n="course.schedule">Lịch học</dt><dd data-i18n="talk.schedule" data-placeholder>2 buổi tối mỗi tuần, 90 phút</dd></div>
+              <div><dt data-i18n="course.length">Thời lượng</dt><dd data-i18n="talk.length" data-placeholder>3 tháng mỗi cấp độ</dd></div>
+              <div><dt data-i18n="course.fee">Học phí từ</dt><dd data-i18n="talk.fee" data-placeholder>1.600.000đ / tháng</dd></div>
+            </dl>
+          </article>
+        </div>
+        <p class="section-note" data-i18n="programmes.note">Lịch học và học phí có thể thay đổi theo từng khoá. Vui lòng liên hệ trung tâm để biết lịch khai giảng gần nhất.</p>
+      </div>
+    </section>
+
+    <!-- ============ APPROACH ============ -->
+    <section class="section" id="approach" aria-labelledby="approach-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow" data-i18n="approach.eyebrow">Phương pháp</p>
+          <h2 id="approach-title" data-i18n="approach.title">Cách chúng tôi dạy và đánh giá</h2>
+          <p data-i18n="approach.lead">Mỗi buổi học kết hợp kiến thức nền tảng với thực hành, và tiến bộ của học viên được kiểm tra định kỳ.</p>
+        </div>
+        <ul class="feature-grid">
+          <li class="feature reveal">
+            <svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5v5h3.5L12 18V6L7.5 9.5H4Z"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+            <h3 data-i18n="approach.i1.t">Phát âm làm nền tảng</h3>
+            <p data-i18n="approach.i1.d">Học viên nhỏ tuổi bắt đầu bằng phonics, để đọc và nói đúng âm ngay từ những buổi đầu.</p>
+          </li>
+          <li class="feature reveal">
+            <svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13.5"/><path d="M2.5 19.5h19"/><path d="M8 9h8M8 13h5"/></svg>
+            <h3 data-i18n="approach.i2.t">Lớp học giàu từ vựng</h3>
+            <p data-i18n="approach.i2.d">Tường lớp được vẽ tranh kèm từ tiếng Anh, nên học viên gặp lại từ mới mỗi lần đến lớp.</p>
+          </li>
+          <li class="feature reveal">
+            <svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.4 8.4l5.4.8-3.9 3.8.9 5.4L12 15.9l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8Z"/></svg>
+            <h3 data-i18n="approach.i3.t">Học qua hoạt động</h3>
+            <p data-i18n="approach.i3.d">Thủ công, trò chơi và các dịp lễ như Halloween giúp học viên dùng tiếng Anh một cách tự nhiên.</p>
+          </li>
+          <li class="feature reveal">
+            <svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V2.5h6V4"/><path d="m9 13 2 2 4-4.5"/></svg>
+            <h3 data-i18n="approach.i4.t">Kiểm tra định kỳ</h3>
+            <p data-i18n="approach.i4.d">Kiểm tra đầu vào để xếp lớp, thi thử với lớp luyện thi, và đánh giá kỹ năng cuối mỗi khoá.</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- ============ PARENTS ============ -->
+    <section class="section section-alt" id="parents" aria-labelledby="parents-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow" data-i18n="parents.eyebrow">Dành cho phụ huynh</p>
+          <h2 id="parents-title" data-i18n="parents.title">Theo dõi việc học của con</h2>
+          <p data-i18n="parents.lead">Phụ huynh luôn biết con đang học gì, đi học đều đặn ra sao và tiến bộ ở đâu.</p>
+        </div>
+        <div class="card-grid-3">
+          <article class="info-card reveal">
+            <svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M8 16v1.5M12 12v5.5M16 8.5v9"/></svg>
+            <h3 data-i18n="parents.c1.t">Báo cáo tiến bộ hằng tháng</h3>
+            <p data-i18n="parents.c1.d">Mỗi tháng, trung tâm gửi báo cáo tiến bộ của học viên cho phụ huynh qua Zalo.</p>
+          </article>
+          <article class="info-card reveal">
+            <svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/><path d="m9 15 2 2 4-4"/></svg>
+            <h3 data-i18n="parents.c2.t">Điểm danh trực tuyến</h3>
+            <p data-i18n="parents.c2.d">Trên Cổng phụ huynh, bạn đăng nhập bằng số điện thoại để xem lớp học, giáo viên và lịch sử điểm danh của con.</p>
+            <a class="text-link" href="portal.html"><span data-i18n="parents.c2.link">Mở Cổng phụ huynh</span> <span aria-hidden="true">→</span></a>
+          </article>
+          <article class="info-card reveal">
+            <svg class="ico-line" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3v-3H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5Z"/></svg>
+            <h3 data-i18n="parents.c3.t">Trao đổi với trung tâm</h3>
+            <p><span data-i18n="parents.c3.d">Khi cần trao đổi về việc học của con, phụ huynh gọi hoặc nhắn Zalo cho trung tâm theo số</span> <a href="tel:+84975795446">0975 795 446</a>.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ ACTIVITIES (real photos from the centre) ============ -->
+    <section class="section" id="activities" aria-labelledby="activities-title">
+      <div class="container">
+        <div class="section-head reveal">
+          <p class="eyebrow" data-i18n="gallery.eyebrow">Hoạt động</p>
+          <h2 id="activities-title" data-i18n="gallery.title">Hoạt động tại trung tâm</h2>
+          <p data-i18n="gallery.lead">Ngoài giờ học trên lớp, trung tâm tổ chức hoạt động nhóm, làm thủ công và các buổi học theo dịp lễ.</p>
+        </div>
+        <div class="gallery-grid">
+          <figure class="g-main reveal">
+            <img src="img/halloween-1400.webp" srcset="img/halloween-800.webp 800w, img/halloween-1400.webp 1400w" sizes="(max-width: 1240px) 92vw, 1200px" width="1400" height="788" loading="lazy" decoding="async"
+              alt="Hơn mười lăm học viên Pollan đứng trước bức tường vẽ món ăn, mỗi bạn cầm một chú dơi giấy Halloween" data-i18n-attr="alt:gallery.a1">
+            <figcaption><strong data-i18n="gallery.t1">Halloween</strong> <span data-i18n="gallery.c1">Cả trung tâm cùng đón Halloween với những chú dơi giấy.</span></figcaption>
           </figure>
-          <svg class="sprout" viewBox="0 0 120 130" aria-hidden="true">
-            <path class="leaf-big" d="M52 128 C 40 74, 62 22, 114 6 C 118 52, 98 104, 52 128Z"/>
-            <path class="leaf-small" d="M50 128 C 34 98, 12 90, 2 100 C 12 120, 34 130, 50 128Z"/>
-          </svg>
-          <span class="bubble bubble-en" aria-hidden="true">Hello!</span>
-          <span class="bubble bubble-vi" aria-hidden="true">Xin chào!</span>
+          <figure class="reveal">
+            <img src="img/teacher-1000.webp" srcset="img/teacher-600.webp 600w, img/teacher-1000.webp 1000w" sizes="(max-width: 900px) 92vw, 590px" width="1000" height="750" loading="lazy" decoding="async"
+              alt="Cô giáo cười, cúi xuống hướng dẫn một nhóm học viên nhỏ quanh bàn" data-i18n-attr="alt:gallery.a2">
+            <figcaption><strong data-i18n="gallery.t2">Hoạt động nhóm</strong> <span data-i18n="gallery.c2">Giáo viên đến từng bàn hướng dẫn học viên.</span></figcaption>
+          </figure>
+          <figure class="reveal">
+            <img src="img/wall-1000.webp" srcset="img/wall-600.webp 600w, img/wall-1000.webp 1000w" sizes="(max-width: 900px) 92vw, 590px" width="1000" height="750" loading="lazy" decoding="async"
+              alt="Năm học viên mặc áo Pollan đứng dưới bức tường vẽ candy, cupcake, juice và fried egg" data-i18n-attr="alt:gallery.a3">
+            <figcaption><strong data-i18n="gallery.t3">Bức tường từ vựng</strong> <span data-i18n="gallery.c3">Tranh vẽ kèm từ tiếng Anh: candy, cupcake, juice, fried egg…</span></figcaption>
+          </figure>
         </div>
       </div>
     </section>
 
-    <!-- ============ COURSES ============ -->
-    <section class="section courses" id="courses" aria-labelledby="courses-title">
+    <!-- ============ ADMISSIONS (a real sequence, so it is numbered) ============ -->
+    <section class="section section-alt" id="admissions" aria-labelledby="admissions-title">
       <div class="container">
-        <div class="section-head">
-          <h2 id="courses-title" data-i18n="courses.title">Chọn khoá học theo độ tuổi</h2>
-          <p data-i18n="courses.lead">Mỗi khoá có giáo trình và lịch học riêng. Chọn nhóm phù hợp để xem chi tiết.</p>
+        <div class="section-head reveal">
+          <p class="eyebrow" data-i18n="admissions.eyebrow">Tuyển sinh</p>
+          <h2 id="admissions-title" data-i18n="admissions.title">Quy trình nhập học</h2>
+          <p data-i18n="admissions.lead">Trung tâm nhận học viên từ 4 tuổi. Việc nhập học gồm các bước sau.</p>
         </div>
-
-        <div class="course-tabs" role="tablist" aria-labelledby="courses-title">
-          <button role="tab" id="tab-kids" aria-controls="panel-kids" aria-selected="true" data-course="kids" style="--c:var(--leaf-3)">
-            <span class="tab-name">Pollan Kids</span>
-            <span class="tab-age" data-i18n="kids.age">Trẻ em 4–11 tuổi</span>
-          </button>
-          <button role="tab" id="tab-teens" aria-controls="panel-teens" aria-selected="false" tabindex="-1" data-course="teens" style="--c:var(--leaf-2)">
-            <span class="tab-name">Pollan Teens</span>
-            <span class="tab-age" data-i18n="teens.age">Học sinh 11–17 tuổi</span>
-          </button>
-          <button role="tab" id="tab-exam" aria-controls="panel-exam" aria-selected="false" tabindex="-1" data-course="exam" style="--c:var(--leaf)">
-            <span class="tab-name">Pollan Exam</span>
-            <span class="tab-age" data-i18n="exam.age">Luyện thi IELTS / TOEIC</span>
-          </button>
-          <button role="tab" id="tab-talk" aria-controls="panel-talk" aria-selected="false" tabindex="-1" data-course="talk" style="--c:var(--ink)">
-            <span class="tab-name">Pollan Talk</span>
-            <span class="tab-age" data-i18n="talk.age">Người đi làm</span>
-          </button>
-        </div>
-
-        <div class="course-panels">
-          <!-- Kids -->
-          <div class="course-panel" role="tabpanel" id="panel-kids" aria-labelledby="tab-kids" tabindex="0" style="--c:var(--leaf-3)">
-            <div class="panel-main">
-              <h3><span>Pollan Kids</span></h3>
-              <p class="panel-promise" data-i18n="kids.promise">Con làm quen tiếng Anh qua âm thanh, câu chuyện và trò chơi, rồi tự tin đọc và nói những câu đầu tiên.</p>
-              <h4 data-i18n="course.learn">Con sẽ học</h4>
-              <ul class="check-list">
-                <li data-i18n="kids.l1">Phonics: đọc đúng âm ngay từ những buổi đầu</li>
-                <li data-i18n="kids.l2">Từ vựng theo chủ đề gần gũi: gia đình, trường học, trái cây miền Tây</li>
-                <li data-i18n="kids.l3">Chuẩn bị cho chứng chỉ Cambridge Starters, Movers và Flyers</li>
-              </ul>
-            </div>
-            <div class="panel-facts">
-              <dl>
-                <div><dt data-i18n="course.schedule">Lịch học</dt><dd data-i18n="kids.schedule" data-placeholder>2 buổi mỗi tuần, 75 phút</dd></div>
-                <div><dt data-i18n="course.length">Thời lượng</dt><dd data-i18n="kids.length" data-placeholder>3 tháng mỗi cấp độ</dd></div>
-                <div><dt data-i18n="course.fee">Học phí từ</dt><dd class="fee" data-i18n="kids.fee" data-placeholder>1.200.000đ / tháng</dd></div>
-              </dl>
-              <a class="btn btn-primary" href="#book" data-prefill="kids" data-i18n="course.cta">Đăng ký tư vấn khoá này</a>
-            </div>
-          </div>
-          <!-- Teens -->
-          <div class="course-panel" role="tabpanel" id="panel-teens" aria-labelledby="tab-teens" tabindex="0" hidden style="--c:var(--leaf-2)">
-            <div class="panel-main">
-              <h3><span>Pollan Teens</span></h3>
-              <p class="panel-promise" data-i18n="teens.promise">Vững ngữ pháp cho bài kiểm tra trên trường, đủ tự tin để thuyết trình và trò chuyện bằng tiếng Anh.</p>
-              <h4 data-i18n="course.learnTeen">Học sinh sẽ học</h4>
-              <ul class="check-list">
-                <li data-i18n="teens.l1">Bám sát chương trình tiếng Anh THCS và THPT</li>
-                <li data-i18n="teens.l2">Luyện đề thi vào lớp 10 và thi tốt nghiệp THPT</li>
-                <li data-i18n="teens.l3">Luyện kỹ năng nói và thuyết trình bằng tiếng Anh</li>
-              </ul>
-            </div>
-            <div class="panel-facts">
-              <dl>
-                <div><dt data-i18n="course.schedule">Lịch học</dt><dd data-i18n="teens.schedule" data-placeholder>2 buổi mỗi tuần, 90 phút</dd></div>
-                <div><dt data-i18n="course.length">Thời lượng</dt><dd data-i18n="teens.length" data-placeholder>4 tháng mỗi cấp độ</dd></div>
-                <div><dt data-i18n="course.fee">Học phí từ</dt><dd class="fee" data-i18n="teens.fee" data-placeholder>1.500.000đ / tháng</dd></div>
-              </dl>
-              <a class="btn btn-primary" href="#book" data-prefill="teens" data-i18n="course.cta">Đăng ký tư vấn khoá này</a>
-            </div>
-          </div>
-          <!-- Exam -->
-          <div class="course-panel" role="tabpanel" id="panel-exam" aria-labelledby="tab-exam" tabindex="0" hidden style="--c:var(--leaf)">
-            <div class="panel-main">
-              <h3><span>Pollan Exam</span></h3>
-              <p class="panel-promise" data-i18n="exam.promise">Lộ trình theo band điểm mục tiêu, luyện đủ bốn kỹ năng với đề thi đúng format.</p>
-              <h4 data-i18n="course.learnYou">Bạn sẽ học</h4>
-              <ul class="check-list">
-                <li data-i18n="exam.l1">Kiểm tra đầu vào đủ bốn kỹ năng để xếp đúng trình độ</li>
-                <li data-i18n="exam.l2">Thi thử định kỳ theo đúng format bài thi thật</li>
-                <li data-i18n="exam.l3">Chấm và chữa bài viết, bài nói chi tiết</li>
-              </ul>
-            </div>
-            <div class="panel-facts">
-              <dl>
-                <div><dt data-i18n="course.schedule">Lịch học</dt><dd data-i18n="exam.schedule" data-placeholder>3 buổi mỗi tuần, 90 phút</dd></div>
-                <div><dt data-i18n="course.length">Thời lượng</dt><dd data-i18n="exam.length" data-placeholder>3 tháng mỗi giai đoạn</dd></div>
-                <div><dt data-i18n="course.fee">Học phí từ</dt><dd class="fee" data-i18n="exam.fee" data-placeholder>2.800.000đ / tháng</dd></div>
-              </dl>
-              <a class="btn btn-primary" href="#book" data-prefill="exam" data-i18n="course.cta">Đăng ký tư vấn khoá này</a>
-            </div>
-          </div>
-          <!-- Talk -->
-          <div class="course-panel" role="tabpanel" id="panel-talk" aria-labelledby="tab-talk" tabindex="0" hidden style="--c:var(--ink)">
-            <div class="panel-main">
-              <h3><span>Pollan Talk</span></h3>
-              <p class="panel-promise" data-i18n="talk.promise">Nói tiếng Anh trôi chảy trong công việc, khi du lịch và trong cuộc sống, với lịch học buổi tối linh hoạt.</p>
-              <h4 data-i18n="course.learnYou">Bạn sẽ học</h4>
-              <ul class="check-list">
-                <li data-i18n="talk.l1">Phản xạ giao tiếp qua các tình huống thực tế</li>
-                <li data-i18n="talk.l2">Viết email, họp và thuyết trình bằng tiếng Anh</li>
-                <li data-i18n="talk.l3">Lịch học buổi tối phù hợp người đi làm</li>
-              </ul>
-            </div>
-            <div class="panel-facts">
-              <dl>
-                <div><dt data-i18n="course.schedule">Lịch học</dt><dd data-i18n="talk.schedule" data-placeholder>2 buổi tối mỗi tuần, 90 phút</dd></div>
-                <div><dt data-i18n="course.length">Thời lượng</dt><dd data-i18n="talk.length" data-placeholder>3 tháng mỗi cấp độ</dd></div>
-                <div><dt data-i18n="course.fee">Học phí từ</dt><dd class="fee" data-i18n="talk.fee" data-placeholder>1.600.000đ / tháng</dd></div>
-              </dl>
-              <a class="btn btn-primary" href="#book" data-prefill="talk" data-i18n="course.cta">Đăng ký tư vấn khoá này</a>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ JOURNEY (a real sequence, so it is numbered) ============ -->
-    <section class="section journey" id="journey" aria-labelledby="journey-title">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="journey-title" data-i18n="journey.title">Bắt đầu học ở Pollan như thế nào</h2>
-          <p data-i18n="journey.lead">Từ cuộc gọi đầu tiên đến khi lên cấp độ mới, bạn luôn biết mình đang ở đâu.</p>
-        </div>
-        <ol class="steps">
-          <li class="step" style="--i:0">
-            <span class="step-dot" aria-hidden="true">1</span>
-            <h3 data-i18n="journey.s1.t">Liên hệ tư vấn</h3>
-            <p data-i18n="journey.s1.d">Gọi, nhắn Zalo hoặc để lại thông tin ở cuối trang.</p>
+        <ol class="steps reveal">
+          <li class="step">
+            <span class="step-num" aria-hidden="true">1</span>
+            <h3 data-i18n="admissions.s1.t">Liên hệ trung tâm</h3>
+            <p data-i18n="admissions.s1.d">Gọi điện, nhắn Zalo hoặc đến trực tiếp trung tâm trong giờ mở cửa.</p>
           </li>
-          <li class="step" style="--i:1">
-            <span class="step-dot" aria-hidden="true">2</span>
-            <h3 data-i18n="journey.s2.t">Xếp lớp phù hợp</h3>
-            <p data-i18n="journey.s2.d">Pollan kiểm tra trình độ và tư vấn lớp hợp với học viên và lịch của bạn.</p>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">2</span>
+            <h3 data-i18n="admissions.s2.t">Kiểm tra trình độ</h3>
+            <p data-i18n="admissions.s2.d">Học viên làm bài kiểm tra đầu vào để giáo viên biết trình độ hiện tại.</p>
           </li>
-          <li class="step" style="--i:2">
-            <span class="step-dot" aria-hidden="true">3</span>
-            <h3 data-i18n="journey.s3.t">Học và theo dõi tiến bộ</h3>
-            <p data-i18n="journey.s3.d">Báo cáo tiến bộ được gửi cho phụ huynh qua Zalo mỗi tháng.</p>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">3</span>
+            <h3 data-i18n="admissions.s3.t">Xếp lớp</h3>
+            <p data-i18n="admissions.s3.d">Trung tâm đề xuất lớp phù hợp với trình độ, độ tuổi và thời gian của học viên.</p>
           </li>
-          <li class="step" style="--i:3">
-            <span class="step-dot" aria-hidden="true">4</span>
-            <h3 data-i18n="journey.s4.t">Đánh giá cuối khoá</h3>
-            <p data-i18n="journey.s4.d">Kiểm tra kỹ năng để biết học viên đã sẵn sàng lên cấp độ tiếp theo.</p>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">4</span>
+            <h3 data-i18n="admissions.s4.t">Học và theo dõi</h3>
+            <p data-i18n="admissions.s4.d">Phụ huynh nhận báo cáo hằng tháng qua Zalo và xem điểm danh trên Cổng phụ huynh.</p>
+          </li>
+          <li class="step">
+            <span class="step-num" aria-hidden="true">5</span>
+            <h3 data-i18n="admissions.s5.t">Đánh giá cuối khoá</h3>
+            <p data-i18n="admissions.s5.d">Bài kiểm tra kỹ năng cho biết học viên đã sẵn sàng lên cấp độ tiếp theo.</p>
           </li>
         </ol>
       </div>
     </section>
 
-    <!-- ============ WHY ============ -->
-    <section class="section why" aria-labelledby="why-title">
-      <div class="container why-grid">
-        <div class="why-head">
-          <h2 id="why-title" data-i18n="why.title">Học vui, tiến bộ rõ ràng</h2>
-          <p data-i18n="why.lead">Pollan muốn mỗi buổi học là một trải nghiệm vui, và phụ huynh luôn biết con đang tiến bộ ra sao.</p>
-        </div>
-        <ul class="why-list">
-          <li>
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="3" width="16" height="18" rx="2.5"/><path d="M8 15v2M12 11v6M16 8v9"/></svg>
-            <div><h3 data-i18n="why.i3.t">Báo cáo hằng tháng qua Zalo</h3><p data-i18n="why.i3.d">Mỗi tháng, phụ huynh nhận báo cáo tiến bộ của con qua Zalo.</p></div>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v13.5"/><path d="M2.5 19.5h19"/><path d="M8 9h8M8 13h5"/></svg>
-            <div><h3 data-i18n="why.i1.t">Lớp học phủ đầy từ vựng</h3><p data-i18n="why.i1.d">Tường lớp được vẽ tranh kèm từ tiếng Anh, nên học viên gặp từ mới mỗi lần bước vào lớp.</p></div>
-          </li>
-          <li>
-            <svg class="ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3.5 14.4 8.4l5.4.8-3.9 3.8.9 5.4L12 15.9l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8Z"/></svg>
-            <div><h3 data-i18n="why.i2.t">Học qua hoạt động</h3><p data-i18n="why.i2.d">Thủ công, trò chơi và những dịp lễ như Halloween giúp học viên dùng tiếng Anh một cách tự nhiên.</p></div>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ============ TEACHERS (placeholder people) ============ -->
-    <section class="section teachers" id="teachers" aria-labelledby="teachers-title" hidden>
-      <div class="container">
-        <div class="section-head">
-          <h2 id="teachers-title" data-i18n="teachers.title">Đội ngũ giáo viên</h2>
-          <p data-i18n="teachers.lead">Tất cả giáo viên đều có chứng chỉ giảng dạy quốc tế và được đào tạo lại mỗi quý.</p>
-        </div>
-        <ul class="teacher-list">
-          <li class="teacher" data-placeholder style="--c:var(--leaf)">
-            <span class="avatar" aria-hidden="true">T</span>
-            <h3 data-i18n="t1.name">Cô Nguyễn Thu Thảo</h3>
-            <p data-i18n="t1.role">Trưởng bộ môn IELTS. IELTS 8.0, 9 năm kinh nghiệm.</p>
-          </li>
-          <li class="teacher" data-placeholder style="--c:var(--leaf-2)">
-            <span class="avatar" aria-hidden="true">D</span>
-            <h3 data-i18n="t2.name">Thầy Daniel Brooks</h3>
-            <p data-i18n="t2.role">Giáo viên bản ngữ đến từ Anh Quốc, chứng chỉ CELTA.</p>
-          </li>
-          <li class="teacher" data-placeholder style="--c:var(--leaf-3)">
-            <span class="avatar" aria-hidden="true">L</span>
-            <h3 data-i18n="t3.name">Cô Trần Ngọc Lan</h3>
-            <p data-i18n="t3.role">Phụ trách Pollan Kids, chứng chỉ TESOL.</p>
-          </li>
-          <li class="teacher" data-placeholder style="--c:var(--leaf-2)">
-            <span class="avatar" aria-hidden="true">M</span>
-            <h3 data-i18n="t4.name">Thầy Lê Hoàng Minh</h3>
-            <p data-i18n="t4.role">Luyện thi THPT và TOEIC. TOEIC 965.</p>
-          </li>
-        </ul>
-      </div>
-    </section>
-
-    <!-- ============ GALLERY (real photos from the centre) ============ -->
-    <section class="section gallery" id="gallery" aria-labelledby="gallery-title">
-      <div class="container">
-        <div class="section-head">
-          <h2 id="gallery-title" data-i18n="gallery.title">Lớp học ở Pollan</h2>
-          <p data-i18n="gallery.lead">Tường lớp vẽ đầy từ vựng tiếng Anh, và mỗi dịp lễ là một buổi học có thủ công, trò chơi và quà nhỏ.</p>
-        </div>
-        <div class="gallery-grid">
-          <figure class="g-main">
-            <img src="img/halloween-1400.webp" srcset="img/halloween-800.webp 800w, img/halloween-1400.webp 1400w" sizes="(max-width: 1240px) 92vw, 1200px" width="1400" height="788" loading="lazy" decoding="async"
-              alt="Hơn mười lăm học viên Pollan đứng trước bức tường vẽ món ăn, mỗi bạn cầm một chú dơi giấy Halloween" data-i18n-attr="alt:gallery.a1">
-            <figcaption data-i18n="gallery.c1">Cả trung tâm cùng đón Halloween với những chú dơi giấy.</figcaption>
-          </figure>
-          <figure>
-            <img src="img/teacher-1000.webp" srcset="img/teacher-600.webp 600w, img/teacher-1000.webp 1000w" sizes="(max-width: 900px) 92vw, 590px" width="1000" height="750" loading="lazy" decoding="async"
-              alt="Cô giáo cười, cúi xuống hướng dẫn một nhóm học viên nhỏ quanh bàn" data-i18n-attr="alt:gallery.a2">
-            <figcaption data-i18n="gallery.c2">Giờ hoạt động nhóm: cô giáo đến từng bàn hướng dẫn.</figcaption>
-          </figure>
-          <figure>
-            <img src="img/wall-1000.webp" srcset="img/wall-600.webp 600w, img/wall-1000.webp 1000w" sizes="(max-width: 900px) 92vw, 590px" width="1000" height="750" loading="lazy" decoding="async"
-              alt="Năm học viên mặc áo Pollan đứng dưới bức tường vẽ candy, cupcake, juice và fried egg" data-i18n-attr="alt:gallery.a3">
-            <figcaption data-i18n="gallery.c3">Bức tường từ vựng: candy, cupcake, juice, fried egg…</figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
-    <!-- ============ STORIES (placeholder testimonials) ============ -->
-    <section class="section stories" id="stories" aria-labelledby="stories-title" hidden>
-      <div class="container">
-        <div class="section-head">
-          <h2 id="stories-title" data-i18n="stories.title">Phụ huynh và học viên nói gì</h2>
-        </div>
-        <div class="story-grid">
-          <figure class="story story-feature" data-placeholder>
-            <blockquote><p data-i18n="s1.q">“Sau một học kỳ, bé nhà tôi đã tự giới thiệu bản thân bằng tiếng Anh với khách du lịch ở cù lao An Bình. Báo cáo hằng tháng giúp tôi biết con đang tiến bộ ở đâu.”</p></blockquote>
-            <figcaption><strong data-i18n="s1.n">Chị Phương</strong> <span data-i18n="s1.r">Phụ huynh bé An, 8 tuổi, Pollan Kids</span></figcaption>
-          </figure>
-          <figure class="story" data-placeholder>
-            <span class="story-tag">IELTS 5.5 → 7.0</span>
-            <blockquote><p data-i18n="s2.q">“Mình lên 7.0 IELTS sau 5 tháng. Thầy cô chữa bài viết rất kỹ và chỉ ra đúng những lỗi mình hay lặp lại.”</p></blockquote>
-            <figcaption><strong>Huỳnh Gia Bảo</strong> <span data-i18n="s2.r">Sinh viên năm hai</span></figcaption>
-          </figure>
-          <figure class="story" data-placeholder>
-            <span class="story-tag" data-i18n="s3.tag">Pollan Talk</span>
-            <blockquote><p data-i18n="s3.q">“Lớp buổi tối rất hợp với lịch làm việc. Giờ tôi tự tin hơn hẳn mỗi khi họp với đối tác nước ngoài.”</p></blockquote>
-            <figcaption><strong data-i18n="s3.n">Anh Tuấn</strong> <span data-i18n="s3.r">Kế toán trưởng</span></figcaption>
-          </figure>
-        </div>
-      </div>
-    </section>
-
     <!-- ============ FAQ ============ -->
-    <section class="section faq" id="faq" aria-labelledby="faq-title">
+    <section class="section" id="faq" aria-labelledby="faq-title">
       <div class="container faq-grid">
-        <div class="section-head">
+        <div class="section-head reveal">
+          <p class="eyebrow" data-i18n="faq.eyebrow">Hỏi đáp</p>
           <h2 id="faq-title" data-i18n="faq.title">Câu hỏi thường gặp</h2>
-          <p><span data-i18n="faq.lead">Chưa thấy câu trả lời bạn cần? Gọi cho Pollan theo số</span> <a href="tel:+84975795446">0975 795 446</a>.</p>
+          <p><span data-i18n="faq.lead">Nếu chưa thấy câu trả lời, vui lòng gọi trung tâm theo số</span> <a href="tel:+84975795446">0975 795 446</a>.</p>
         </div>
-        <div class="faq-list">
+        <div class="faq-list reveal">
           <details>
             <summary data-i18n="faq.q1">Làm sao để đăng ký học?</summary>
-            <p data-i18n="faq.a1">Gọi hoặc nhắn Zalo 0975 795 446, hoặc để lại thông tin trong mục Đăng ký tư vấn ở cuối trang. Pollan sẽ liên hệ lại với bạn.</p>
+            <p data-i18n="faq.a1">Gọi hoặc nhắn Zalo 0975 795 446, hoặc đến trực tiếp trung tâm trong giờ mở cửa. Trung tâm sẽ hẹn lịch kiểm tra trình độ và đề xuất lớp phù hợp.</p>
           </details>
           <details>
             <summary data-i18n="faq.q2">Con tôi chưa biết gì về tiếng Anh, có học được không?</summary>
             <p data-i18n="faq.a2">Được. Lớp Pollan Kids nhận các bé từ 4 tuổi và bắt đầu từ bảng chữ cái, âm cơ bản.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q3">Học viên được xếp lớp như thế nào?</summary>
+            <p data-i18n="faq.a3">Trước khi vào học, học viên làm bài kiểm tra trình độ. Trung tâm dựa vào kết quả, độ tuổi và lịch của học viên để xếp lớp.</p>
+          </details>
+          <details>
+            <summary data-i18n="faq.q4">Phụ huynh theo dõi việc học của con bằng cách nào?</summary>
+            <p data-i18n="faq.a4">Mỗi tháng, phụ huynh nhận báo cáo tiến bộ qua Zalo. Phụ huynh cũng có thể đăng nhập Cổng phụ huynh để xem lớp học, giáo viên và lịch sử điểm danh của con.</p>
           </details>
           <details>
             <summary data-i18n="faq.q5">Trung tâm có chỗ gửi xe không?</summary>
@@ -385,12 +374,13 @@
       </div>
     </section>
 
-    <!-- ============ BOOKING + CONTACT ============ -->
-    <section class="section book" id="book" aria-labelledby="book-title">
-      <div class="container book-grid">
-        <div class="book-info">
-          <h2 id="book-title" data-i18n="book.title">Đăng ký tư vấn</h2>
-          <p class="book-lead" data-i18n="book.lead">Liên hệ Pollan để được tư vấn khoá học phù hợp cho bạn hoặc con.</p>
+    <!-- ============ CONTACT ============ -->
+    <section class="section section-alt" id="contact" aria-labelledby="contact-title">
+      <div class="container contact-grid">
+        <div class="contact-info reveal">
+          <p class="eyebrow" data-i18n="contact.eyebrow">Liên hệ</p>
+          <h2 id="contact-title" data-i18n="contact.title">Liên hệ trung tâm</h2>
+          <p class="contact-lead" data-i18n="contact.lead">Gọi điện, nhắn Zalo hoặc đến trực tiếp trung tâm để hỏi về lớp học, lịch khai giảng và kiểm tra trình độ.</p>
 
           <dl class="contact-list">
             <div>
@@ -409,18 +399,18 @@
 
           <div class="map" id="map">
             <svg class="map-art" viewBox="0 0 400 200" aria-hidden="true">
-              <rect width="400" height="200" fill="#E3F1E7"/>
-              <path d="M-10 128 C 70 100, 140 160, 220 130 S 350 90, 410 116 L410 170 C 340 146, 260 190, 190 170 S 60 150, -10 176Z" fill="#A8DDB5"/>
+              <rect width="400" height="200" fill="#EAF1EC"/>
+              <path d="M-10 128 C 70 100, 140 160, 220 130 S 350 90, 410 116 L410 170 C 340 146, 260 190, 190 170 S 60 150, -10 176Z" fill="#CFE5D6"/>
               <path d="M40 0 L120 200 M0 60 L400 40 M260 0 L300 200" stroke="#fff" stroke-width="6" fill="none"/>
-              <circle cx="206" cy="62" r="13" fill="#1A7D3D" stroke="#FFFFFF" stroke-width="4"/>
+              <circle cx="206" cy="62" r="11" fill="#1A7D3D" stroke="#FFFFFF" stroke-width="4"/>
             </svg>
             <button type="button" class="btn btn-light map-btn" data-i18n="contact.map">Xem bản đồ</button>
           </div>
-          <p class="directions"><a href="https://www.google.com/maps/place/Trung+t%C3%A2m+Anh+ng%E1%BB%AF+Pollan+Academy/@10.2562233,105.9274604,17z/data=!3m1!4b1!4m6!3m5!1s0x310a83000dbcad51:0x34367d6b45df28ea!8m2!3d10.256218!4d105.9300407!16s%2Fg%2F11vydy_ypt" target="_blank" rel="noopener" data-i18n="contact.directions">Chỉ đường trên Google Maps</a></p>
         </div>
 
-        <div class="form-card">
+        <div class="form-card reveal">
           <form id="booking-form" name="booking" method="POST" novalidate data-endpoint="" data-netlify="true" netlify-honeypot="company">
+            <h3 class="form-title" data-i18n="form.title">Gửi câu hỏi cho trung tâm</h3>
             <input type="hidden" name="form-name" value="booking">
             <input type="hidden" name="lang" value="vi">
             <p class="visually-hidden" aria-hidden="true"><label>Company <input name="company" tabindex="-1" autocomplete="off"></label></p>
@@ -443,20 +433,20 @@
             </div>
 
             <div class="field">
-                <label for="f-course"><span data-i18n="form.course">Khoá học quan tâm</span> <span class="req" aria-hidden="true">*</span></label>
-                <select id="f-course" name="course" required aria-describedby="f-course-err">
-                  <option value="" data-i18n="form.choose">Chọn khoá học</option>
-                  <option value="kids" data-i18n="form.optKids">Pollan Kids (4–11 tuổi)</option>
-                  <option value="teens" data-i18n="form.optTeens">Pollan Teens (11–17 tuổi)</option>
-                  <option value="exam" data-i18n="form.optExam">Pollan Exam (IELTS / TOEIC)</option>
-                  <option value="talk" data-i18n="form.optTalk">Pollan Talk (người đi làm)</option>
-                  <option value="unsure" data-i18n="form.optUnsure">Chưa chắc, cần tư vấn</option>
-                </select>
-                <p class="err" id="f-course-err" data-err-for="course"></p>
+              <label for="f-course"><span data-i18n="form.course">Chương trình quan tâm</span> <span class="req" aria-hidden="true">*</span></label>
+              <select id="f-course" name="course" required aria-describedby="f-course-err">
+                <option value="" data-i18n="form.choose">Chọn chương trình</option>
+                <option value="kids" data-i18n="form.optKids">Pollan Kids (4–11 tuổi)</option>
+                <option value="teens" data-i18n="form.optTeens">Pollan Teens (11–17 tuổi)</option>
+                <option value="exam" data-i18n="form.optExam">Pollan Exam (IELTS / TOEIC)</option>
+                <option value="talk" data-i18n="form.optTalk">Pollan Talk (người đi làm)</option>
+                <option value="unsure" data-i18n="form.optUnsure">Chưa chắc, cần trung tâm tư vấn</option>
+              </select>
+              <p class="err" id="f-course-err" data-err-for="course"></p>
             </div>
             <div class="field">
-                <label for="f-age"><span data-i18n="form.age">Tuổi học viên</span> <span class="opt" data-i18n="form.optional">(không bắt buộc)</span></label>
-                <input id="f-age" name="age" type="number" inputmode="numeric" min="3" max="80">
+              <label for="f-age"><span data-i18n="form.age">Tuổi học viên</span> <span class="opt" data-i18n="form.optional">(không bắt buộc)</span></label>
+              <input id="f-age" name="age" type="number" inputmode="numeric" min="3" max="80">
             </div>
 
             <fieldset class="field">
@@ -469,37 +459,37 @@
             </fieldset>
 
             <div class="field">
-              <label for="f-note"><span data-i18n="form.note">Ghi chú</span> <span class="opt" data-i18n="form.optional">(không bắt buộc)</span></label>
+              <label for="f-note"><span data-i18n="form.note">Câu hỏi hoặc ghi chú</span> <span class="opt" data-i18n="form.optional">(không bắt buộc)</span></label>
               <textarea id="f-note" name="note" rows="3"></textarea>
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg btn-block" id="submit-btn">
-              <span class="btn-label" data-i18n="form.submit">Gửi đăng ký</span>
+              <span class="btn-label" data-i18n="form.submit">Gửi thông tin</span>
               <span class="spinner" aria-hidden="true"></span>
             </button>
-            <p class="form-privacy" data-i18n="form.privacy">Thông tin của bạn chỉ dùng để liên hệ tư vấn.</p>
+            <p class="form-privacy" data-i18n="form.privacy">Thông tin của bạn chỉ được dùng để trung tâm liên hệ lại.</p>
             <p class="form-status" id="form-status" role="alert"></p>
           </form>
 
           <div class="contact-card" id="contact-card" hidden>
-            <h3 data-i18n="card.title">Gọi hoặc nhắn Zalo cho Pollan</h3>
-            <p data-i18n="card.text">Pollan sẽ tư vấn khoá học và lịch học phù hợp cho bạn hoặc con.</p>
+            <h3 data-i18n="card.title">Liên hệ trực tiếp</h3>
+            <p data-i18n="card.text">Trung tâm sẽ giải đáp về chương trình học, lịch khai giảng và kiểm tra trình độ.</p>
             <a class="btn btn-primary btn-lg btn-block" href="tel:+84975795446">
               <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h3.5l1.6 4.2-2.2 1.4a11 11 0 0 0 5.5 5.5l1.4-2.2L19 14.5V18a2 2 0 0 1-2.2 2A15.5 15.5 0 0 1 4 6.2 2 2 0 0 1 5 4Z"/></svg>
-              <span data-i18n="card.call">Gọi ngay 0975 795 446</span>
+              <span data-i18n="card.call">Gọi 0975 795 446</span>
             </a>
             <a class="btn btn-ghost btn-lg btn-block" href="https://zalo.me/0975795446" target="_blank" rel="noopener">
               <svg class="btn-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5.5h16a1.5 1.5 0 0 1 1.5 1.5v9a1.5 1.5 0 0 1-1.5 1.5h-9l-4.5 3v-3H4A1.5 1.5 0 0 1 2.5 16V7A1.5 1.5 0 0 1 4 5.5Z"/></svg>
-              <span data-i18n="card.zalo">Nhắn Zalo cho Pollan</span>
+              <span data-i18n="card.zalo">Nhắn Zalo</span>
             </a>
-            <p class="form-privacy" data-i18n="card.hours">Ngoài giờ mở cửa, hãy nhắn Zalo và Pollan sẽ trả lời sớm nhất.</p>
+            <p class="form-privacy" data-i18n="card.hours">Ngoài giờ mở cửa, vui lòng nhắn Zalo. Trung tâm sẽ phản hồi sớm nhất có thể.</p>
           </div>
 
           <div class="form-success" id="form-success" tabindex="-1" hidden>
             <svg viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22"/><path d="m14 24.5 7 7 13-14"/></svg>
-            <h3 data-i18n="form.okTitle">Đã nhận đăng ký</h3>
-            <p data-i18n="form.okText">Cảm ơn bạn! Pollan sẽ sớm gọi lại để tư vấn. Bạn cũng có thể nhắn Zalo cho chúng tôi theo số 0975 795 446.</p>
-            <button type="button" class="btn btn-ghost" id="form-again" data-i18n="form.again">Gửi thêm một đăng ký khác</button>
+            <h3 data-i18n="form.okTitle">Đã nhận thông tin</h3>
+            <p data-i18n="form.okText">Cảm ơn bạn. Trung tâm sẽ liên hệ lại sớm. Bạn cũng có thể nhắn Zalo theo số 0975 795 446.</p>
+            <button type="button" class="btn btn-ghost" id="form-again" data-i18n="form.again">Gửi thông tin khác</button>
           </div>
         </div>
       </div>
@@ -507,13 +497,35 @@
   </main>
 
   <footer class="site-footer">
-    <div class="container footer-inner">
-      <p class="footer-brand"><span class="footer-mark"><img src="img/logo-mark-128.png" width="40" height="40" alt=""></span> Pollan Academy</p>
-      <p><span data-i18n="footer.tag">Trung tâm Anh ngữ tại Vĩnh Long.</span> <span lang="en">Place of language learners and nature.</span></p>
-      <p class="footer-links">
-        <a href="https://zalo.me/0975795446">Zalo</a>
-      </p>
-      <p class="footer-copy">© 2026 Pollan Academy</p>
+    <div class="container footer-grid">
+      <div class="footer-about">
+        <p class="footer-brand"><span class="footer-mark"><img src="img/logo-mark-128.png" width="40" height="40" alt=""></span> Pollan Academy</p>
+        <p data-i18n="footer.tag">Trung tâm Anh ngữ tại Vĩnh Long.</p>
+        <p class="footer-motto" lang="en">Place of language learners and nature.</p>
+      </div>
+      <nav class="footer-col" aria-labelledby="footer-links-title">
+        <h2 class="footer-title" id="footer-links-title" data-i18n="footer.links">Liên kết</h2>
+        <ul>
+          <li><a href="#about" data-i18n="nav.about">Giới thiệu</a></li>
+          <li><a href="#programmes" data-i18n="nav.programmes">Chương trình học</a></li>
+          <li><a href="#approach" data-i18n="nav.approach">Phương pháp</a></li>
+          <li><a href="#admissions" data-i18n="nav.admissions">Tuyển sinh</a></li>
+          <li><a href="#faq" data-i18n="nav.faq">Hỏi đáp</a></li>
+          <li><a href="portal.html" data-i18n="nav.portal">Cổng phụ huynh</a></li>
+        </ul>
+      </nav>
+      <div class="footer-col">
+        <h2 class="footer-title" data-i18n="footer.contact">Liên hệ</h2>
+        <ul>
+          <li><span data-i18n="contact.phone">Điện thoại và Zalo</span>: <a href="tel:+84975795446">0975 795 446</a></li>
+          <li><a href="https://zalo.me/0975795446" target="_blank" rel="noopener" data-i18n="footer.zalo">Nhắn Zalo cho trung tâm</a></li>
+          <li><a href="https://www.google.com/maps/place/Trung+t%C3%A2m+Anh+ng%E1%BB%AF+Pollan+Academy/@10.2562233,105.9274604,17z/data=!3m1!4b1!4m6!3m5!1s0x310a83000dbcad51:0x34367d6b45df28ea!8m2!3d10.256218!4d105.9300407!16s%2Fg%2F11vydy_ypt" target="_blank" rel="noopener" data-i18n="contact.directions">Chỉ đường trên Google Maps</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <p>© 2026 Pollan Academy</p>
+      <p data-i18n="footer.privacy">Thông tin bạn gửi cho trung tâm chỉ được dùng để liên hệ về việc học.</p>
     </div>
   </footer>
 
@@ -522,12 +534,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
   </a>
 
-  <!-- Mobile sticky booking bar -->
-  <div class="sticky-cta" id="sticky-cta" aria-hidden="true">
-    <a class="btn btn-primary btn-block" href="#book" tabindex="-1" data-i18n="cta.book">Đăng ký tư vấn</a>
-  </div>
-
-  <script src="i18n.js" defer></script>
-  <script src="main.js" defer></script>
+  <script src="i18n.js?v=20261129s" defer></script>
+  <script src="main.js?v=20261129s" defer></script>
 </body>
 </html>

@@ -54,7 +54,6 @@
     });
     updateMenuLabel();
     refreshFormErrors();
-    if (!opts.skipTitle) swapHeadline(t('hero.title'), opts.animate);
     try { localStorage.setItem('pollan-lang', next); } catch (e) {}
     if (opts.updateUrl) {
       var url = new URL(location.href);
@@ -69,61 +68,6 @@
       applyLang(btn.dataset.lang, { animate: true, updateUrl: true });
     });
   });
-
-  /* ------------------------------------------------------------------
-     2. Headline: split into masked words, animate in on load and on
-        language change (motion answers the visitor's action)
-     ------------------------------------------------------------------ */
-  var title = doc.querySelector('.hero-title');
-  var hero = doc.querySelector('.hero');
-  var swapToken = 0;
-
-  function buildWords(el, text) {
-    el.textContent = '';
-    text.split(/\s+/).forEach(function (word, i, arr) {
-      var outer = doc.createElement('span');
-      outer.className = 'w';
-      var inner = doc.createElement('span');
-      inner.style.setProperty('--i', i);
-      inner.textContent = word;
-      outer.appendChild(inner);
-      el.appendChild(outer);
-      if (i < arr.length - 1) el.appendChild(doc.createTextNode(' '));
-    });
-    return text.split(/\s+/).length;
-  }
-
-  function swapHeadline(text, animate) {
-    if (!title) return;
-    var token = ++swapToken;
-    var heroVisible = hero && hero.getBoundingClientRect().bottom > 0;
-    if (!animate || reduceMotion.matches || !heroVisible || !title.classList.contains('is-in')) {
-      buildWords(title, text);
-      return;
-    }
-    var count = title.querySelectorAll('.w').length;
-    title.classList.add('is-out');
-    title.classList.remove('is-in');
-    window.setTimeout(function () {
-      if (token !== swapToken) return;
-      buildWords(title, text);
-      title.classList.remove('is-out');
-      title.classList.add('is-swap');
-      void title.offsetWidth; // commit start position
-      title.classList.remove('is-swap');
-      title.classList.add('is-in');
-    }, 260 + count * 22);
-  }
-
-  function playIntro() {
-    if (!hero) return;
-    requestAnimationFrame(function () {
-      requestAnimationFrame(function () {
-        hero.classList.add('is-in');
-        if (title) title.classList.add('is-in');
-      });
-    });
-  }
 
   /* ------------------------------------------------------------------
      3. Header: border on scroll, mobile menu, active section
@@ -188,7 +132,7 @@
     doc.addEventListener('keydown', function (e) {
       if (e.key === 'Escape' && nav.classList.contains('is-open')) setMenu(false, true);
     });
-    window.matchMedia('(min-width: 901px)').addEventListener('change', function (mq) {
+    window.matchMedia('(min-width: 1081px)').addEventListener('change', function (mq) {
       if (mq.matches && nav.classList.contains('is-open')) setMenu(false);
     });
   }
@@ -210,84 +154,6 @@
       var s = doc.getElementById(id);
       if (s) sectionObserver.observe(s);
     });
-  }
-
-  /* ------------------------------------------------------------------
-     4. Course tabs (WAI-ARIA tabs pattern, arrow keys + Home/End)
-     ------------------------------------------------------------------ */
-  var tabs = Array.prototype.slice.call(doc.querySelectorAll('.course-tabs [role="tab"]'));
-  function selectTab(tab, focus) {
-    tabs.forEach(function (tb) {
-      var selected = tb === tab;
-      tb.setAttribute('aria-selected', String(selected));
-      tb.tabIndex = selected ? 0 : -1;
-      var panel = doc.getElementById(tb.getAttribute('aria-controls'));
-      if (!panel) return;
-      if (selected) {
-        if (panel.hidden) {
-          panel.hidden = false;
-          panel.classList.remove('is-entering');
-          void panel.offsetWidth;
-          panel.classList.add('is-entering');
-        }
-      } else {
-        panel.hidden = true;
-      }
-    });
-    if (focus) tab.focus();
-  }
-  tabs.forEach(function (tab, i) {
-    tab.addEventListener('click', function () { selectTab(tab); });
-    tab.addEventListener('keydown', function (e) {
-      var next = null;
-      if (e.key === 'ArrowRight' || e.key === 'ArrowDown') next = tabs[(i + 1) % tabs.length];
-      else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') next = tabs[(i - 1 + tabs.length) % tabs.length];
-      else if (e.key === 'Home') next = tabs[0];
-      else if (e.key === 'End') next = tabs[tabs.length - 1];
-      if (next) { e.preventDefault(); selectTab(next, true); }
-    });
-  });
-
-  /* ------------------------------------------------------------------
-     5. Journey line draws once when the steps scroll into view
-     ------------------------------------------------------------------ */
-  var steps = doc.querySelector('.steps');
-  if (steps) {
-    if ('IntersectionObserver' in window) {
-      var stepObserver = new IntersectionObserver(function (entries) {
-        if (entries[0].isIntersecting) { steps.classList.add('is-drawn'); stepObserver.disconnect(); }
-      }, { threshold: 0.35 });
-      stepObserver.observe(steps);
-    } else {
-      steps.classList.add('is-drawn');
-    }
-  }
-
-  /* ------------------------------------------------------------------
-     6. Mobile sticky booking bar: shown after the hero button scrolls
-        away, hidden again once the booking form is on screen
-     ------------------------------------------------------------------ */
-  var sticky = doc.getElementById('sticky-cta');
-  var heroCta = doc.getElementById('hero-cta');
-  var bookSection = doc.getElementById('book');
-  if (sticky && heroCta && bookSection && 'IntersectionObserver' in window) {
-    var pastHero = false, atBook = false;
-    var stickyLink = sticky.querySelector('a');
-    var renderSticky = function () {
-      var show = pastHero && !atBook;
-      sticky.classList.toggle('is-visible', show);
-      sticky.setAttribute('aria-hidden', String(!show));
-      stickyLink.tabIndex = show ? 0 : -1;
-    };
-    new IntersectionObserver(function (entries) {
-      var e = entries[0];
-      pastHero = !e.isIntersecting && e.boundingClientRect.top < 0;
-      renderSticky();
-    }).observe(heroCta);
-    new IntersectionObserver(function (entries) {
-      atBook = entries[0].isIntersecting;
-      renderSticky();
-    }, { rootMargin: '0px 0px -20% 0px' }).observe(bookSection);
   }
 
   /* ------------------------------------------------------------------
@@ -496,12 +362,20 @@
   if (new URLSearchParams(location.search).get('review') === '1') root.classList.add('review-mode');
 
   var initial = readInitialLang();
-  if (initial !== 'vi') applyLang(initial, { animate: false });
-  else buildWords(title, t('hero.title'));
+  if (initial !== 'vi') applyLang(initial);
 
-  // Start the intro once fonts are ready (so words don't reflow mid-animation), but never wait long.
-  var started = false;
-  var start = function () { if (!started) { started = true; playIntro(); } };
-  if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(start);
-  window.setTimeout(start, 500);
+  /* Gentle fade-in as sections scroll into view. Content stays visible
+     if this script never runs, and CSS skips it for reduced motion. */
+  var reveals = doc.querySelectorAll('.reveal');
+  if ('IntersectionObserver' in window && !reduceMotion.matches && reveals.length) {
+    root.classList.add('reveal-on');
+    var revealObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        entry.target.classList.add('is-visible');
+        revealObserver.unobserve(entry.target);
+      });
+    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
+    reveals.forEach(function (el) { revealObserver.observe(el); });
+  }
 })();
