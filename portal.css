@@ -600,6 +600,13 @@ body.is-auth .portal-footer { display: none; }
 .shift-tick-name small { font-size: .75rem; color: var(--muted); }
 .shift-opts .chip { min-height: 40px; }
 .add-any { margin-top: .75rem; }
+/* Numbered students in a class card and in the attendance list */
+.chip-numbered { padding-left: .25rem; }
+.chip-num {
+  display: grid; place-items: center; min-width: 26px; height: 26px; margin-right: .375rem; padding: 0 .3rem; border-radius: 999px;
+  background: var(--ink); color: var(--white); font-size: .75rem; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.att-row .row-num { min-width: 26px; height: 26px; font-size: .75rem; }
 /* ---------- Folded cards (<details>): summary row with a chevron, details on tap ---------- */
 .fold > summary { list-style: none; cursor: pointer; }
 .fold > summary::-webkit-details-marker { display: none; }

@@ -1236,8 +1236,8 @@ function attendanceTaker(classes, state = {}) {
       drawSaveBtn();
       if (savedCount) setStatus('att.savedBefore', 'ok');
       if (!students.length) list.replaceChildren(h('p', { class: 'note', text: t('att.noStudents') }));
-      else list.replaceChildren(...students.map((s) => h('div', { class: 'att-row', 'data-id': s.id },
-        h('span', { class: 'mini-avatar', 'aria-hidden': 'true', text: initialOf(s.full_name) }),
+      else list.replaceChildren(...students.map((s, i) => h('div', { class: 'att-row', 'data-id': s.id },
+        h('span', { class: 'row-num', 'aria-hidden': 'true', text: String(i + 1) }),
         h('span', { class: 'name', id: 'n-' + s.id, text: s.full_name }),
         h('div', { class: 'seg', role: 'radiogroup', 'aria-labelledby': 'n-' + s.id },
           STATUSES.map((st) => h('label', { class: 'seg-' + st, title: t(st) },
@@ -2027,7 +2027,11 @@ function classCard(c, key) {
         (id) => act(sb.from('class_teachers').insert({ class_id: c.id, teacher_id: id }), t('added'))))),
     h('p', { class: 'label', text: `${t('class.students')} · ${studentsIn.length}` }),
     h('div', { class: 'chips' },
-      studentsIn.map((s) => chip(s.full_name, () => act(sb.from('class_students').delete().eq('class_id', c.id).eq('student_id', s.id), t('removed', { name: s.full_name })))),
+      // Numbered so the class list is easy to count: 1. An, 2. Ben…
+      studentsIn.map((s, i) => h('span', { class: 'chip chip-numbered' },
+        h('b', { class: 'chip-num', 'aria-hidden': 'true', text: String(i + 1) }), s.full_name,
+        h('button', { type: 'button', 'aria-label': t('remove', { name: s.full_name }), title: t('remove', { name: s.full_name }),
+          onclick: () => act(sb.from('class_students').delete().eq('class_id', c.id).eq('student_id', s.id), t('removed', { name: s.full_name })) }, icon('x')))),
       addChip(() => pickDialog('pick.student', { name: c.name }, 'pick.studentLabel',
         db.students.filter((s) => !classOfStudent(s.id)).sort(byName).map((s) => [s.id, s.full_name]), 'pick.noStudentFree',
         (id) => addToClass(c.id, db.student[id], c), 'pick.studentHint'))));
