@@ -499,6 +499,18 @@ body.is-auth .portal-footer { display: none; }
 .recent button:hover { border-color: var(--leaf); }
 .recent button small { display: block; color: var(--muted); font-size: .75rem; }
 
+/* ---------- Parent / Staff choice on the login page ---------- */
+.who-switch { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; margin-bottom: 1.25rem; }
+.who-switch button {
+  display: flex; align-items: center; justify-content: center; gap: .5rem; min-height: 52px; padding: .5rem;
+  border: 1.5px solid var(--line); border-radius: 16px; background: var(--white); color: var(--ink);
+  font: 600 1rem/1.1 var(--font-text); cursor: pointer;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.who-switch button:hover { border-color: var(--leaf); }
+.who-switch button[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.word-btn { margin-top: 1.25rem; }
+
 /* ---------- Folded cards (<details>): summary row with a chevron, details on tap ---------- */
 .fold > summary { list-style: none; cursor: pointer; }
 .fold > summary::-webkit-details-marker { display: none; }

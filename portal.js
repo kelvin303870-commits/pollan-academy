@@ -159,7 +159,23 @@ const TEXT = {
     'pay.waitingNote': 'Giáo viên đã gửi ngày {date}. Kiểm tra từng tuần rồi bấm Duyệt hoặc Trả lại.',
     'pay.approvedNote': 'Đã duyệt. Bấm Chốt khi bạn đã trả tiền.',
     'pay.allSub2': '{t} giáo viên · {n} ca · chờ duyệt {w} · đã trả {p}/{t}',
-    'type.part_time': 'Part time', 'type.full_time': 'Full time', 'type.label': 'Loại nhân viên',
+    'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
+    'auth.staffWelcomeSub': 'Đăng nhập bằng tên đăng nhập (hoặc số điện thoại nếu bạn chưa có tên đăng nhập).',
+    'auth.staffNewSub': 'Dành cho giáo viên và nhân viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn dùng được.',
+    'auth.staffHeroTitle': 'Điểm danh và ghi ca dạy ngay trên điện thoại.',
+    'auth.sp1': 'Điểm danh lớp mình dạy trong vài giây', 'auth.sp2': 'Ghi ca dạy và gửi trung tâm duyệt cuối tháng', 'auth.sp3': 'Xem lương từng tháng và tải file Word',
+    'login.id': 'Tên đăng nhập hoặc số điện thoại', 'err.loginId': 'Nhập tên đăng nhập hoặc số điện thoại.',
+    'username': 'Tên đăng nhập', 'username.hint': '3–30 ký tự: chữ không dấu, số, dấu chấm hoặc gạch dưới. Ví dụ: lan.nguyen',
+    'err.username': 'Tên đăng nhập cần 3–30 ký tự: chữ không dấu, số, dấu chấm hoặc gạch dưới.', 'err.usernameTaken': 'Tên đăng nhập này đã có người dùng. Hãy chọn tên khác.',
+    'phone.optional': 'Số điện thoại (không bắt buộc)', 'phone.optHint': 'Để trung tâm liên lạc khi cần.',
+    'consent.staff': 'Tôi đồng ý để Pollan Academy lưu họ tên, thông tin đăng nhập và ca dạy của tôi, chỉ để quản lý công việc tại trung tâm.',
+    'pending.asStaff': 'Đăng ký là nhân viên', 'pending.asParent': 'Đăng ký là phụ huynh',
+    'acc.username': 'Tên đăng nhập', 'acc.usernameTitle': 'Tên đăng nhập của {name}',
+    'acc.usernameHint': 'Sau khi đặt, người này đăng nhập ở mục Nhân viên bằng tên này thay cho số điện thoại. Hãy báo cho họ biết.',
+    'acc.usernameSaved': 'Đã đặt tên đăng nhập “{u}” cho {name}.',
+    'word.btn': 'Tải file Word', 'word.title': 'Lịch làm việc: {a} – {b}', 'word.teacher': 'Giáo viên: {name}',
+    'word.total': 'Tổng cộng', 'word.hours': 'Giờ', 'word.pay': 'Lương: {formula}', 'word.status': 'Trạng thái: {s}',
+    'word.made': 'Xuất từ Cổng thông tin Pollan Academy ngày {date}.', 'word.fail': 'Chưa tạo được file Word. Kiểm tra mạng rồi thử lại.', 'word.done': 'Đã tạo file {file}.',    'type.part_time': 'Part time', 'type.full_time': 'Full time', 'type.label': 'Loại nhân viên',
     'type.partHint': 'Part time: tính theo số giờ dạy', 'type.fullHint': 'Full time: lương cứng + tiền làm thêm cho mỗi ca',
     'pay.hourly': 'Lương theo giờ (đồng)', 'pay.base': 'Lương cứng mỗi tháng (đồng)', 'pay.extra': 'Lương làm thêm mỗi ca (đồng)',
     'pay.extraHint': 'Mỗi ca dạy được cộng thêm số tiền này. Để 0 nếu không có.',
@@ -315,7 +331,23 @@ const TEXT = {
     'pay.waitingNote': 'Sent by the teacher on {date}. Check the weeks, then Approve or Send back.',
     'pay.approvedNote': 'Approved. Tap Close when you’ve paid.',
     'pay.allSub2': '{t} teachers · {n} shifts · {w} waiting · {p}/{t} paid',
-    'type.part_time': 'Part time', 'type.full_time': 'Full time', 'type.label': 'Type of staff',
+    'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
+    'auth.staffWelcomeSub': 'Log in with your username (or your phone number if you don’t have a username yet).',
+    'auth.staffNewSub': 'For Pollan teachers and staff. The centre approves each account before you can use it.',
+    'auth.staffHeroTitle': 'Take attendance and record shifts on your phone.',
+    'auth.sp1': 'Take attendance for your classes in seconds', 'auth.sp2': 'Record shifts and send them for approval each month', 'auth.sp3': 'See your monthly pay and download a Word file',
+    'login.id': 'Username or phone number', 'err.loginId': 'Enter your username or phone number.',
+    'username': 'Username', 'username.hint': '3–30 characters: letters without accents, numbers, dots or underscores. For example: lan.nguyen',
+    'err.username': 'A username needs 3–30 characters: letters without accents, numbers, dots or underscores.', 'err.usernameTaken': 'That username is already taken. Choose another.',
+    'phone.optional': 'Phone number (optional)', 'phone.optHint': 'So the centre can reach you if needed.',
+    'consent.staff': 'I agree that Pollan Academy may store my name, login details and shifts, only to manage work at the centre.',
+    'pending.asStaff': 'Signed up as staff', 'pending.asParent': 'Signed up as a parent',
+    'acc.username': 'Username', 'acc.usernameTitle': '{name}’s username',
+    'acc.usernameHint': 'After this, they log in under Staff with this username instead of their phone number. Let them know.',
+    'acc.usernameSaved': 'Username “{u}” set for {name}.',
+    'word.btn': 'Download Word file', 'word.title': 'Work schedule: {a} – {b}', 'word.teacher': 'Teacher: {name}',
+    'word.total': 'Total', 'word.hours': 'Hours', 'word.pay': 'Pay: {formula}', 'word.status': 'Status: {s}',
+    'word.made': 'Exported from the Pollan Academy portal on {date}.', 'word.fail': 'Couldn’t create the Word file. Check your internet and try again.', 'word.done': 'Created {file}.',    'type.part_time': 'Part time', 'type.full_time': 'Full time', 'type.label': 'Type of staff',
     'type.partHint': 'Part time: paid by hours taught', 'type.fullHint': 'Full time: fixed salary + extra pay for every shift',
     'pay.hourly': 'Pay per hour (đồng)', 'pay.base': 'Fixed monthly salary (đồng)', 'pay.extra': 'Extra pay per shift (đồng)',
     'pay.extraHint': 'Added for every shift taught. Use 0 if none.',
@@ -394,6 +426,7 @@ const ICONS = {
   key: [['circle', { cx: 7.5, cy: 15.5, r: 5.5 }], ['path', { d: 'm21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3' }]],
   swap: [['path', { d: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5' }]],
   x: [['path', { d: 'M18 6 6 18M6 6l12 12' }]],
+  file: [['path', { d: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' }], ['path', { d: 'M14 2v5h6M9 13h6M9 17h6' }]],
   wallet: [['path', { d: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1' }], ['path', { d: 'M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4' }]],
 };
 function icon(name, cls) {
@@ -573,17 +606,37 @@ logoutBtn.addEventListener('click', async () => {
 /* ------------------------------------------------------------------
    Log in / create account
    ------------------------------------------------------------------ */
-// notice: optional { kind: 'ok' | 'wait' | 'bad', key, phone } shown above the form
+// Who is logging in: parents use their phone number; staff use a username (or phone).
+const STAFF_DOMAIN = 'staff.pollan.invalid';
+const USERNAME_RE = /^[a-z0-9._]{3,30}$/;
+let authWho = (() => { try { return localStorage.getItem('pollan-who') === 'staff' ? 'staff' : 'parent'; } catch (e) { return 'parent'; } })();
+
+// notice: optional { kind: 'ok' | 'wait' | 'bad', key, phone } shown above the form (phone = what to prefill)
 function showAuth(tab = 'login', notice = null) {
   rerender = () => showAuth(tab, notice);
   logoutBtn.hidden = true;
   document.body.classList.add('is-auth');
   const isLogin = tab === 'login';
+  const staff = authWho === 'staff';
   const noticeEl = notice
     ? h('div', { class: 'notice notice-' + notice.kind, role: 'status' },
         icon(notice.kind === 'ok' ? 'check' : notice.kind === 'wait' ? 'clock' : 'alert'),
         h('span', { text: t(notice.key) }))
     : null;
+
+  // Parent / Staff choice, as two big buttons
+  const setWho = (w) => {
+    if (w === authWho) return;
+    authWho = w;
+    try { localStorage.setItem('pollan-who', w); } catch (e) {}
+    showAuth(tab);
+    const b = document.querySelector('.who-switch [aria-checked="true"]');
+    if (b) b.focus();
+  };
+  const who = h('div', { class: 'who-switch', role: 'radiogroup', 'aria-label': t('who.label') },
+    [['parent', 'who.parent', 'users'], ['staff', 'who.staff', 'shield']].map(([w, key, ic]) => h('button', {
+      type: 'button', role: 'radio', 'aria-checked': String(authWho === w), onclick: () => setWho(w),
+    }, icon(ic), h('span', { text: t(key) }))));
 
   const switchTo = (next) => { if (next === tab) return; showAuth(next); document.getElementById('tab-' + next).focus(); };
   const tabBtn = (id, key) => h('button', {
@@ -600,6 +653,7 @@ function showAuth(tab = 'login', notice = null) {
     }
   });
 
+  const points = staff ? [['check', 'auth.sp1'], ['clock', 'auth.sp2'], ['wallet', 'auth.sp3']] : [['calendar', 'auth.p1'], ['users', 'auth.p2'], ['lock', 'auth.p3']];
   const hero = h('aside', { class: 'auth-hero' },
     h('img', {
       class: 'auth-photo', src: 'img/teacher-1000.webp', srcset: 'img/teacher-600.webp 600w, img/teacher-1000.webp 1000w',
@@ -607,14 +661,16 @@ function showAuth(tab = 'login', notice = null) {
     }),
     h('div', { class: 'auth-hero-inner' },
       h('p', { class: 'eyebrow' }, icon('shield'), t('auth.eyebrow')),
-      h('h1', { class: 'auth-title', text: t('auth.heroTitle') }),
-      h('ul', { class: 'auth-points' }, [['calendar', 'auth.p1'], ['users', 'auth.p2'], ['lock', 'auth.p3']].map(([i, k]) =>
+      h('h1', { class: 'auth-title', text: t(staff ? 'auth.staffHeroTitle' : 'auth.heroTitle') }),
+      h('ul', { class: 'auth-points' }, points.map(([i, k]) =>
         h('li', null, h('span', { class: 'pt-ico' }, icon(i)), h('span', { text: t(k) }))))));
 
+  const sub = isLogin ? (staff ? 'auth.staffWelcomeSub' : 'auth.welcomeSub') : (staff ? 'auth.staffNewSub' : 'auth.newSub');
   const panel = h('section', { class: 'auth-panel', 'aria-labelledby': 'auth-heading' },
     h('div', { class: 'auth-card' },
+      who,
       h('h2', { id: 'auth-heading', text: t(isLogin ? 'auth.welcome' : 'auth.newTitle') }),
-      h('p', { class: 'auth-sub', text: t(isLogin ? 'auth.welcomeSub' : 'auth.newSub') }),
+      h('p', { class: 'auth-sub', text: t(sub) }),
       tabs,
       noticeEl,
       h('div', { id: 'auth-form', role: 'tabpanel', 'aria-labelledby': 'tab-' + tab }, isLogin ? loginForm(notice && notice.phone) : signupForm()),
@@ -627,35 +683,49 @@ function showAuth(tab = 'login', notice = null) {
   render(h('div', { class: 'auth' }, hero, panel));
 }
 
-function loginForm(prefillPhone) {
-  const phone = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '0912 345 678', required: true, value: prefillPhone ? fmtPhone(prefillPhone) : null });
+// Turns what was typed into the hidden login address. Parents: phone only. Staff: username or phone.
+function loginEmailFor(value) {
+  const p = normalisePhone(value);
+  if (phoneOk(p)) return { email: p + '@' + EMAIL_DOMAIN, id: p };
+  const u = String(value || '').trim().toLowerCase();
+  if (authWho === 'staff' && USERNAME_RE.test(u)) return { email: u + '@' + STAFF_DOMAIN, id: u };
+  return null;
+}
+
+function loginForm(prefill) {
+  const staff = authWho === 'staff';
+  const idInput = staff
+    ? h('input', { type: 'text', autocomplete: 'username', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', required: true, maxlength: '40', value: prefill || null })
+    : h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '0912 345 678', required: true, value: prefill ? fmtPhone(prefill) : null });
   const pw = h('input', { type: 'password', autocomplete: 'current-password', required: true });
   const status = h('div', { class: 'alert', role: 'alert', hidden: true });
   const btn = h('button', { type: 'submit', class: 'btn btn-primary btn-block', text: t('login.btn') });
   const form = h('form', { novalidate: true },
-    field('l-phone', 'phone', phone, null, 'phone'),
+    staff ? field('l-id', 'login.id', idInput, null, 'user') : field('l-phone', 'phone', idInput, null, 'phone'),
     field('l-pw', 'password', pw, null, 'lock', pwToggle(pw)),
     btn, status,
     h('p', { class: 'forgot', text: t('login.forgot') }));
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     setAlert(status, '');
-    const p = normalisePhone(phone.value);
-    const ok = [setErr(phone, phoneOk(p) ? null : 'err.phone'), setErr(pw, pw.value ? null : 'err.password')].every(Boolean);
-    if (!ok) { (phoneOk(p) ? pw : phone).focus(); return; }
+    const target = loginEmailFor(idInput.value);
+    const ok = [setErr(idInput, target ? null : (staff ? 'err.loginId' : 'err.phone')), setErr(pw, pw.value ? null : 'err.password')].every(Boolean);
+    if (!ok) { (target ? pw : idInput).focus(); return; }
     busy(btn, true);
-    const { data, error } = await sb.auth.signInWithPassword({ email: p + '@' + EMAIL_DOMAIN, password: pw.value });
+    const { data, error } = await sb.auth.signInWithPassword({ email: target.email, password: pw.value });
     busy(btn, false);
     if (error) { setAlert(status, /fetch|network/i.test(error.message) ? t('err.network') : t('login.bad')); return; }
-    await routeForUser(data.user.id, p);
+    await routeForUser(data.user.id, target.id);
     app.focus();
   });
   return form;
 }
 
 function signupForm() {
+  const staff = authWho === 'staff';
   const name = h('input', { type: 'text', autocomplete: 'name', required: true, maxlength: '80' });
-  const phone = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '0912 345 678', required: true });
+  const username = staff ? h('input', { type: 'text', autocomplete: 'username', autocapitalize: 'none', autocorrect: 'off', spellcheck: 'false', required: true, maxlength: '30', placeholder: 'lan.nguyen' }) : null;
+  const phone = h('input', { type: 'tel', inputmode: 'tel', autocomplete: 'tel', placeholder: '0912 345 678', required: !staff });
   const pw = h('input', { type: 'password', autocomplete: 'new-password', required: true, minlength: '8' });
   const consent = h('input', { type: 'checkbox', id: 's-consent' });
   const consentErr = h('p', { class: 'err', id: 's-consent-err' });
@@ -671,14 +741,16 @@ function signupForm() {
   const form = h('form', { novalidate: true },
     titleSet,
     field('s-name', 'fullName', name, 'name.hint', 'user'),
-    field('s-phone', 'phone', phone, null, 'phone'),
+    staff ? field('s-user', 'username', username, 'username.hint', 'key') : null,
+    staff ? field('s-phone', 'phone.optional', phone, 'phone.optHint', 'phone') : field('s-phone', 'phone', phone, null, 'phone'),
     field('s-pw', 'password', pw, 'pw.hint', 'lock', pwToggle(pw)),
-    h('div', { class: 'field' }, h('label', { class: 'check', for: 's-consent' }, consent, h('span', { text: t('consent') })), consentErr),
+    h('div', { class: 'field' }, h('label', { class: 'check', for: 's-consent' }, consent, h('span', { text: t(staff ? 'consent.staff' : 'consent') })), consentErr),
     btn, status);
   form.addEventListener('submit', async (e) => {
     e.preventDefault();
     setAlert(status, '');
-    const p = normalisePhone(phone.value);
+    const p = phone.value.trim() ? normalisePhone(phone.value) : '';
+    const u = staff ? username.value.trim().toLowerCase() : '';
     const n = name.value.trim();
     const titlePicked = (form.querySelector('input[name="s-title"]:checked') || {}).value || '';
     titleErr.textContent = titlePicked ? '' : t('title.err');
@@ -686,7 +758,8 @@ function signupForm() {
     const ok = [
       !!titlePicked,
       setErr(name, n.length >= 2 ? null : 'err.name'),
-      setErr(phone, phoneOk(p) ? null : 'err.phone'),
+      staff ? setErr(username, USERNAME_RE.test(u) ? null : 'err.username') : true,
+      setErr(phone, (staff && !p) || phoneOk(p) ? null : 'err.phone'),
       setErr(pw, pw.value.length >= 8 ? null : 'err.password'),
       setErr(consent, consent.checked ? null : 'err.consent'),
     ].every(Boolean);
@@ -701,7 +774,7 @@ function signupForm() {
       res = await fetch(SUPABASE_URL + '/functions/v1/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
-        body: JSON.stringify({ phone: p, full_name: n, title: titlePicked, password: pw.value, consent: true }),
+        body: JSON.stringify({ kind: staff ? 'staff' : 'parent', username: u || undefined, phone: p || undefined, full_name: n, title: titlePicked, password: pw.value, consent: true }),
       });
     } catch (err) {
       busy(btn, false); setAlert(status, t('err.network')); return;
@@ -709,17 +782,17 @@ function signupForm() {
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
       busy(btn, false);
-      setAlert(status, body.error === 'exists' ? t('err.exists') : body.error === 'phone' ? t('err.phone') : t('err.generic'));
+      const key = { exists: 'err.exists', phone: 'err.phone', username: 'err.username', username_taken: 'err.usernameTaken' }[body.error] || 'err.generic';
+      setAlert(status, t(key));
       return;
     }
     // Not logged in until the centre approves the account.
     busy(btn, false);
-    showAuth('login', { kind: 'ok', key: 'signup.done', phone: p });
+    showAuth('login', { kind: 'ok', key: 'signup.done', phone: staff ? u : p });
     app.focus();
   });
   return form;
 }
-
 /* ------------------------------------------------------------------
    Parent view
    ------------------------------------------------------------------ */
@@ -1020,9 +1093,87 @@ function payFormula(c) {
     : t('sh.formulaFull', { base: money(c.base || 0), n: c.n, extra: money(c.extra || 0), amount: money(c.amount) });
 }
 
+/* One button turns a month into a Word file laid out like the paper timesheet:
+   Ngày | Thứ | Ca | (Giờ) | Lớp, busy days in yellow, days off in grey, then the totals and pay. */
+let docxLib = null;
+async function exportWord(month, person, { shifts, payout, pay, sub, classHours }, btn) {
+  if (btn.disabled) return;
+  btn.disabled = true; btn.setAttribute('aria-busy', 'true');
+  try {
+    if (!docxLib) docxLib = await import('https://cdn.jsdelivr.net/npm/docx@9/+esm');
+    const { Document, Packer, Paragraph, TextRun, Table, TableRow, TableCell, WidthType, AlignmentType, ShadingType } = docxLib;
+    const hoursOf = (s) => (s.hours != null ? Number(s.hours) : (s.class_id && classHours && classHours[s.class_id] != null ? Number(classHours[s.class_id]) : null));
+    const c = computePay(shifts, pay, payout, classHours);
+    const partTime = c.type === 'part_time';
+    const byDay = {};
+    shifts.forEach((s) => { (byDay[s.work_date] = byDay[s.work_date] || []).push(s); });
+    const days = monthDays(month);
+
+    const run = (text, opts = {}) => new TextRun({ text: String(text), bold: !!opts.bold, size: opts.size || 22, font: 'Arial' });
+    const para = (text, opts = {}) => new Paragraph({ alignment: opts.align || AlignmentType.LEFT, spacing: { after: opts.after ?? 120 }, children: [run(text, opts)] });
+    const cell = (text, opts = {}) => new TableCell({
+      columnSpan: opts.span,
+      shading: opts.fill ? { type: ShadingType.CLEAR, color: 'auto', fill: opts.fill } : undefined,
+      margins: { top: 60, bottom: 60, left: 100, right: 100 },
+      children: [new Paragraph({ alignment: opts.left ? AlignmentType.LEFT : AlignmentType.CENTER, children: [run(text, opts)] })],
+    });
+    const cols = ['sh.colDate', 'sh.colDay', 'sh.colCa'].map((k) => t(k)).concat(partTime ? [t('word.hours')] : [], [t('sh.colClass')]);
+    const header = new TableRow({ tableHeader: true, children: cols.map((x) => cell(x, { bold: true, fill: 'DCE6F2' })) });
+    const rows = days.map((d) => {
+      const list = byDay[d] || [];
+      const fill = !list.length ? 'EEEEEE' : list.length > 1 ? 'FFF2CC' : undefined;
+      const h = list.reduce((a, s) => a + (hoursOf(s) || 0), 0);
+      const caText = list.length ? t('sh.n', { n: list.length }) : t('sh.off');
+      return new TableRow({ children: [
+        cell(d.slice(8, 10) + '/' + d.slice(5, 7) + '/' + d.slice(0, 4), { fill }),
+        cell(weekdayLong(d), { fill }),
+        cell(caText, { fill, bold: list.length !== 1 }),
+        ...(partTime ? [cell(list.length ? fmtHours(h) : '', { fill })] : []),
+        cell(list.map((s) => s.label).join(', '), { fill }),
+      ] });
+    });
+    const perDay = {};
+    Object.values(byDay).forEach((list) => { perDay[list.length] = (perDay[list.length] || 0) + 1; });
+    const breakdown = Object.keys(perDay).map(Number).sort((a, b) => a - b).map((k) => t('sh.breakdown', { d: perDay[k], k })).join(', ');
+    const total = new TableRow({ children: [
+      cell(t('word.total'), { bold: true, fill: 'DCE6F2', span: 2 }),
+      cell(t('sh.n', { n: c.n }), { bold: true, fill: 'DCE6F2' }),
+      ...(partTime ? [cell(fmtHours(c.hours), { bold: true, fill: 'DCE6F2' })] : []),
+      cell(breakdown, { fill: 'DCE6F2' }),
+    ] });
+
+    const st = monthStatus(payout, sub);
+    const statusText = st === 'paid' ? t('sh.paid', { date: dateOf(payout.paid_at) }) : t('st.' + st);
+    const doc = new Document({
+      creator: 'Pollan Academy',
+      title: t('word.title', { a: fmtDate(days[0], false), b: fmtDate(days[days.length - 1], false) }),
+      sections: [{ properties: { page: { margin: { top: 1000, bottom: 1000, left: 1000, right: 1000 } } }, children: [
+        para('Pollan Academy', { bold: true, size: 24, after: 60 }),
+        para(t('word.title', { a: fmtDate(days[0], false), b: fmtDate(days[days.length - 1], false) }), { bold: true, size: 32, align: AlignmentType.CENTER, after: 120 }),
+        para(t('word.teacher', { name: displayName(person) }) + (c.type ? ' · ' + t('type.' + c.type) : ''), { size: 24, align: AlignmentType.CENTER, after: 240 }),
+        new Table({ width: { size: 100, type: WidthType.PERCENTAGE }, rows: [header, ...rows, total] }),
+        para('', { after: 120 }),
+        c.set ? para(t('word.pay', { formula: payFormula(c) }), { bold: true, size: 24 }) : para(t('sh.payout') + ': ' + t('sh.noRate'), { size: 24 }),
+        para(t('word.status', { s: statusText }), { size: 22 }),
+        para(t('word.made', { date: fmtDate(todayISO(), false) }), { size: 18 }),
+      ] }],
+    });
+    const blob = await Packer.toBlob(doc);
+    const file = 'Lich-lam-viec-' + (fold(displayName(person)).replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') || 'giao-vien') + '-' + month.slice(5, 7) + '-' + month.slice(0, 4) + '.docx';
+    const a = h('a', { href: URL.createObjectURL(blob), download: file });
+    document.body.append(a);
+    a.click();
+    setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000);
+    toast(t('word.done', { file }));
+  } catch (e) {
+    console.error(e);
+    toast(t('word.fail'), 'bad');
+  }
+  btn.disabled = false; btn.removeAttribute('aria-busy');
+}
 /* Month summary (shifts, pay, total) and a week-by-week table like a paper timesheet.
    Weeks stay folded so the page stays short. */
-function monthReport(month, { shifts, payout, pay, sub, classHours }, onPickDay, onEditPay) {
+function monthReport(month, { shifts, payout, pay, sub, classHours }, onPickDay, onEditPay, person) {
   const hoursOf = (s) => (s.hours != null ? Number(s.hours) : (s.class_id && classHours && classHours[s.class_id] != null ? Number(classHours[s.class_id]) : null));
   const byDay = {};
   shifts.forEach((s) => { (byDay[s.work_date] = byDay[s.work_date] || []).push(s); });
@@ -1080,7 +1231,8 @@ function monthReport(month, { shifts, payout, pay, sub, classHours }, onPickDay,
     shifts.length ? h('p', { class: 'note', text: breakdown }) : h('p', { class: 'note', text: t('sh.noShifts') }),
     h('h3', { class: 'weeks-title', text: t('sh.weeks') }),
     h('p', { class: 'note', text: t('sh.weeksHint') }),
-    h('div', { class: 'weeks' }, weekNodes));
+    h('div', { class: 'weeks' }, weekNodes),
+    person ? h('button', { type: 'button', class: 'btn btn-ghost btn-block word-btn', onclick: (e) => exportWord(month, person, { shifts, payout, pay, sub, classHours }, e.currentTarget) }, icon('file'), t('word.btn')) : null);
 }
 
 function monthNav(month, onGo) {
@@ -1186,7 +1338,7 @@ function teacherShifts(classes, state) {
     }[st]();
     const report = h('section', { class: 'card' },
       monthNav(month, (mm) => go(mm === monthOf(todayISO()) ? todayISO() : mm)),
-      monthReport(month, { ...data, classHours }, (d) => { go(d); wrap.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }),
+      monthReport(month, { ...data, classHours }, (d) => { go(d); wrap.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, null, me),
       submit.length ? h('div', { class: 'submit-box' }, submit) : null);
     wrap.replaceChildren(entry, report);
   }
@@ -1310,7 +1462,7 @@ let db = null;
 
 async function loadAdminData() {
   const [profiles, classes, classTeachers, students, classStudents, studentParents, waiting] = await Promise.all([
-    check(sb.from('profiles').select('id, full_name, role, title, created_at, profile_phones(phone)')),
+    check(sb.from('profiles').select('id, full_name, role, title, signup_as, created_at, profile_phones(phone), profile_usernames(username)')),
     check(sb.from('classes').select('id, name, schedule, active, hours, created_at')),
     check(sb.from('class_teachers').select('class_id, teacher_id')),
     check(sb.from('students').select('id, full_name, active')),
@@ -1321,6 +1473,8 @@ async function loadAdminData() {
   profiles.forEach((p) => {
     const ph = Array.isArray(p.profile_phones) ? p.profile_phones[0] : p.profile_phones;
     p.phone = ph ? ph.phone : '';
+    const un = Array.isArray(p.profile_usernames) ? p.profile_usernames[0] : p.profile_usernames;
+    p.username = un ? un.username : '';
   });
   db = { profiles, classes, classTeachers, students, classStudents, studentParents, waitingMonths: waiting.length };
   db.byId = Object.fromEntries(profiles.map((p) => [p.id, p]));
@@ -1401,11 +1555,13 @@ function adminPending() {
   return h('div', { class: 'card-list' }, list.map((p) => h('article', { class: 'person-card' },
     h('div', { class: 'person' }, avatar(p.full_name),
       h('div', { class: 'person-main' }, h('strong', { text: displayName(p) }),
-        h('span', { text: fmtPhone(p.phone) + ' · ' + t('signedUp', { date: fmtDate(p.created_at.slice(0, 10), false) }) })),
+        h('span', { text: [p.signup_as ? t(p.signup_as === 'staff' ? 'pending.asStaff' : 'pending.asParent') : null, p.username ? '@' + p.username : null, p.phone ? fmtPhone(p.phone) : null, t('signedUp', { date: fmtDate(p.created_at.slice(0, 10), false) })].filter(Boolean).join(' · ') })),
       iconBtn('edit', t('acc.rename'), () => renameAccount(p))),
     h('div', { class: 'person-actions' },
-      sBtn('approve.parent', 'btn-primary', () => setRole(p, 'parent', 'approved'), 'check'),
-      sBtn('approve.teacher', 'btn-ghost', () => setRole(p, 'teacher', 'approved')),
+      // Staff sign-ups get 'approve as teacher' as the main button; parents get 'approve as parent'.
+      p.signup_as === 'staff'
+        ? [sBtn('approve.teacher', 'btn-primary', () => setRole(p, 'teacher', 'approved'), 'check'), sBtn('approve.parent', 'btn-ghost', () => setRole(p, 'parent', 'approved'))]
+        : [sBtn('approve.parent', 'btn-primary', () => setRole(p, 'parent', 'approved'), 'check'), sBtn('approve.teacher', 'btn-ghost', () => setRole(p, 'teacher', 'approved'))],
       sBtn('reject', 'btn-text-danger', async () => {
         if (await confirmDialog(t('reject'), t('reject.q', { name: displayName(p) }), t('reject'))) setRole(p, 'rejected', 'rejectedMsg');
       })))));
@@ -1620,7 +1776,7 @@ function adminPay() {
             h('span', { text: (r.c.type ? t('type.' + r.c.type) + ' · ' : '') + t('sh.n', { n: r.n }) + ' · ' + (r.amount == null ? t('sh.noRate') : money(r.amount)) })),
           h('span', { class: 'pay-chip st-' + r.st, text: t('st.' + r.st) }),
           icon('chevron', 'fold-chev')),
-        monthReport(month, { shifts: r.mine, payout: r.payout, pay: r.pay, sub: r.sub, classHours }, null, () => setRate(r.p, r.pay)),
+        monthReport(month, { shifts: r.mine, payout: r.payout, pay: r.pay, sub: r.sub, classHours }, null, () => setRate(r.p, r.pay), r.p),
         h('div', { class: 'pay-actions' }, actionsFor(r)));
       card.addEventListener('toggle', () => { if (card.open) adminState.payOpen.add(r.p.id); else adminState.payOpen.delete(r.p.id); });
       return card;
@@ -1731,7 +1887,7 @@ async function callAdminFn(payload) {
     headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY, Authorization: 'Bearer ' + (session ? session.access_token : '') },
     body: JSON.stringify(payload),
   });
-  if (!res.ok) throw new Error('admin-users ' + res.status);
+  if (!res.ok) { const b = await res.json().catch(() => ({})); const err = new Error('admin-users ' + res.status); err.code = b.error; throw err; }
 }
 
 function adminAccounts() {
@@ -1755,6 +1911,21 @@ function adminAccounts() {
     refreshAdmin();
   }
 
+  // Staff username: they then log in under Staff with it instead of their phone number
+  async function setUsername(p) {
+    const f = dText('username', 'username', p.username || '', { min: 3, max: 30, errKey: 'err.username', placeholder: 'lan.nguyen', hint: 'username.hint' });
+    const input = f.node.querySelector('input');
+    input.setAttribute('autocapitalize', 'none'); input.setAttribute('autocorrect', 'off'); input.setAttribute('spellcheck', 'false');
+    f.validate = () => setErr(input, USERNAME_RE.test(input.value.trim().toLowerCase()) ? null : 'err.username');
+    const v = await openDialog({ title: t('acc.usernameTitle', { name: displayName(p) }), text: t('acc.usernameHint'), fields: [f] });
+    if (!v) return;
+    const u = v.username.toLowerCase();
+    if (u === p.username) return;
+    try { await callAdminFn({ action: 'set_username', user_id: p.id, username: u }); toast(t('acc.usernameSaved', { u, name: displayName(p) })); }
+    catch (e) { toast(t(e.code === 'username_taken' ? 'err.usernameTaken' : e.code === 'username' ? 'err.username' : 'err.generic'), 'bad'); }
+    await refreshAdmin();
+  }
+
   const row = (p) => {
     const isMe = p.id === me.id;
     const reset = async () => {
@@ -1773,10 +1944,11 @@ function adminAccounts() {
       h('div', { class: 'person' }, avatar(p.full_name),
         h('div', { class: 'person-main' },
           h('strong', null, displayName(p), isMe ? h('span', { class: 'you', text: ' ' + t('acc.you') }) : null),
-          h('span', { text: fmtPhone(p.phone) })),
+          h('span', { text: [p.username ? '@' + p.username : null, fmtPhone(p.phone)].filter(Boolean).join(' · ') })),
         iconBtn('edit', t('acc.rename'), () => renameAccount(p))),
       h('div', { class: 'person-actions' },
         sBtn('acc.role', 'btn-ghost', () => changeRole(p), 'swap'),
+        p.role === 'teacher' || p.role === 'admin' ? sBtn('acc.username', 'btn-ghost', () => setUsername(p), 'user') : null,
         sBtn('acc.reset', 'btn-ghost', reset, 'key'),
         isMe ? null : sBtn('acc.delete', 'btn-text-danger', del, 'trash')));
   };
