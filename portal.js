@@ -159,6 +159,12 @@ const TEXT = {
     'pay.waitingNote': 'Giáo viên đã gửi ngày {date}. Kiểm tra từng tuần rồi bấm Duyệt hoặc Trả lại.',
     'pay.approvedNote': 'Đã duyệt. Bấm Chốt khi bạn đã trả tiền.',
     'pay.allSub2': '{t} giáo viên · {n} ca · chờ duyệt {w} · đã trả {p}/{t}',
+    'sh.tickTitle': 'Chấm ca từng ngày', 'sh.tickHint': 'Tích vào lớp bạn đã dạy ở mỗi ngày (mỗi dấu tích là 1 ca). Bấm lại để bỏ. Ca khác (ví dụ dạy thế) thì bấm dấu +.',
+    'sh.toToday': 'Đến hôm nay', 'sh.addOtherOn': 'Thêm ca khác ngày {date}', 'sh.monthPick': 'Chọn tháng', 'sh.tickOn': '{cls}, ngày {date}',
+    'sh.noClassesTick': 'Bạn chưa được xếp lớp nào. Bạn vẫn có thể bấm + để thêm ca.',
+    'class.viewTeacher': 'Theo giáo viên', 'class.viewType': 'Theo loại lớp', 'class.viewLabel': 'Cách xếp lớp',
+    'class.noTeacherGroup': 'Chưa có giáo viên', 'class.groupSum': '{c} lớp · {s} học viên', 'class.typeSum': '{c} lớp · {t} giáo viên · {s} học viên',
+    'class.category': 'Loại lớp (không bắt buộc)', 'class.categoryHint': 'Để trống thì tự lấy từ tên lớp. Ví dụ: Flyers 1.0 → Flyers', 'class.typeLabel': 'Loại: {c}',
     'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
     'auth.staffWelcomeSub': 'Đăng nhập bằng tên đăng nhập (hoặc số điện thoại nếu bạn chưa có tên đăng nhập).',
     'auth.staffNewSub': 'Dành cho giáo viên và nhân viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn dùng được.',
@@ -331,6 +337,12 @@ const TEXT = {
     'pay.waitingNote': 'Sent by the teacher on {date}. Check the weeks, then Approve or Send back.',
     'pay.approvedNote': 'Approved. Tap Close when you’ve paid.',
     'pay.allSub2': '{t} teachers · {n} shifts · {w} waiting · {p}/{t} paid',
+    'sh.tickTitle': 'Tick your shifts day by day', 'sh.tickHint': 'Tick each class you taught on each day (every tick is 1 shift). Tap again to undo. For any other shift (like covering), tap +.',
+    'sh.toToday': 'Go to today', 'sh.addOtherOn': 'Add another shift on {date}', 'sh.monthPick': 'Choose month', 'sh.tickOn': '{cls}, {date}',
+    'sh.noClassesTick': 'You haven’t been added to a class yet. You can still tap + to add shifts.',
+    'class.viewTeacher': 'By teacher', 'class.viewType': 'By class type', 'class.viewLabel': 'Group classes',
+    'class.noTeacherGroup': 'No teacher yet', 'class.groupSum': '{c} classes · {s} students', 'class.typeSum': '{c} classes · {t} teachers · {s} students',
+    'class.category': 'Class type (optional)', 'class.categoryHint': 'Leave empty to take it from the class name. For example: Flyers 1.0 → Flyers', 'class.typeLabel': 'Type: {c}',
     'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
     'auth.staffWelcomeSub': 'Log in with your username (or your phone number if you don’t have a username yet).',
     'auth.staffNewSub': 'For Pollan teachers and staff. The centre approves each account before you can use it.',
@@ -1007,7 +1019,7 @@ function attendanceTaker(classes, state = {}) {
 }
 
 async function showTeacher() {
-  const state = { view: 'att', att: {}, shifts: {} };
+  const state = { view: 'att', att: {}, shifts: {} }; // shifts.month: the month being shown
   rerender = () => drawTeacher(state);
   drawTeacher(state);
 }
@@ -1173,7 +1185,7 @@ async function exportWord(month, person, { shifts, payout, pay, sub, classHours 
 }
 /* Month summary (shifts, pay, total) and a week-by-week table like a paper timesheet.
    Weeks stay folded so the page stays short. */
-function monthReport(month, { shifts, payout, pay, sub, classHours }, onPickDay, onEditPay, person) {
+function monthReport(month, { shifts, payout, pay, sub, classHours }, onPickDay, onEditPay, person, showWeeks = true) {
   const hoursOf = (s) => (s.hours != null ? Number(s.hours) : (s.class_id && classHours && classHours[s.class_id] != null ? Number(classHours[s.class_id]) : null));
   const byDay = {};
   shifts.forEach((s) => { (byDay[s.work_date] = byDay[s.work_date] || []).push(s); });
@@ -1229,53 +1241,68 @@ function monthReport(month, { shifts, payout, pay, sub, classHours }, onPickDay,
     c.set && c.n ? h('p', { class: 'pay-formula', text: payFormula(c) }) : null,
     partTime && c.missing ? h('p', { class: 'note bad', text: t('sh.missingHours', { k: c.missing }) }) : null,
     shifts.length ? h('p', { class: 'note', text: breakdown }) : h('p', { class: 'note', text: t('sh.noShifts') }),
-    h('h3', { class: 'weeks-title', text: t('sh.weeks') }),
-    h('p', { class: 'note', text: t('sh.weeksHint') }),
-    h('div', { class: 'weeks' }, weekNodes),
+    showWeeks ? [h('h3', { class: 'weeks-title', text: t('sh.weeks') }), h('p', { class: 'note', text: t('sh.weeksHint') }), h('div', { class: 'weeks' }, weekNodes)] : null,
     person ? h('button', { type: 'button', class: 'btn btn-ghost btn-block word-btn', onclick: (e) => exportWord(month, person, { shifts, payout, pay, sub, classHours }, e.currentTarget) }, icon('file'), t('word.btn')) : null);
 }
 
+// Month chooser: arrows plus a dropdown of months, so any month is one tap away
 function monthNav(month, onGo) {
   const thisMonth = monthOf(todayISO());
+  const months = [];
+  for (let k = -12; k <= 3; k++) months.push(addMonths(thisMonth, k));
+  if (!months.includes(month)) months.push(month);
+  months.sort().reverse();
+  const sel = h('select', { class: 'month-select', 'aria-label': t('sh.monthPick') },
+    months.map((m) => h('option', { value: m, text: t('sh.month', { m: monthLabel(m) }) + (m === thisMonth ? ' · ' + t('sh.thisMonth') : '') })));
+  sel.value = month;
+  sel.addEventListener('change', () => onGo(sel.value));
   return h('div', { class: 'month-nav' },
     h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('sh.prevMonth'), onclick: () => onGo(addMonths(month, -1)) }, icon('chevron-left')),
-    h('div', { class: 'month-name' }, h('strong', { text: t('sh.month', { m: monthLabel(month) }) }),
+    h('div', { class: 'month-name' }, sel,
       month !== thisMonth ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('sh.thisMonth'), onclick: () => onGo(thisMonth) }) : null),
     h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('sh.nextMonth'), onclick: () => onGo(addMonths(month, 1)) }, icon('chevron')));
 }
-
-/* Teacher: tap the classes taught on a day (1 tap = 1 shift), see the month and its pay. */
+/* Teacher: every day of the month in one list; tick the classes taught that day (1 tick = 1 shift).
+   Above it: the month chooser, total and pay; below it: send the month for approval. */
+const weekdayShort = (iso) => {
+  const [y, m, d] = iso.split('-').map(Number);
+  const wd = new Date(y, m - 1, d).getDay();
+  return lang === 'en' ? new Intl.DateTimeFormat('en-GB', { weekday: 'short' }).format(new Date(y, m - 1, d)) : (wd === 0 ? 'CN' : 'T' + (wd + 1));
+};
 function teacherShifts(classes, state) {
-  if (!state.date) state.date = todayISO();
+  if (!state.month) state.month = monthOf(todayISO());
   const sorted = classes.slice().sort(byName);
   const wrap = h('div', null, h('p', { class: 'note', text: t('loading') }));
+  const classHours = Object.fromEntries(classes.map((c) => [c.id, c.hours]));
   let data = null;
-  let loadedMonth = null;
   let working = false;
 
   async function load() {
-    const month = monthOf(state.date);
-    try { data = await loadShiftMonth(me.id, month); loadedMonth = month; draw(); }
+    try { data = await loadShiftMonth(me.id, state.month); draw(); }
     catch (e) { wrap.replaceChildren(h('p', { class: 'note bad', text: t('err.generic') })); }
   }
-  function go(iso) { state.date = iso; if (monthOf(iso) === loadedMonth) draw(); else load(); }
+  function goMonth(m) { state.month = m; wrap.replaceChildren(h('p', { class: 'note', text: t('loading') })); load(); }
 
   async function change(promise, msg) {
     if (working) return;
     working = true;
-    wrap.querySelectorAll('.shift-pill, .chip button, .chip-add').forEach((b) => { b.disabled = true; });
+    wrap.querySelectorAll('.tick-cell, .chip button, .tick-add').forEach((b) => { b.disabled = true; });
     try { await check(promise); toast(msg); } catch (e) { toast(t('err.generic'), 'bad'); }
     working = false;
     await load();
   }
-  const classHours = Object.fromEntries(classes.map((c) => [c.id, c.hours]));
   // A class shift's hours are set by the database from the class; other shifts carry their own hours.
-  const addShift = (classId, label, hours = null) => change(sb.from('shifts').insert({ teacher_id: me.id, work_date: state.date, class_id: classId, label, hours }), t('sh.added', { name: label }));
-  const removeShift = (s) => change(sb.from('shifts').delete().eq('id', s.id), t('sh.removed', { name: s.label }));
+  const addShift = (day, classId, label, hours = null) => change(sb.from('shifts').insert({ teacher_id: me.id, work_date: day, class_id: classId, label, hours }), t('sh.added', { name: label + ' · ' + ddmm(day) }));
+  const removeShift = (s) => change(sb.from('shifts').delete().eq('id', s.id), t('sh.removed', { name: s.label + ' · ' + ddmm(s.work_date) }));
+  async function addOther(day) {
+    const v = await openDialog({ title: t('sh.addOtherOn', { date: fmtDate(day, false) }), okText: t('add'),
+      fields: [dText('label', 'sh.otherLabel', '', { placeholder: t('sh.otherPh'), errKey: 'sh.otherErr' }), dHours('hours', 'sh.otherHours', '', true)] });
+    if (v) addShift(day, null, v.label, v.hours);
+  }
 
   // Send the whole month to the admin; take it back while it's still waiting.
   async function sendMonth() {
-    const month = monthOf(state.date);
+    const month = state.month;
     if (!data.shifts.length) { toast(t('sh.nothing'), 'info'); return; }
     const ok = await openDialog({ title: t('sh.sendTitle', { m: monthLabel(month) }), text: t('sh.sendQ', { n: data.shifts.length }), okText: t('sh.sendOk') });
     if (!ok) return;
@@ -1284,48 +1311,51 @@ function teacherShifts(classes, state) {
       ? sb.from('month_submissions').update(row).eq('teacher_id', me.id).eq('month', month)
       : sb.from('month_submissions').insert({ teacher_id: me.id, month, ...row }), t('sh.sent', { m: monthLabel(month) }));
   }
-  const withdraw = () => change(sb.from('month_submissions').delete().eq('teacher_id', me.id).eq('month', monthOf(state.date)), t('sh.withdrawn'));
+  const withdraw = () => change(sb.from('month_submissions').delete().eq('teacher_id', me.id).eq('month', state.month), t('sh.withdrawn'));
 
   function draw() {
+    const month = state.month;
+    const m = monthLabel(month);
+    const today = todayISO();
     const st = monthStatus(data.payout, data.sub);
     const locked = st === 'paid' || st === 'approved' || st === 'submitted';
     const lockKey = { paid: 'sh.locked', approved: 'sh.lockApproved', submitted: 'sh.lockSent' }[st];
-    const today = data.shifts.filter((s) => s.work_date === state.date);
-    const date = h('input', { type: 'date', class: 'date-input', 'aria-label': t('att.date'), value: state.date });
-    date.addEventListener('change', () => { if (date.value) go(date.value); });
+    const byDay = {};
+    data.shifts.forEach((s) => { (byDay[s.work_date] = byDay[s.work_date] || []).push(s); });
 
-    const pills = sorted.map((c) => {
-      const mine = today.filter((s) => s.class_id === c.id);
-      const on = mine.length > 0;
-      return h('button', {
-        type: 'button', class: 'pill shift-pill', 'aria-pressed': String(on), disabled: locked,
-        onclick: () => (on ? removeShift(mine[mine.length - 1]) : addShift(c.id, c.name)),
-      }, on ? icon('check') : icon('plus'), h('span', { text: c.name }), mine.length > 1 ? h('span', { class: 'pill-n', text: '×' + mine.length }) : null);
+    // A timesheet grid: one row per day, one column per class, a tick box in each cell (1 tick = 1 shift).
+    // The last column adds any other shift (e.g. covering); those show on a small line under the day.
+    const cols = sorted.length + 2;
+    const headRow = (label) => h('tr', { class: 'grid-head' },
+      h('th', { scope: 'col', text: label }),
+      sorted.map((c) => h('th', { scope: 'col', title: c.name }, h('span', { text: c.name }))),
+      h('th', { scope: 'col', 'aria-label': t('sh.other'), title: t('sh.other') }, '+'));
+    const body = [];
+    monthDays(month).forEach((d, i) => {
+      const [y, mo, dd] = d.split('-').map(Number);
+      // Repeat the class names at the start of every week so they're always close by
+      if (i === 0 || new Date(y, mo - 1, dd).getDay() === 1) body.push(headRow(i === 0 ? t('sh.colDate') : ddmm(d)));
+      const list = byDay[d] || [];
+      body.push(h('tr', { class: 'tick-row' + (list.length ? ' has-ca' : '') + (d === today ? ' is-today' : ''), id: 'day-' + d },
+        h('th', { scope: 'row', class: 'tick-date' }, h('strong', { text: ddmm(d) }), h('span', { text: weekdayShort(d) })),
+        sorted.map((c) => {
+          const mine = list.filter((s) => s.class_id === c.id);
+          const on = mine.length > 0;
+          return h('td', null, h('button', {
+            type: 'button', class: 'tick-cell', role: 'checkbox', 'aria-checked': String(on), disabled: locked,
+            'aria-label': t('sh.tickOn', { cls: c.name, date: fmtDate(d, false) }),
+            onclick: () => (on ? removeShift(mine[mine.length - 1]) : addShift(d, c.id, c.name)),
+          }, h('span', { class: 'tick-box', 'aria-hidden': 'true' }, on ? icon('check') : null),
+            mine.length > 1 ? h('span', { class: 'pill-n', text: '×' + mine.length }) : null));
+        }),
+        h('td', null, locked ? null : h('button', { type: 'button', class: 'tick-add', 'aria-label': t('sh.addOtherOn', { date: fmtDate(d, false) }), title: t('sh.addOtherOn', { date: fmtDate(d, false) }), onclick: () => addOther(d) }, icon('plus')))));
+      const others = list.filter((s) => !s.class_id || !sorted.some((c) => c.id === s.class_id));
+      if (others.length) {
+        body.push(h('tr', { class: 'tick-others' }, h('td', { colspan: String(cols) },
+          others.map((s) => (locked ? h('span', { class: 'chip chip-static', text: s.label }) : chip(s.label, () => removeShift(s)))))));
+      }
     });
-    const others = today.filter((s) => !s.class_id || !sorted.some((c) => c.id === s.class_id));
-    const otherBtn = h('button', { type: 'button', class: 'chip-add', disabled: locked, onclick: async () => {
-      const v = await openDialog({ title: t('sh.otherTitle'), okText: t('add'), fields: [dText('label', 'sh.otherLabel', '', { placeholder: t('sh.otherPh'), errKey: 'sh.otherErr' }), dHours('hours', 'sh.otherHours', '', true)] });
-      if (v) addShift(null, v.label, v.hours);
-    } }, icon('plus'), t('sh.other'));
-
-    const entry = h('section', { class: 'card shift-card' },
-      h('h2', { text: t('sh.addTitle') }),
-      h('div', { class: 'att-day' }, h('h3', { class: 'day-label', text: fmtLong(state.date) }),
-        state.date !== todayISO() ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('att.today'), onclick: () => go(todayISO()) }) : null),
-      h('div', { class: 'date-row' },
-        h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.prev'), onclick: () => go(shiftISO(state.date, -1)) }, icon('chevron-left')),
-        date,
-        h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.next'), onclick: () => go(shiftISO(state.date, 1)) }, icon('chevron'))),
-      locked ? h('p', { class: 'lock-note' }, icon('lock'), h('span', { text: t(lockKey) })) : null,
-      st === 'returned' ? h('p', { class: 'lock-note is-returned' }, icon('alert'), h('span', { text: t('sh.returnedNote', { note: data.sub.note || '' }) })) : null,
-      h('p', { class: 'label', text: t('sh.classes') }),
-      h('p', { class: 'note', text: t('sh.tapHint') }),
-      h('div', { class: 'class-pills shift-pills' }, pills),
-      h('div', { class: 'chips' }, others.map((s) => locked ? h('span', { class: 'chip chip-static', text: s.label }) : chip(s.label, () => removeShift(s))), otherBtn),
-      h('p', { class: 'day-total', role: 'status', text: today.length ? t('sh.dayCount', { n: today.length }) : t('sh.dayNone') }));
-
-    const month = monthOf(state.date);
-    const m = monthLabel(month);
+    const grid = h('div', { class: 'grid-wrap' }, h('table', { class: 'tick-grid' }, h('tbody', null, body)));
     const submit = {
       notSent: () => [h('p', { class: 'note', text: t('sh.sendHint') }),
         h('button', { type: 'button', class: 'btn btn-primary btn-block', disabled: !data.shifts.length, onclick: sendMonth }, icon('check'), t('sh.send', { m }))],
@@ -1336,17 +1366,25 @@ function teacherShifts(classes, state) {
       approved: () => [h('p', { class: 'note ok', text: t('sh.approvedNote', { date: dateOf(data.sub.decided_at || data.sub.submitted_at) }) })],
       paid: () => [],
     }[st]();
-    const report = h('section', { class: 'card' },
-      monthNav(month, (mm) => go(mm === monthOf(todayISO()) ? todayISO() : mm)),
-      monthReport(month, { ...data, classHours }, (d) => { go(d); wrap.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }, null, me),
+
+    const summary = h('section', { class: 'card' },
+      monthNav(month, goMonth),
+      monthReport(month, { ...data, classHours }, null, null, me, false));
+    const sheet = h('section', { class: 'card tick-card' },
+      h('div', { class: 'tick-head' }, h('h2', { text: t('sh.tickTitle') }),
+        monthOf(today) === month ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('sh.toToday'),
+          onclick: () => { const r = document.getElementById('day-' + today); if (r) r.scrollIntoView({ behavior: 'smooth', block: 'center' }); } }) : null),
+      locked ? h('p', { class: 'lock-note' }, icon('lock'), h('span', { text: t(lockKey) })) : null,
+      st === 'returned' ? h('p', { class: 'lock-note is-returned' }, icon('alert'), h('span', { text: t('sh.returnedNote', { note: data.sub.note || '' }) })) : null,
+      h('p', { class: 'note', text: t(sorted.length ? 'sh.tickHint' : 'sh.noClassesTick') }),
+      grid,
       submit.length ? h('div', { class: 'submit-box' }, submit) : null);
-    wrap.replaceChildren(entry, report);
+    wrap.replaceChildren(summary, sheet);
   }
 
   load();
   return wrap;
 }
-
 /* ------------------------------------------------------------------
    Dialogs (in-page, replace browser pop-ups) and short messages
    ------------------------------------------------------------------ */
@@ -1457,13 +1495,13 @@ const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').rep
 /* ------------------------------------------------------------------
    Admin
    ------------------------------------------------------------------ */
-const adminState = { tab: null, attendance: {}, q: '', openClasses: new Set(), payMonth: null, payOpen: new Set() };
+const adminState = { tab: null, attendance: {}, q: '', openClasses: new Set(), openGroups: new Set(), classView: 'teacher', payMonth: null, payOpen: new Set() };
 let db = null;
 
 async function loadAdminData() {
   const [profiles, classes, classTeachers, students, classStudents, studentParents, waiting] = await Promise.all([
     check(sb.from('profiles').select('id, full_name, role, title, signup_as, created_at, profile_phones(phone), profile_usernames(username)')),
-    check(sb.from('classes').select('id, name, schedule, active, hours, created_at')),
+    check(sb.from('classes').select('id, name, schedule, active, hours, category, created_at')),
     check(sb.from('class_teachers').select('class_id, teacher_id')),
     check(sb.from('students').select('id, full_name, active')),
     check(sb.from('class_students').select('class_id, student_id')),
@@ -1568,13 +1606,23 @@ function adminPending() {
 }
 
 /* Classes */
+// Class type for grouping: the one the admin typed, or a guess from the name ("Flyers 1.0" -> "Flyers")
+function classType(c) {
+  if (c.category && c.category.trim()) return c.category.trim();
+  const words = String(c.name || '').trim().split(/\s+/);
+  while (words.length > 1 && /\d/.test(words[words.length - 1])) words.pop();
+  return words.join(' ') || c.name;
+}
+const dCategory = (value) => dText('category', 'class.category', value || '', { required: false, max: 40, placeholder: 'Flyers', hint: 'class.categoryHint' });
+
 async function addClassDialog() {
   const v = await openDialog({ title: t('class.add'), okText: t('class.add'), fields: [
     dText('name', 'class.name', '', { placeholder: t('class.namePh'), errKey: 'class.nameErr' }),
     dText('schedule', 'class.schedule', '', { required: false, max: 120, placeholder: t('class.schedulePh') }),
     dHours('hours', 'class.hours', '', false),
+    dCategory(''),
   ] });
-  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, hours: v.hours }), t('class.added', { name: v.name }));
+  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, hours: v.hours, category: v.category || null }), t('class.added', { name: v.name }));
 }
 
 async function pickDialog(titleKey, vars, labelKey, options, emptyKey, onPick) {
@@ -1583,60 +1631,107 @@ async function pickDialog(titleKey, vars, labelKey, options, emptyKey, onPick) {
   if (v) onPick(v.id);
 }
 
+const teacherIdsOf = (c) => db.classTeachers.filter((x) => x.class_id === c.id).map((x) => x.teacher_id);
+const studentIdsOf = (c) => db.classStudents.filter((x) => x.class_id === c.id).map((x) => x.student_id);
+
+// One class, folded: name, schedule, length and counts. Tap to change its teachers and students.
+// key: where this card sits (a class can appear under two teachers), so each copy opens on its own.
+function classCard(c, key) {
+  const teachers = people('teacher');
+  const tIds = teacherIdsOf(c);
+  const sIds = studentIdsOf(c);
+  const studentsIn = sIds.map((id) => db.student[id]).filter(Boolean).sort(byName);
+  const openKey = key + ':' + c.id;
+  const edit = async () => {
+    const v = await openDialog({ title: t('class.editTitle'), fields: [
+      dText('name', 'class.name', c.name, { errKey: 'class.nameErr' }),
+      dText('schedule', 'class.schedule', c.schedule, { required: false, max: 120, placeholder: t('class.schedulePh') }),
+      dHours('hours', 'class.hours', c.hours, false),
+      dCategory(c.category),
+    ] });
+    if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule, hours: v.hours, category: v.category || null }).eq('id', c.id), t('class.saved'));
+  };
+  const del = async () => {
+    if (await confirmDialog(t('class.delete'), t('class.deleteQ', { name: c.name }), t('class.delete'))) {
+      act(sb.from('classes').delete().eq('id', c.id), t('class.deleted', { name: c.name }));
+    }
+  };
+  const card = h('details', { class: 'class-card fold', open: adminState.openClasses.has(openKey) },
+    h('summary', { class: 'cc-head' },
+      h('div', { class: 'cc-title' },
+        h('h3', { text: c.name }),
+        h('p', { class: 'cc-sub' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
+        h('p', { class: 'cc-sub' }, icon('clock'), h('span', { text: c.hours != null ? t('class.perLesson', { h: fmtHours(c.hours) }) : t('class.noHours') })),
+        h('p', { class: 'cc-meta', text: t('class.summary', { t: tIds.length, s: studentsIn.length }) })),
+      icon('chevron', 'fold-chev')),
+    h('div', { class: 'cc-tools', role: 'group', 'aria-label': t('class.tools') },
+      sBtn('class.edit', 'btn-ghost', edit, 'edit'), sBtn('class.delete', 'btn-text-danger', del, 'trash')),
+    h('p', { class: 'note', text: t('class.typeLabel', { c: classType(c) }) }),
+    h('p', { class: 'label', text: t('class.teachers') }),
+    h('div', { class: 'chips' },
+      tIds.map((id) => db.byId[id]).filter(Boolean).map((p) =>
+        chip(displayName(p), () => act(sb.from('class_teachers').delete().eq('class_id', c.id).eq('teacher_id', p.id), t('removed', { name: displayName(p) })))),
+      addChip(() => pickDialog('pick.teacher', { name: c.name }, 'pick.teacherLabel',
+        teachers.filter((p) => !tIds.includes(p.id)).map((p) => [p.id, personLabel(p)]), 'pick.noTeacher',
+        (id) => act(sb.from('class_teachers').insert({ class_id: c.id, teacher_id: id }), t('added'))))),
+    h('p', { class: 'label', text: `${t('class.students')} · ${studentsIn.length}` }),
+    h('div', { class: 'chips' },
+      studentsIn.map((s) => chip(s.full_name, () => act(sb.from('class_students').delete().eq('class_id', c.id).eq('student_id', s.id), t('removed', { name: s.full_name })))),
+      addChip(() => pickDialog('pick.student', { name: c.name }, 'pick.studentLabel',
+        db.students.filter((s) => !sIds.includes(s.id)).sort(byName).map((s) => [s.id, s.full_name]), 'pick.noStudent',
+        (id) => act(sb.from('class_students').insert({ class_id: c.id, student_id: id }), t('added'))))));
+  card.addEventListener('toggle', () => { if (card.open) adminState.openClasses.add(openKey); else adminState.openClasses.delete(openKey); });
+  return card;
+}
+
+// A folded group (a teacher, or a class type). Tap it to see all its classes.
+function classGroup(key, head, sub, classes) {
+  const g = h('details', { class: 'group-card fold', open: adminState.openGroups.has(key) },
+    h('summary', null, head, h('div', { class: 'person-main' }, h('strong', { text: sub.title }), h('span', { text: sub.text })), icon('chevron', 'fold-chev')),
+    h('div', { class: 'card-grid group-body' }, classes.map((c) => classCard(c, key))));
+  g.addEventListener('toggle', () => { if (g.open) adminState.openGroups.add(key); else adminState.openGroups.delete(key); });
+  return g;
+}
+
 function adminClasses() {
   if (!db.classes.length) {
     return emptyState('calendar', 'class.empty', 'class.emptyText', sBtn('class.addFirst', 'btn-primary', addClassDialog, 'plus'));
   }
-  const teachers = people('teacher');
-  const cards = db.classes.slice().sort(byName).map((c) => {
-    const tIds = db.classTeachers.filter((x) => x.class_id === c.id).map((x) => x.teacher_id);
-    const sIds = db.classStudents.filter((x) => x.class_id === c.id).map((x) => x.student_id);
-    const studentsIn = sIds.map((id) => db.student[id]).filter(Boolean).sort(byName);
-    const edit = async () => {
-      const v = await openDialog({ title: t('class.editTitle'), fields: [
-        dText('name', 'class.name', c.name, { errKey: 'class.nameErr' }),
-        dText('schedule', 'class.schedule', c.schedule, { required: false, max: 120, placeholder: t('class.schedulePh') }),
-        dHours('hours', 'class.hours', c.hours, false),
-      ] });
-      if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule, hours: v.hours }).eq('id', c.id), t('class.saved'));
-    };
-    const del = async () => {
-      if (await confirmDialog(t('class.delete'), t('class.deleteQ', { name: c.name }), t('class.delete'))) {
-        act(sb.from('classes').delete().eq('id', c.id), t('class.deleted', { name: c.name }));
-      }
-    };
-    // Folded by default: name, schedule and counts. Tap to see and change teachers and students.
-    const card = h('details', { class: 'class-card fold', open: adminState.openClasses.has(c.id) },
-      h('summary', { class: 'cc-head' },
-        h('div', { class: 'cc-title' },
-          h('h3', { text: c.name }),
-          h('p', { class: 'cc-sub' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
-          h('p', { class: 'cc-sub' }, icon('clock'), h('span', { text: c.hours != null ? t('class.perLesson', { h: fmtHours(c.hours) }) : t('class.noHours') })),
-          h('p', { class: 'cc-meta', text: t('class.summary', { t: tIds.length, s: studentsIn.length }) })),
-        icon('chevron', 'fold-chev')),
-      h('div', { class: 'cc-tools', role: 'group', 'aria-label': t('class.tools') },
-        sBtn('class.edit', 'btn-ghost', edit, 'edit'), sBtn('class.delete', 'btn-text-danger', del, 'trash')),
-      h('p', { class: 'label', text: t('class.teachers') }),
-      h('div', { class: 'chips' },
-        tIds.map((id) => db.byId[id]).filter(Boolean).map((p) =>
-          chip(displayName(p), () => act(sb.from('class_teachers').delete().eq('class_id', c.id).eq('teacher_id', p.id), t('removed', { name: displayName(p) })))),
-        addChip(() => pickDialog('pick.teacher', { name: c.name }, 'pick.teacherLabel',
-          teachers.filter((p) => !tIds.includes(p.id)).map((p) => [p.id, personLabel(p)]), 'pick.noTeacher',
-          (id) => act(sb.from('class_teachers').insert({ class_id: c.id, teacher_id: id }), t('added'))))),
-      h('p', { class: 'label', text: `${t('class.students')} · ${studentsIn.length}` }),
-      h('div', { class: 'chips' },
-        studentsIn.map((s) => chip(s.full_name, () => act(sb.from('class_students').delete().eq('class_id', c.id).eq('student_id', s.id), t('removed', { name: s.full_name })))),
-        addChip(() => pickDialog('pick.student', { name: c.name }, 'pick.studentLabel',
-          db.students.filter((s) => !sIds.includes(s.id)).sort(byName).map((s) => [s.id, s.full_name]), 'pick.noStudent',
-          (id) => act(sb.from('class_students').insert({ class_id: c.id, student_id: id }), t('added'))))));
-    card.addEventListener('toggle', () => { if (card.open) adminState.openClasses.add(c.id); else adminState.openClasses.delete(c.id); });
-    return card;
-  });
+  const view = adminState.classView || 'teacher';
+  const all = db.classes.slice().sort(byName);
+  const studentCount = (list) => new Set(list.flatMap((c) => studentIdsOf(c))).size;
+  let groups;
+  if (view === 'teacher') {
+    // Each teacher with the classes they teach; classes nobody teaches yet go last.
+    const teacherIds = [...new Set(db.classTeachers.map((x) => x.teacher_id))].filter((id) => db.byId[id]);
+    people('teacher').forEach((p) => { if (!teacherIds.includes(p.id)) teacherIds.push(p.id); });
+    groups = teacherIds.map((id) => db.byId[id]).sort(byName).map((p) => {
+      const list = all.filter((c) => teacherIdsOf(c).includes(p.id));
+      return classGroup('t:' + p.id, avatar(p.full_name), { title: displayName(p), text: t('class.groupSum', { c: list.length, s: studentCount(list) }) }, list);
+    });
+    const none = all.filter((c) => !teacherIdsOf(c).length);
+    if (none.length) groups.push(classGroup('t:none', h('span', { class: 'mini-avatar group-ico', 'aria-hidden': 'true' }, icon('alert')),
+      { title: t('class.noTeacherGroup'), text: t('class.groupSum', { c: none.length, s: studentCount(none) }) }, none));
+  } else {
+    // Similar classes together, e.g. Flyers 1.0 and Flyers 2.0 under "Flyers"
+    const types = {};
+    all.forEach((c) => { const k = classType(c); (types[k] = types[k] || []).push(c); });
+    groups = Object.keys(types).sort((a, b) => a.localeCompare(b, 'vi')).map((k) => {
+      const list = types[k];
+      const tCount = new Set(list.flatMap((c) => teacherIdsOf(c))).size;
+      return classGroup('k:' + k, h('span', { class: 'mini-avatar group-ico', 'aria-hidden': 'true' }, icon('calendar')),
+        { title: k, text: t('class.typeSum', { c: list.length, t: tCount, s: studentCount(list) }) }, list);
+    });
+  }
+  const setView = (v) => { if (v !== view) { adminState.classView = v; drawAdmin(); } };
+  const switcher = h('div', { class: 'who-switch view-switch', role: 'radiogroup', 'aria-label': t('class.viewLabel') },
+    [['teacher', 'class.viewTeacher', 'user'], ['type', 'class.viewType', 'calendar']].map(([v, key, ic]) =>
+      h('button', { type: 'button', role: 'radio', 'aria-checked': String(view === v), onclick: () => setView(v) }, icon(ic), h('span', { text: t(key) }))));
   return h('div', null,
     h('div', { class: 'section-bar' }, h('h2', { text: `${t('tab.classes')} · ${db.classes.length}` }), sBtn('class.add', 'btn-primary', addClassDialog, 'plus')),
-    h('div', { class: 'card-grid' }, cards));
+    switcher,
+    h('div', { class: 'card-list' }, groups));
 }
-
 /* Shifts and pay: one folded card per teacher; open it to see the month and close it as paid */
 // Keep the red number on the "Shifts & pay" tab in step with months waiting for approval
 async function refreshPayBadge() {
