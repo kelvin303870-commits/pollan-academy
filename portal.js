@@ -37,6 +37,11 @@ const TEXT = {
     'name.edit': 'Đổi tên hiển thị', 'name.saved': 'Đã đổi tên thành {name}.',
     'acc.rename': 'Đổi tên', 'acc.renameTitle': 'Đổi tên hiển thị của {name}',
     'acc.renameHint': 'Chỉ tên, không cần danh xưng. Ví dụ: Lan, Phương',
+    'acc.role': 'Đổi vai trò', 'acc.roleTitle': 'Vai trò của {name}', 'acc.roleLabel': 'Vai trò',
+    'acc.makeAdminTitle': 'Cho {name} làm quản trị?', 'acc.makeAdminOk': 'Cho làm quản trị',
+    'acc.adminWarn': 'Quản trị xem và sửa được mọi thứ: lớp, học viên, số điện thoại, điểm danh và tất cả tài khoản, kể cả cho người khác làm quản trị. Chỉ chọn người bạn tin tưởng.',
+    'acc.selfDemoteTitle': 'Bỏ quyền quản trị của bạn?', 'acc.selfDemoteQ': 'Bạn sẽ mất quyền quản trị ngay lập tức và không tự lấy lại được. Một quản trị khác sẽ phải cấp lại cho bạn.', 'acc.selfDemoteOk': 'Bỏ quyền của tôi',
+    'acc.lastAdmin': 'Không thể bỏ quyền hoặc xoá: đây là quản trị duy nhất. Hãy cho một người khác làm quản trị trước.',
     'title.label': 'Danh xưng', 'title.err': 'Chọn danh xưng.', 'title.none': 'Chưa chọn',
     'title.anh': 'Anh', 'title.chi': 'Chị', 'title.co': 'Cô', 'title.thay': 'Thầy', 'title.ong': 'Ông', 'title.ba': 'Bà',
     'rel.label': 'Quan hệ với học viên', 'rel.err': 'Chọn quan hệ.', 'rel.unknown': 'Chưa rõ',
@@ -133,6 +138,11 @@ const TEXT = {
     'name.edit': 'Change display name', 'name.saved': 'Name changed to {name}.',
     'acc.rename': 'Rename', 'acc.renameTitle': 'Change {name}’s display name',
     'acc.renameHint': 'Just the name, without a title. For example: Lan, Phuong',
+    'acc.role': 'Change role', 'acc.roleTitle': '{name}’s role', 'acc.roleLabel': 'Role',
+    'acc.makeAdminTitle': 'Make {name} an admin?', 'acc.makeAdminOk': 'Make admin',
+    'acc.adminWarn': 'Admins can see and change everything: classes, students, phone numbers, attendance and every account, including making other people admins. Only choose someone you trust.',
+    'acc.selfDemoteTitle': 'Remove your own admin rights?', 'acc.selfDemoteQ': 'You will lose admin rights straight away and can’t give them back to yourself. Another admin would have to.', 'acc.selfDemoteOk': 'Remove my rights',
+    'acc.lastAdmin': 'Can’t remove or delete: this is the only admin. Make someone else an admin first.',
     'title.label': 'Title', 'title.err': 'Choose a title.', 'title.none': 'Not chosen',
     'title.anh': 'Anh', 'title.chi': 'Chị', 'title.co': 'Cô', 'title.thay': 'Thầy', 'title.ong': 'Ông', 'title.ba': 'Bà',
     'rel.label': 'Relationship to the student', 'rel.err': 'Choose a relationship.', 'rel.unknown': 'Not set',
@@ -819,7 +829,11 @@ async function drawTeacher(state) {
 const modal = document.createElement('dialog');
 modal.className = 'modal';
 document.body.append(modal);
-modal.addEventListener('click', (e) => { if (e.target === modal) modal.close(); });
+let finishDialog = null; // set while a dialog is open
+modal.addEventListener('click', (e) => { if (e.target === modal && finishDialog) finishDialog(null); });
+modal.addEventListener('cancel', (e) => { e.preventDefault(); if (finishDialog) finishDialog(null); }); // Escape key
+// A late "close" signal from an earlier dialog must not close the next one, so only act if nothing is open.
+modal.addEventListener('close', () => { if (finishDialog && !modal.open) finishDialog(null); });
 const toasts = h('div', { class: 'toasts' });
 document.body.append(toasts);
 
@@ -837,9 +851,16 @@ function toast(msg, kind = 'ok') {
 function openDialog({ title, text, fields = [], okText, danger = false }) {
   return new Promise((resolve) => {
     const opener = document.activeElement;
-    let result = null;
+    // Finish straight away instead of waiting for the browser's "close" event.
+    const finish = (value) => {
+      if (finishDialog !== finish) return;
+      finishDialog = null;
+      if (modal.open) modal.close();
+      resolve(value);
+      if (opener && opener.isConnected) opener.focus();
+    };
     const ok = h('button', { type: 'submit', class: 'btn ' + (danger ? 'btn-danger-solid' : 'btn-primary'), text: okText || t('save') });
-    const cancel = h('button', { type: 'button', class: 'btn btn-ghost', text: t('cancel'), onclick: () => modal.close() });
+    const cancel = h('button', { type: 'button', class: 'btn btn-ghost', text: t('cancel'), onclick: () => finish(null) });
     const form = h('form', { class: 'modal-card', novalidate: true },
       h('h2', { id: 'modal-title', text: title }),
       text ? h('p', { class: 'modal-text', text }) : null,
@@ -849,14 +870,10 @@ function openDialog({ title, text, fields = [], okText, danger = false }) {
       e.preventDefault();
       const valid = fields.map((f) => (f.validate ? f.validate() : true)).every(Boolean);
       if (!valid) { const first = form.querySelector('[aria-invalid="true"]'); if (first) first.focus(); return; }
-      result = Object.fromEntries(fields.map((f) => [f.name, f.value()]));
-      modal.close();
+      finish(Object.fromEntries(fields.map((f) => [f.name, f.value()])));
     });
-    modal.onclose = () => {
-      modal.onclose = null;
-      resolve(result);
-      if (opener && opener.isConnected) opener.focus();
-    };
+    if (finishDialog) finishDialog(null); // only one dialog at a time
+    finishDialog = finish;
     modal.setAttribute('aria-labelledby', 'modal-title');
     modal.replaceChildren(form);
     modal.showModal();
@@ -1167,9 +1184,26 @@ async function callAdminFn(payload) {
 }
 
 function adminAccounts() {
-  const groups = ['teacher', 'parent', 'admin', 'rejected'].map((role) => [role, people(role)]).filter(([, list]) => list.length);
+  const groups = ['admin', 'teacher', 'parent', 'rejected'].map((role) => [role, people(role)]).filter(([, list]) => list.length);
   if (!groups.length) return emptyState('user', 'acc.none', null);
-  const setRole = (p, role) => act(sb.from('profiles').update({ role }).eq('id', p.id), t('acc.roleChanged', { name: displayName(p) }));
+  const lastAdminMsg = (e) => /last admin/i.test((e && (e.message || e.details || e.hint)) || '') ? t('acc.lastAdmin') : t('err.generic');
+
+  // Change anyone's role, including making them an admin (with a warning) or removing admin rights.
+  async function changeRole(p) {
+    const isMe = p.id === me.id;
+    const roles = ['parent', 'teacher', 'admin', 'rejected'].map((r) => [r, t('role.' + r)]);
+    const v = await openDialog({ title: t('acc.roleTitle', { name: displayName(p) }), fields: [dSelect('role', 'acc.roleLabel', roles, { value: p.role })] });
+    if (!v || v.role === p.role) return;
+    if (v.role === 'admin' && !(await confirmDialog(t('acc.makeAdminTitle', { name: displayName(p) }), t('acc.adminWarn'), t('acc.makeAdminOk')))) return;
+    if (isMe && !(await confirmDialog(t('acc.selfDemoteTitle'), t('acc.selfDemoteQ'), t('acc.selfDemoteOk')))) return;
+    try {
+      await check(sb.from('profiles').update({ role: v.role }).eq('id', p.id));
+      toast(t('acc.roleChanged', { name: displayName(p) }));
+    } catch (e) { toast(lastAdminMsg(e), 'bad'); return refreshAdmin(); }
+    if (isMe) { adminState.tab = null; return routeForUser(me.id); }
+    refreshAdmin();
+  }
+
   const row = (p) => {
     const isMe = p.id === me.id;
     const reset = async () => {
@@ -1181,7 +1215,7 @@ function adminAccounts() {
     const del = async () => {
       if (!(await confirmDialog(t('acc.delete'), t('acc.deleteQ', { name: displayName(p) }), t('acc.delete')))) return;
       try { await callAdminFn({ action: 'delete_user', user_id: p.id }); toast(t('acc.deleted', { name: displayName(p) })); }
-      catch (e) { toast(t('err.generic'), 'bad'); }
+      catch (e) { toast(p.role === 'admin' && people('admin').length <= 1 ? t('acc.lastAdmin') : t('err.generic'), 'bad'); }
       await refreshAdmin();
     };
     return h('article', { class: 'person-card' },
@@ -1191,10 +1225,7 @@ function adminAccounts() {
           h('span', { text: fmtPhone(p.phone) })),
         iconBtn('edit', t('acc.rename'), () => renameAccount(p))),
       h('div', { class: 'person-actions' },
-        p.role === 'teacher' ? sBtn('acc.makeParent', 'btn-ghost', () => setRole(p, 'parent'), 'swap') : null,
-        p.role === 'parent' ? sBtn('acc.makeTeacher', 'btn-ghost', () => setRole(p, 'teacher'), 'swap') : null,
-        p.role === 'rejected' ? sBtn('approve.parent', 'btn-ghost', () => setRole(p, 'parent'), 'check') : null,
-        p.role === 'rejected' ? sBtn('approve.teacher', 'btn-ghost', () => setRole(p, 'teacher'), 'check') : null,
+        sBtn('acc.role', 'btn-ghost', () => changeRole(p), 'swap'),
         sBtn('acc.reset', 'btn-ghost', reset, 'key'),
         isMe ? null : sBtn('acc.delete', 'btn-text-danger', del, 'trash')));
   };
