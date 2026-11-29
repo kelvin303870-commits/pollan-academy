@@ -461,6 +461,19 @@
      ------------------------------------------------------------------ */
   if (new URLSearchParams(location.search).get('review') === '1') root.classList.add('review-mode');
 
+  // Already logged in to the portal on this device? Then the header button says "My account"
+  // instead of "Log in". (The portal keeps its login in this browser's storage; nothing is sent anywhere.)
+  (function markLoggedIn() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('sb-tdnhmpcyfnhgbnfgengk-auth-token') || 'null'); } catch (e) {}
+    if (!saved || !saved.refresh_token) return;
+    var label = doc.querySelector('.login-btn [data-i18n="nav.login"]');
+    if (!label) return;
+    label.dataset.i18n = 'nav.account';
+    label.textContent = t('nav.account');
+    label.parentNode.classList.add('is-logged-in');
+  })();
+
   var initial = readInitialLang();
   if (initial !== 'vi') applyLang(initial);
   loadEvents();

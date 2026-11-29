@@ -18,6 +18,7 @@ window.POLLAN_EN = {
   "nav.portal": "Parent portal",
   "nav.events": "Events",
   "nav.login": "Log in",
+  "nav.account": "My account",
   "nav.menu": "Open menu",
   "nav.menuClose": "Close menu",
   "lang.label": "Language",
@@ -220,6 +221,7 @@ window.POLLAN_EN = {
 window.POLLAN_VI_RUNTIME = {
   "nav.menu": "Mở menu",
   "nav.menuClose": "Đóng menu",
+  "nav.account": "Tài khoản",
   "ev.event": "Sự kiện", "ev.notice": "Thông báo", "ev.exam": "Lịch thi", "ev.holiday": "Nghỉ học",
   "ev.today": "Hôm nay", "ev.ongoing": "Đang diễn ra", "ev.tomorrow": "Ngày mai", "ev.inDays": "Còn {n} ngày",
   "ev.until": "đến {date}", "ev.more": "Xem chi tiết", "ev.close": "Đóng thông báo này",
