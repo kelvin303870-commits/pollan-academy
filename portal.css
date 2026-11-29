@@ -637,6 +637,18 @@ body.is-auth .portal-footer { display: none; }
 }
 .day-link:hover { border-color: var(--leaf); }
 
+/* Lesson time: start – end side by side */
+.field-label { display: block; font-weight: 600; margin-bottom: .375rem; }
+.time-pair { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); gap: .5rem; align-items: center; }
+.portal input[type="time"] {
+  -webkit-appearance: none; appearance: none; display: block; width: 100%; min-width: 0; min-height: 52px; padding: .75rem .5rem;
+  font: 600 1rem/1.4 var(--font-text); color: var(--ink); text-align: center;
+  background: var(--white); border: 1.5px solid #738C83; border-radius: var(--radius-sm);
+}
+.portal input[type="time"]:focus-visible { outline: none; border-color: var(--leaf); box-shadow: 0 0 0 4px rgba(29, 107, 87, .25); }
+.portal input[type="time"][aria-invalid="true"] { border-color: var(--danger); }
+.grid-head th small { display: block; margin-top: .125rem; font-size: .6875rem; font-weight: 600; color: var(--leaf); }
+
 /* ---------- Admin: classes grouped by teacher or by class type ---------- */
 .view-switch { margin-bottom: 1rem; }
 .group-card {

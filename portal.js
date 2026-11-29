@@ -165,6 +165,9 @@ const TEXT = {
     'class.viewTeacher': 'Theo giáo viên', 'class.viewType': 'Theo loại lớp', 'class.viewLabel': 'Cách xếp lớp',
     'class.noTeacherGroup': 'Chưa có giáo viên', 'class.groupSum': '{c} lớp · {s} học viên', 'class.typeSum': '{c} lớp · {t} giáo viên · {s} học viên',
     'class.category': 'Loại lớp (không bắt buộc)', 'class.categoryHint': 'Để trống thì tự lấy từ tên lớp. Ví dụ: Flyers 1.0 → Flyers', 'class.typeLabel': 'Loại: {c}',
+    'class.start': 'Giờ bắt đầu', 'class.end': 'Giờ kết thúc', 'class.timeHint': 'Ví dụ: 18:00 đến 19:30. Thời lượng sẽ tự tính.',
+    'class.timeErr': 'Nhập cả giờ bắt đầu và giờ kết thúc, giờ kết thúc phải sau giờ bắt đầu.', 'class.time': '{a} – {b}', 'class.noTime': 'Chưa có giờ học',
+    'class.hoursAuto': 'Chỉ cần nhập nếu lớp chưa có giờ học cố định. Có giờ học thì tự tính.',
     'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
     'auth.staffWelcomeSub': 'Đăng nhập bằng tên đăng nhập (hoặc số điện thoại nếu bạn chưa có tên đăng nhập).',
     'auth.staffNewSub': 'Dành cho giáo viên và nhân viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn dùng được.',
@@ -343,6 +346,9 @@ const TEXT = {
     'class.viewTeacher': 'By teacher', 'class.viewType': 'By class type', 'class.viewLabel': 'Group classes',
     'class.noTeacherGroup': 'No teacher yet', 'class.groupSum': '{c} classes · {s} students', 'class.typeSum': '{c} classes · {t} teachers · {s} students',
     'class.category': 'Class type (optional)', 'class.categoryHint': 'Leave empty to take it from the class name. For example: Flyers 1.0 → Flyers', 'class.typeLabel': 'Type: {c}',
+    'class.start': 'Start time', 'class.end': 'End time', 'class.timeHint': 'For example: 18:00 to 19:30. The length is worked out for you.',
+    'class.timeErr': 'Enter both a start and an end time; the end must be after the start.', 'class.time': '{a} – {b}', 'class.noTime': 'No lesson time yet',
+    'class.hoursAuto': 'Only needed if the class has no fixed time. With a time, it’s worked out for you.',
     'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
     'auth.staffWelcomeSub': 'Log in with your username (or your phone number if you don’t have a username yet).',
     'auth.staffNewSub': 'For Pollan teachers and staff. The centre approves each account before you can use it.',
@@ -814,7 +820,7 @@ async function showParent() {
   let links;
   try {
     links = await check(sb.from('student_parents')
-      .select('students(id, full_name, class_students(classes(id, name, schedule, class_teachers(profiles(full_name, title)))), attendance(lesson_date, status, class_id))')
+      .select('students(id, full_name, class_students(classes(id, name, schedule, start_time, end_time, class_teachers(profiles(full_name, title)))), attendance(lesson_date, status, class_id))')
       .eq('parent_id', me.id));
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
 
@@ -834,6 +840,7 @@ async function showParent() {
       classes.length ? classes.map((c) => h('div', { class: 'class-info' },
         h('p', { class: 'class-info-name', text: c.name }),
         h('p', { class: 'info-row' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
+        classTime(c) ? h('p', { class: 'info-row' }, icon('clock'), h('span', { text: classTime(c) })) : null,
         h('p', { class: 'info-row' }, icon('user'), h('span', { text:
           (c.class_teachers || []).map((ct) => ct.profiles && displayName(ct.profiles)).filter(Boolean).join(', ') || t('none') }))))
         : h('p', { class: 'note', text: t('noClass') }),
@@ -1027,7 +1034,7 @@ async function drawTeacher(state) {
   render(h('p', { class: 'note', text: t('loading') }));
   let classes;
   try {
-    classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active, hours)').eq('teacher_id', me.id)))
+    classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active, hours, start_time, end_time)').eq('teacher_id', me.id)))
       .map((r) => r.classes).filter((c) => c && c.active);
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
   const views = [['att', 'tview.att', 'check'], ['shifts', 'tview.shifts', 'clock']];
@@ -1328,7 +1335,7 @@ function teacherShifts(classes, state) {
     const cols = sorted.length + 2;
     const headRow = (label) => h('tr', { class: 'grid-head' },
       h('th', { scope: 'col', text: label }),
-      sorted.map((c) => h('th', { scope: 'col', title: c.name }, h('span', { text: c.name }))),
+      sorted.map((c) => h('th', { scope: 'col', title: c.name }, h('span', { text: c.name }), c.start_time ? h('small', { text: hhmm(c.start_time) }) : null)),
       h('th', { scope: 'col', 'aria-label': t('sh.other'), title: t('sh.other') }, '+'));
     const body = [];
     monthDays(month).forEach((d, i) => {
@@ -1457,11 +1464,30 @@ function dSelect(name, labelKey, options, { required = true, value = '', errKey 
   return { name, node: field('dlg-' + (++fieldSeq), labelKey, sel), value: () => sel.value,
     validate: () => setErr(sel, !required || sel.value ? null : errKey) };
 }
+// Lesson time: two time boxes (start, end) in one field
+const hhmm = (v) => (v ? String(v).slice(0, 5) : '');
+function dTimes(start, end) {
+  const a = h('input', { type: 'time', value: hhmm(start), 'aria-label': t('class.start') });
+  const b = h('input', { type: 'time', value: hhmm(end), 'aria-label': t('class.end') });
+  const id = 'dlg-' + (++fieldSeq);
+  const err = h('p', { class: 'err', id: id + '-err' });
+  const node = h('div', { class: 'field' },
+    h('span', { class: 'field-label', text: t('class.start') + ' – ' + t('class.end') }),
+    h('p', { class: 'hint', text: t('class.timeHint') }),
+    h('div', { class: 'time-pair' }, a, h('span', { 'aria-hidden': 'true', text: '–' }), b), err);
+  const ok = () => (!a.value && !b.value) || (a.value && b.value && b.value > a.value);
+  return {
+    name: 'times', node,
+    value: () => ({ start: a.value || null, end: b.value || null }),
+    validate: () => { const good = ok(); err.textContent = good ? '' : t('class.timeErr'); [a, b].forEach((x) => (good ? x.removeAttribute('aria-invalid') : x.setAttribute('aria-invalid', 'true'))); return good; },
+  };
+}
+const classTime = (c) => (c.start_time && c.end_time ? t('class.time', { a: hhmm(c.start_time), b: hhmm(c.end_time) }) : '');
 // Hours like "1,5" or "1.5"; empty is allowed when not required
-function dHours(name, labelKey, value, required) {
+function dHours(name, labelKey, value, required, hintKey = 'class.hoursHint') {
   const input = h('input', { type: 'text', inputmode: 'decimal', maxlength: '5', value: value == null || value === '' ? '' : fmtHours(value), placeholder: '1,5' });
   const ok = () => { const v = input.value.trim(); if (!v) return !required; const x = parseHours(v); return x >= 0.25 && x <= 12; };
-  return { name, node: field('dlg-' + (++fieldSeq), labelKey, input, 'class.hoursHint'), value: () => (input.value.trim() ? parseHours(input.value) : null),
+  return { name, node: field('dlg-' + (++fieldSeq), labelKey, input, hintKey), value: () => (input.value.trim() ? parseHours(input.value) : null),
     validate: () => setErr(input, ok() ? null : 'class.hoursErr') };
 }
 function dPassword(name, labelKey) {
@@ -1501,7 +1527,7 @@ let db = null;
 async function loadAdminData() {
   const [profiles, classes, classTeachers, students, classStudents, studentParents, waiting] = await Promise.all([
     check(sb.from('profiles').select('id, full_name, role, title, signup_as, created_at, profile_phones(phone), profile_usernames(username)')),
-    check(sb.from('classes').select('id, name, schedule, active, hours, category, created_at')),
+    check(sb.from('classes').select('id, name, schedule, active, hours, category, start_time, end_time, created_at')),
     check(sb.from('class_teachers').select('class_id, teacher_id')),
     check(sb.from('students').select('id, full_name, active')),
     check(sb.from('class_students').select('class_id, student_id')),
@@ -1619,10 +1645,11 @@ async function addClassDialog() {
   const v = await openDialog({ title: t('class.add'), okText: t('class.add'), fields: [
     dText('name', 'class.name', '', { placeholder: t('class.namePh'), errKey: 'class.nameErr' }),
     dText('schedule', 'class.schedule', '', { required: false, max: 120, placeholder: t('class.schedulePh') }),
-    dHours('hours', 'class.hours', '', false),
+    dTimes(null, null),
+    dHours('hours', 'class.hours', '', false, 'class.hoursAuto'),
     dCategory(''),
   ] });
-  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, hours: v.hours, category: v.category || null }), t('class.added', { name: v.name }));
+  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null }), t('class.added', { name: v.name }));
 }
 
 async function pickDialog(titleKey, vars, labelKey, options, emptyKey, onPick) {
@@ -1646,10 +1673,11 @@ function classCard(c, key) {
     const v = await openDialog({ title: t('class.editTitle'), fields: [
       dText('name', 'class.name', c.name, { errKey: 'class.nameErr' }),
       dText('schedule', 'class.schedule', c.schedule, { required: false, max: 120, placeholder: t('class.schedulePh') }),
-      dHours('hours', 'class.hours', c.hours, false),
+      dTimes(c.start_time, c.end_time),
+      dHours('hours', 'class.hours', c.hours, false, 'class.hoursAuto'),
       dCategory(c.category),
     ] });
-    if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule, hours: v.hours, category: v.category || null }).eq('id', c.id), t('class.saved'));
+    if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null }).eq('id', c.id), t('class.saved'));
   };
   const del = async () => {
     if (await confirmDialog(t('class.delete'), t('class.deleteQ', { name: c.name }), t('class.delete'))) {
@@ -1661,7 +1689,7 @@ function classCard(c, key) {
       h('div', { class: 'cc-title' },
         h('h3', { text: c.name }),
         h('p', { class: 'cc-sub' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
-        h('p', { class: 'cc-sub' }, icon('clock'), h('span', { text: c.hours != null ? t('class.perLesson', { h: fmtHours(c.hours) }) : t('class.noHours') })),
+        h('p', { class: 'cc-sub' }, icon('clock'), h('span', { text: [classTime(c) || t('class.noTime'), c.hours != null ? t('class.perLesson', { h: fmtHours(c.hours) }) : null].filter(Boolean).join(' · ') })),
         h('p', { class: 'cc-meta', text: t('class.summary', { t: tIds.length, s: studentsIn.length }) })),
       icon('chevron', 'fold-chev')),
     h('div', { class: 'cc-tools', role: 'group', 'aria-label': t('class.tools') },
