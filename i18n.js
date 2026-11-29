@@ -24,7 +24,12 @@ window.POLLAN_EN = {
   "lang.label": "Language",
 
   "intro.eyebrow": "English centre · Vinh Long",
-  "intro.lead": "Pollan Academy teaches English to children from age 4, secondary school students, IELTS/TOEIC candidates and working adults. We focus on a strong foundation in pronunciation, learning through activities, and a progress report for parents every month.",
+  "intro.rotPrefix": "English for",
+  "intro.rot1": "children from age 4",
+  "intro.rot2": "secondary school students",
+  "intro.rot3": "IELTS candidates",
+  "intro.rot4": "working adults",
+  "intro.lead":"Pollan Academy teaches English to children from age 4, secondary school students, IELTS/TOEIC candidates and working adults. We focus on a strong foundation in pronunciation, learning through activities, and a progress report for parents every month.",
   "intro.programmes": "See our programmes",
   "intro.admissions": "Admissions information",
   "intro.caption": "Pollan Kids students in front of the centre's vocabulary wall.",

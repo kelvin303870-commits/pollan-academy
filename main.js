@@ -480,7 +480,7 @@
      then its reveal styles are removed so hover effects stay crisp.
      Content stays visible if this never runs; off for reduced motion.
      ------------------------------------------------------------------ */
-  var STAGGER_GRIDS = '.programme-grid, .feature-grid, .card-grid-3, .gallery-grid, .steps, .faq-list, .event-list';
+  var STAGGER_GRIDS = '.programme-grid, .feature-grid, .card-grid-3, .steps, .faq-list, .event-list';
   var revealObserver = null;
   function finishReveal(node) {
     node.classList.remove('reveal', 'is-visible');
@@ -516,18 +516,147 @@
     observeReveals(doc);
   }
 
-  // Admission steps: each number fills in as its step scrolls into view
+  var motionOK = !reduceMotion.matches;
+
+  /* Rotating word in the opening line (after "Animated hero" by Tommy Jepsen, 21st.dev):
+     "Tiếng Anh cho [trẻ em từ 4 tuổi → học sinh THCS – THPT → …]" */
+  var rotator = doc.querySelector('.rotator');
+  if (rotator && motionOK) {
+    var words = rotator.querySelectorAll('.rotator-word');
+    var current = 0;
+    rotator.classList.add('is-live');
+    setInterval(function () {
+      if (doc.hidden) return;
+      var leaving = words[current];
+      current = (current + 1) % words.length;
+      words.forEach(function (w) { w.classList.remove('is-leaving'); });
+      leaving.classList.remove('is-active');
+      leaving.classList.add('is-leaving');
+      words[current].classList.add('is-active');
+    }, 2600);
+  }
+
+  /* Flowing lines behind the opening section (after "Background Paths" by Kokonut UI, 21st.dev, MIT).
+     Thin green curves with a slow light running along them; paused when off screen. */
+  var intro = doc.querySelector('.intro');
+  if (intro && motionOK) {
+    var NS = 'http://www.w3.org/2000/svg';
+    var bg = doc.createElementNS(NS, 'svg');
+    bg.setAttribute('class', 'intro-paths');
+    bg.setAttribute('viewBox', '0 0 696 316');
+    bg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    bg.setAttribute('aria-hidden', 'true');
+    bg.setAttribute('focusable', 'false');
+    var layers = window.innerWidth < 700 ? [1] : [1, -1];
+    layers.forEach(function (pos) {
+      for (var i = 0; i < 36; i += 2) {
+        var a = 380 - i * 5 * pos, b = 312 - i * 5 * pos, c = 152 - i * 5 * pos, d = 616 - i * 5 * pos, e = 684 - i * 5 * pos;
+        var p = doc.createElementNS(NS, 'path');
+        p.setAttribute('d', 'M-' + a + ' -' + (189 + i * 6) + 'C-' + a + ' -' + (189 + i * 6) + ' -' + b + ' ' + (216 - i * 6) + ' ' + c + ' ' + (343 - i * 6) +
+          'C' + d + ' ' + (470 - i * 6) + ' ' + e + ' ' + (875 - i * 6) + ' ' + e + ' ' + (875 - i * 6));
+        p.setAttribute('pathLength', '1');
+        p.style.strokeWidth = (0.5 + i * 0.03).toFixed(2);
+        p.style.opacity = (0.12 + i * 0.016).toFixed(3);
+        p.style.animationDuration = (18 + ((i * 7) % 11)) + 's';
+        p.style.animationDelay = -((i * 1.7) % 9) + 's';
+        bg.appendChild(p);
+      }
+    });
+    intro.insertBefore(bg, intro.firstChild);
+    if ('IntersectionObserver' in window) {
+      new IntersectionObserver(function (entries) {
+        bg.classList.toggle('is-paused', !entries[0].isIntersecting);
+      }).observe(intro);
+    }
+  }
+
+  /* Scroll-linked effects, one requestAnimationFrame per scroll:
+     - activity photos tilt back and straighten as they scroll in
+       (after "Container Scroll Animation" by Aceternity, 21st.dev)
+     - admission steps: a line runs from step 1 to step 5 and each number fills
+       as the line reaches it (after Aceternity's "Timeline") */
+  var tiltItems = Array.prototype.slice.call(doc.querySelectorAll('.gallery-grid figure'));
   var steps = doc.querySelector('.steps');
-  if (steps && 'IntersectionObserver' in window && !reduceMotion.matches) {
-    steps.classList.add('steps-animate');
-    var stepObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        stepObserver.unobserve(entry.target);
-        entry.target.classList.add('is-done');
-      });
-    }, { rootMargin: '0px 0px -25% 0px', threshold: 0.6 });
-    steps.querySelectorAll('.step').forEach(function (s) { stepObserver.observe(s); });
+  var stepNums = steps ? Array.prototype.slice.call(steps.querySelectorAll('.step-num')) : [];
+  var line = null, lineFill = null, lineVertical = false, lineLen = 0, stepFracs = [];
+
+  function clamp01(v) { return v < 0 ? 0 : v > 1 ? 1 : v; }
+
+  function layoutLine() {
+    if (!line) return;
+    var box = steps.getBoundingClientRect();
+    var centers = stepNums.map(function (n) {
+      var r = n.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - box.left, y: r.top + r.height / 2 - box.top };
+    });
+    var first = centers[0], last = centers[centers.length - 1];
+    var sameX = centers.every(function (c) { return Math.abs(c.x - first.x) < 2; });
+    var sameY = centers.every(function (c) { return Math.abs(c.y - first.y) < 2; });
+    line.hidden = !(sameX || sameY);
+    lineVertical = sameX;
+    if (line.hidden) return;
+    lineLen = sameX ? last.y - first.y : last.x - first.x;
+    line.classList.toggle('is-vertical', sameX);
+    line.style.left = first.x + 'px';
+    line.style.top = first.y + 'px';
+    line.style.width = sameX ? '' : lineLen + 'px';
+    line.style.height = sameX ? lineLen + 'px' : '';
+    stepFracs = centers.map(function (c) { return lineLen ? (sameX ? c.y - first.y : c.x - first.x) / lineLen : 0; });
+  }
+
+  function onScrollFrame() {
+    motionTicking = false;
+    var vh = window.innerHeight;
+    // Photos: progress 0 when the photo's top enters the screen, 1 when it reaches 40% from the top
+    tiltItems.forEach(function (fig) {
+      var r = fig.getBoundingClientRect();
+      var p = clamp01((vh - r.top) / (vh * 0.6));
+      var ease = 1 - Math.pow(1 - p, 3);
+      fig.style.transform = 'perspective(1100px) rotateX(' + ((1 - ease) * 22).toFixed(2) + 'deg) scale(' + (0.9 + 0.1 * ease).toFixed(3) + ')';
+      fig.style.opacity = (0.35 + 0.65 * ease).toFixed(3);
+    });
+    // Timeline (re-measured each frame: the cards may still be settling after their reveal)
+    if (line) {
+      layoutLine();
+      // The line shows up together with the first step card, not before it
+      line.classList.toggle('is-on', !!stepNums[0].parentNode.dataset.revealed);
+    }
+    if (line && !line.hidden && lineLen) {
+      var lr = line.getBoundingClientRect();
+      var p2 = lineVertical
+        ? clamp01((vh * 0.6 - lr.top) / lineLen)
+        : clamp01((vh * 0.85 - lr.top) / (vh * 0.45));
+      lineFill.style.transform = (lineVertical ? 'scaleY(' : 'scaleX(') + p2.toFixed(4) + ')';
+      stepNums.forEach(function (n, k) { n.parentNode.classList.toggle('is-done', p2 >= stepFracs[k] - 0.001 && p2 > 0); });
+    }
+  }
+  var motionTicking = false;
+  // One update per frame; a timer backs it up so photos never stay tilted if a browser pauses frames
+  function requestFrame() {
+    if (motionTicking) return;
+    motionTicking = true;
+    var done = false;
+    var run = function () { if (!done) { done = true; onScrollFrame(); } };
+    window.requestAnimationFrame(run);
+    setTimeout(run, 120);
+  }
+
+  if (motionOK && (tiltItems.length || steps)) {
+    tiltItems.forEach(function (fig) { fig.classList.add('tilt-in'); });
+    if (steps && stepNums.length > 1) {
+      steps.classList.add('steps-animate');
+      line = doc.createElement('div');
+      line.className = 'steps-line';
+      line.setAttribute('aria-hidden', 'true');
+      lineFill = doc.createElement('span');
+      line.appendChild(lineFill);
+      steps.appendChild(line);
+    }
+    layoutLine();
+    onScrollFrame();
+    window.addEventListener('scroll', requestFrame, { passive: true });
+    window.addEventListener('resize', function () { layoutLine(); requestFrame(); });
+    window.addEventListener('load', function () { layoutLine(); requestFrame(); });
   }
 
   // Event cards arrive later (after the fetch), so watch them too
