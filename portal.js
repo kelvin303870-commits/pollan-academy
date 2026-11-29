@@ -518,6 +518,40 @@ function render(...nodes) {
   app.replaceChildren(...nodes);
 }
 
+/* Totals count up quickly when they first appear or change (after "Number Ticker" on 21st.dev).
+   Same number as last time: no animation, so saving or switching tabs stays calm. */
+const COUNT_SEL = '.ov b, .stat b, .pay-total strong, .pay-stat-main strong';
+const lastShown = new Map();
+const calmMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+function countUp(scope) {
+  if (calmMotion.matches) return;
+  scope.querySelectorAll(COUNT_SEL).forEach((el, i) => {
+    if (el.dataset.counted) return;
+    el.dataset.counted = '1';
+    const m = el.textContent.trim().match(/^(\d[\d.,]*)(\D*)$/);
+    if (!m) return;
+    const target = Number(m[1].replace(/[.,]/g, ''));
+    const key = el.parentElement.className + '#' + i;
+    const before = lastShown.get(key);
+    lastShown.set(key, target);
+    if (!target || before === target) return;
+    const from = before != null && before < target ? before : 0;
+    const fmt = new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'vi-VN');
+    const start = performance.now();
+    const dur = target >= 1000 ? 950 : 650;
+    el.style.fontVariantNumeric = 'tabular-nums';
+    const step = (now) => {
+      const p = Math.min(1, (now - start) / dur);
+      const eased = 1 - Math.pow(1 - p, 4);
+      el.textContent = fmt.format(Math.round(from + (target - from) * eased)) + m[2];
+      if (p < 1) requestAnimationFrame(step);
+    };
+    el.textContent = fmt.format(from) + m[2];
+    requestAnimationFrame(step);
+  });
+}
+new MutationObserver(() => countUp(app)).observe(app, { childList: true, subtree: true });
+
 /* Icons (Lucide-style outlines), drawn from fixed shapes, never from data */
 const SVG_NS = 'http://www.w3.org/2000/svg';
 const ICONS = {

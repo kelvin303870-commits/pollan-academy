@@ -540,11 +540,79 @@ a[href^="tel:"] { white-space: nowrap; }
 .to-top:hover { background: var(--leaf); opacity: 1; }
 .to-top:focus-visible { outline-offset: 4px; border-radius: 50%; }
 
-/* ---------- Gentle fade-in (main.js adds .reveal-on; off when the phone asks for less motion) ---------- */
+/* ---------- Motion (kept quiet on purpose: short, soft, each thing moves once) ----------
+   Blur fade reveal after Magic UI "Blur Fade" (21st.dev). main.js adds .reveal-on and staggers
+   grid items; everything is switched off when the phone asks for less motion. */
 @media (prefers-reduced-motion: no-preference) {
-  .reveal-on .reveal { opacity: 0; transform: translateY(12px); transition: opacity 600ms ease, transform 600ms var(--ease-out); }
-  .reveal-on .reveal.is-visible { opacity: 1; transform: none; }
+  .reveal-on .reveal {
+    opacity: 0; transform: translateY(16px); filter: blur(6px);
+    transition: opacity .7s var(--ease-out), transform .8s var(--ease-out), filter .7s var(--ease-out);
+  }
+  .reveal-on .reveal.is-visible { opacity: 1; transform: none; filter: blur(0); }
+
+  /* Opening of the page: text comes in line by line, the title rises out of a mask,
+     the photo opens from a soft inset */
+  .intro-copy > * { animation: blur-in .8s var(--ease-out) both; }
+  .intro-copy > .eyebrow { animation-delay: .05s; }
+  .intro-copy > h1 { animation: none; }
+  .intro-copy > .intro-lead { animation-delay: .32s; }
+  .intro-copy > .intro-actions { animation-delay: .44s; }
+  .title-mask > span { display: inline-block; animation: rise-in 1s .12s var(--ease-out) both; }
+  .intro-photo img { animation: photo-open 1.2s .2s var(--ease-out) both; }
+  .intro-photo figcaption { animation: blur-in .8s .7s var(--ease-out) both; }
+
+  /* Event banner slides down; the "starts in N days" tag breathes gently */
+  .event-banner:not([hidden]) { animation: banner-in .6s var(--ease-out) both; }
+  .event-banner-kind { position: relative; }
+  .event-banner-kind::after {
+    content: ""; position: absolute; inset: -1px; border-radius: inherit; box-shadow: 0 0 0 0 rgba(168, 221, 181, .7);
+    animation: soft-ping 2.4s 1s ease-out 3;
+  }
+
+  /* Admission steps: numbers start as rings and fill in, one by one */
+  .steps-animate .step-num { background: var(--white); color: var(--leaf); box-shadow: inset 0 0 0 2px var(--leaf); transition: background-color .5s var(--ease-out), color .5s var(--ease-out), transform .5s var(--ease-out); }
+  .steps-animate .step.is-done .step-num { background: var(--leaf); color: var(--white); animation: num-pop .5s var(--ease-out); }
+
+  /* Mobile menu: links slide in one after another */
+  body.nav-open .main-nav li { animation: nav-in .45s var(--ease-out) both; }
+  body.nav-open .main-nav li:nth-child(2) { animation-delay: .04s; }
+  body.nav-open .main-nav li:nth-child(3) { animation-delay: .08s; }
+  body.nav-open .main-nav li:nth-child(4) { animation-delay: .12s; }
+  body.nav-open .main-nav li:nth-child(5) { animation-delay: .16s; }
+  body.nav-open .main-nav li:nth-child(6) { animation-delay: .2s; }
+  body.nav-open .main-nav li:nth-child(7) { animation-delay: .24s; }
+  body.nav-open .main-nav li:nth-child(n+8) { animation-delay: .28s; }
 }
+/* Title mask: the clipping box for the rising title (harmless without motion) */
+.title-mask { display: inline-block; overflow: hidden; padding-bottom: .08em; margin-bottom: -.08em; vertical-align: top; }
+
+/* Hover (mouse only): cards lift a little, photos drift in slowly, arrows nudge forward */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  .programme, .feature, .info-card, .step, .event-card {
+    transition: transform .45s var(--ease-out), box-shadow .45s var(--ease-out), border-color .3s ease;
+  }
+  .programme:hover, .feature:hover, .info-card:hover, .step:hover, .event-card:hover {
+    transform: translateY(-4px); border-color: #C9DDD0;
+    box-shadow: 0 1px 2px rgba(21, 63, 39, .05), 0 18px 40px -22px rgba(21, 63, 39, .35);
+  }
+  .gallery-grid img { transition: transform .6s var(--ease-out), box-shadow .6s var(--ease-out); }
+  .gallery-grid figure:hover img { transform: translateY(-4px); box-shadow: 0 22px 44px -24px rgba(21, 63, 39, .45); }
+  .text-link [aria-hidden="true"] { display: inline-block; transition: transform .35s var(--ease-out); }
+  .text-link:hover [aria-hidden="true"] { transform: translateX(4px); }
+  .btn { transition: transform .3s var(--ease-out), box-shadow .3s var(--ease-out), background-color .2s ease, color .2s ease, border-color .2s ease; }
+  .btn-primary:hover { transform: translateY(-1px); box-shadow: 0 10px 24px -12px rgba(26, 125, 61, .7); }
+}
+
+@keyframes blur-in { from { opacity: 0; transform: translateY(14px); filter: blur(6px); } to { opacity: 1; transform: none; filter: blur(0); } }
+@keyframes rise-in { from { transform: translateY(105%); } to { transform: none; } }
+@keyframes photo-open {
+  from { opacity: 0; clip-path: inset(6% 5% 6% 5% round var(--card-radius)); transform: scale(1.06); }
+  to { opacity: 1; clip-path: inset(0 0 0 0 round var(--card-radius)); transform: none; }
+}
+@keyframes banner-in { from { opacity: 0; transform: translateY(-100%); } to { opacity: 1; transform: none; } }
+@keyframes soft-ping { 0% { box-shadow: 0 0 0 0 rgba(168, 221, 181, .7); } 80%, 100% { box-shadow: 0 0 0 8px rgba(168, 221, 181, 0); } }
+@keyframes num-pop { 0% { transform: scale(.8); } 60% { transform: scale(1.08); } 100% { transform: none; } }
+@keyframes nav-in { from { opacity: 0; transform: translateX(-12px); } to { opacity: 1; transform: none; } }
 
 /* ---------- Placeholder review mode (?review=1) ---------- */
 .review-mode [data-placeholder] { outline: 2px dashed #E3007A !important; outline-offset: 2px; }

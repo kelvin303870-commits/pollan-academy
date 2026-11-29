@@ -474,22 +474,71 @@
     label.parentNode.classList.add('is-logged-in');
   })();
 
+  /* ------------------------------------------------------------------
+     Motion: "blur fade" reveal (after Magic UI's Blur Fade on 21st.dev).
+     Items in a grid come in one after another; each item animates once,
+     then its reveal styles are removed so hover effects stay crisp.
+     Content stays visible if this never runs; off for reduced motion.
+     ------------------------------------------------------------------ */
+  var STAGGER_GRIDS = '.programme-grid, .feature-grid, .card-grid-3, .gallery-grid, .steps, .faq-list, .event-list';
+  var revealObserver = null;
+  function finishReveal(node) {
+    node.classList.remove('reveal', 'is-visible');
+    node.style.transitionDelay = '';
+  }
+  function observeReveals(scope) {
+    if (!revealObserver) return;
+    // A grid reveals item by item instead of as one block
+    scope.querySelectorAll(STAGGER_GRIDS).forEach(function (grid) {
+      grid.classList.remove('reveal');
+      Array.prototype.forEach.call(grid.children, function (item) {
+        if (!item.dataset.revealed) item.classList.add('reveal');
+      });
+    });
+    scope.querySelectorAll('.reveal').forEach(function (node) { revealObserver.observe(node); });
+  }
+  if ('IntersectionObserver' in window && !reduceMotion.matches) {
+    root.classList.add('reveal-on');
+    revealObserver = new IntersectionObserver(function (entries) {
+      var shown = 0;
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        var node = entry.target;
+        revealObserver.unobserve(node);
+        node.dataset.revealed = '1';
+        // Items that arrive together come in 90ms apart (at most ~0.45s in total)
+        node.style.transitionDelay = Math.min(shown, 5) * 90 + 'ms';
+        shown += 1;
+        node.classList.add('is-visible');
+        setTimeout(function () { finishReveal(node); }, 1400);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.12 });
+    observeReveals(doc);
+  }
+
+  // Admission steps: each number fills in as its step scrolls into view
+  var steps = doc.querySelector('.steps');
+  if (steps && 'IntersectionObserver' in window && !reduceMotion.matches) {
+    steps.classList.add('steps-animate');
+    var stepObserver = new IntersectionObserver(function (entries) {
+      entries.forEach(function (entry) {
+        if (!entry.isIntersecting) return;
+        stepObserver.unobserve(entry.target);
+        entry.target.classList.add('is-done');
+      });
+    }, { rootMargin: '0px 0px -25% 0px', threshold: 0.6 });
+    steps.querySelectorAll('.step').forEach(function (s) { stepObserver.observe(s); });
+  }
+
+  // Event cards arrive later (after the fetch), so watch them too
+  var renderEventsBase = renderEvents;
+  renderEvents = function () {
+    renderEventsBase();
+    var section = doc.getElementById('events');
+    if (section) observeReveals(section);
+  };
+
   var initial = readInitialLang();
   if (initial !== 'vi') applyLang(initial);
   loadEvents();
-
-  /* Gentle fade-in as sections scroll into view. Content stays visible
-     if this script never runs, and CSS skips it for reduced motion. */
-  var reveals = doc.querySelectorAll('.reveal');
-  if ('IntersectionObserver' in window && !reduceMotion.matches && reveals.length) {
-    root.classList.add('reveal-on');
-    var revealObserver = new IntersectionObserver(function (entries) {
-      entries.forEach(function (entry) {
-        if (!entry.isIntersecting) return;
-        entry.target.classList.add('is-visible');
-        revealObserver.unobserve(entry.target);
-      });
-    }, { rootMargin: '0px 0px -8% 0px', threshold: 0.08 });
-    reveals.forEach(function (el) { revealObserver.observe(el); });
-  }
 })();
