@@ -558,7 +558,9 @@ body.is-auth .portal-footer { display: none; }
 .cal-day.is-done .cal-dot { background: var(--leaf); }
 .cal-day[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .cal-day[aria-checked="true"].is-done .cal-dot { background: var(--mint-2); }
-.cal-day:disabled { opacity: .35; cursor: not-allowed; }
+.cal-day.is-future:not([aria-checked="true"]) { opacity: .7; }
+.future-note { display: flex; align-items: flex-start; gap: .5rem; margin: -.25rem 0 .75rem; padding: .625rem .75rem; border-radius: 12px; background: #FFF6E0; color: #6B4B00; font-size: .875rem; }
+.future-note .ico { width: 17px; height: 17px; flex: none; margin-top: .1rem; }
 .cal-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .625rem; font-size: .8125rem; color: var(--muted); }
 .lg { display: inline-flex; align-items: center; gap: .375rem; }
 .lg i { display: inline-block; flex: none; }

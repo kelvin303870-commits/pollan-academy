@@ -200,6 +200,7 @@ const TEXT = {
     'les.main': 'GV chính', 'les.addTeacher': 'Thêm giáo viên', 'les.pickTitle': 'Thêm giáo viên dạy buổi này', 'les.pickLabel': 'Giáo viên',
     'les.noOther': 'Không còn giáo viên nào khác để thêm.', 'les.parentTitle': 'Bài học và bài tập về nhà', 'les.taughtBy': 'Giáo viên: {names}',
     'les.noNotes': 'Chưa có ghi chú bài học nào.', 'les.savedAt': 'Đã lưu ghi chú buổi học lúc {time}.', 'att.pickOrNote': 'Hãy điểm danh học viên hoặc ghi nội dung bài học trước khi lưu.',
+    'att.futureNote': 'Ngày này chưa tới. Bạn có thể ghi trước nội dung bài học; điểm danh nên làm vào đúng ngày học.',
     'att.classDay': 'ngày có lớp', 'att.legendLesson': 'Ngày học của {cls}: {days}',
     'att.noDays': 'Trung tâm chưa đặt ngày học cố định cho lớp này, bạn vẫn chọn được bất kỳ ngày nào.',
     'att.noDaysAdmin': 'Lớp này chưa có ngày học cố định. Vào Lớp học → Đổi tên / lịch học để chọn ngày học.',
@@ -419,6 +420,7 @@ const TEXT = {
     'les.main': 'Main', 'les.addTeacher': 'Add teacher', 'les.pickTitle': 'Add a teacher for this lesson', 'les.pickLabel': 'Teacher',
     'les.noOther': 'There are no other teachers to add.', 'les.parentTitle': 'Lessons and homework', 'les.taughtBy': 'Teacher: {names}',
     'les.noNotes': 'No lesson notes yet.', 'les.savedAt': 'Lesson notes saved at {time}.', 'att.pickOrNote': 'Mark the students or write what was taught before saving.',
+    'att.futureNote': 'This day hasn’t come yet. You can write the lesson plan ahead; take attendance on the day itself.',
     'att.classDay': 'class day', 'att.legendLesson': '{cls} meets on: {days}',
     'att.noDays': 'The centre hasn’t set fixed class days for this class; you can still pick any day.',
     'att.noDaysAdmin': 'This class has no fixed days yet. Go to Classes → Rename / schedule to choose them.',
@@ -1159,6 +1161,8 @@ function attendanceTaker(classes, state = {}) {
   const nextMonth = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('sh.nextMonth'), title: t('sh.nextMonth') }, icon('chevron'));
   const cal = h('div', { class: 'cal-grid', role: 'radiogroup', 'aria-label': t('att.pickDay') });
   const legend = h('p', { class: 'cal-legend' });
+  // Later days and months can be opened (e.g. to write the lesson plan ahead); a short note says the day hasn't come yet.
+  const futureNote = h('p', { class: 'future-note', hidden: true }, icon('clock'), h('span', { text: t('att.futureNote') }));
   let savedDates = new Set();
   const summary = h('div', { class: 'att-summary', 'aria-live': 'polite' });
   const allBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('att.allPresent') });
@@ -1220,7 +1224,7 @@ function attendanceTaker(classes, state = {}) {
     if (!(await okToLeave())) return;
     if (classId !== state.classId) {
       const c = sorted.find((x) => x.id === classId);
-      if (!isLessonDay(iso, c)) iso = nearestLessonDay(iso > todayISO() ? todayISO() : iso, c);
+      if (!isLessonDay(iso, c)) iso = nearestLessonDay(iso, c);
     }
     state.classId = classId; state.date = iso; state.calMonth = monthOf(iso);
     load();
@@ -1233,6 +1237,7 @@ function attendanceTaker(classes, state = {}) {
     }, c.name)));
     dayLabel.textContent = fmtLong(state.date);
     todayBtn.hidden = state.date === todayISO();
+    futureNote.hidden = state.date <= todayISO();
     drawCalendar();
   }
 
@@ -1242,7 +1247,7 @@ function attendanceTaker(classes, state = {}) {
     const month = state.calMonth || monthOf(state.date);
     const today = todayISO();
     calTitle.textContent = t('sh.month', { m: monthLabel(month) });
-    nextMonth.disabled = month >= monthOf(today);
+    nextMonth.disabled = month >= addMonths(monthOf(today), 12); // up to a year ahead
     const days = monthDays(month);
     const lead = (dowOf(days[0]) + 6) % 7; // Monday first
     const head = [1, 2, 3, 4, 5, 6, 0].map((d) => h('span', { class: 'cal-wd' + (lessonDays.includes(d) ? ' is-lesson' : ''), 'aria-hidden': 'true', text: dayShortName(d) }));
@@ -1253,8 +1258,8 @@ function attendanceTaker(classes, state = {}) {
       const future = day > today;
       const label = fmtLong(day) + (lesson ? ', ' + t('att.classDay') : '') + (done ? ', ' + t('att.dayDone') : '') + (future ? ', ' + t('att.dayFuture') : '');
       return h('button', {
-        type: 'button', role: 'radio', disabled: future, 'aria-label': label, 'aria-checked': String(day === state.date),
-        class: 'cal-day' + (lesson ? ' is-lesson' : '') + (done ? ' is-done' : '') + (day === today ? ' is-today' : ''),
+        type: 'button', role: 'radio', 'aria-label': label, 'aria-checked': String(day === state.date),
+        class: 'cal-day' + (lesson ? ' is-lesson' : '') + (done ? ' is-done' : '') + (day === today ? ' is-today' : '') + (future ? ' is-future' : ''),
         onclick: () => go(state.classId, day),
       }, h('span', { class: 'cal-num', text: String(Number(day.slice(8, 10))) }), h('span', { class: 'cal-dot', 'aria-hidden': 'true' }));
     });
@@ -1388,6 +1393,7 @@ function attendanceTaker(classes, state = {}) {
       cal,
       legend),
     h('div', { class: 'att-day' }, dayLabel, todayBtn),
+    futureNote,
     summary,
     h('div', { class: 'att-tools' }, allBtn),
     list,
