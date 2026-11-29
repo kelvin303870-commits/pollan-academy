@@ -519,6 +519,14 @@ input:focus-visible, select:focus-visible, textarea:focus-visible {
   padding: 1.25rem 0 1.5rem; border-top: 1px solid rgba(255, 255, 255, .14); font-size: .875rem;
 }
 
+/* Phone numbers never split over two lines; contact links are easy to tap */
+a[href^="tel:"] { white-space: nowrap; }
+.home dd a { display: inline-flex; align-items: center; min-height: 44px; }
+.home p a[href^="tel:"] { padding-block: .7rem; } /* bigger tap area without changing the line height */
+@media (max-width: 640px) {
+  .footer-bottom { padding-bottom: 5.5rem; } /* room for the round back-to-top button */
+}
+
 /* ---------- Back to top ---------- */
 .to-top {
   position: fixed; right: max(1.25rem, env(safe-area-inset-right)); bottom: calc(1.5rem + env(safe-area-inset-bottom)); z-index: var(--z-sticky);

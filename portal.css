@@ -904,3 +904,39 @@ body.is-auth .portal-footer { display: none; }
   .header-actions .btn-sm { padding-inline: .75rem; }
   .page-head .avatar { width: 48px; height: 48px; border-radius: 15px; font-size: 1.25rem; }
 }
+
+/* ---------- Phone polish (checked at 360px wide) ---------- */
+/* Grid children may not grow wider than the screen (week tables inside pay cards pushed them out) */
+.card-list > *, .card-grid > *, .weeks > *, .month-report { min-width: 0; }
+.portal-footer p { margin: 0; }
+.portal-footer a { display: inline-flex; align-items: center; min-height: 44px; }
+.portal a[href^="tel:"] { white-space: nowrap; }
+.chip button, .chip-parent .chip-x { width: 36px; height: 36px; }
+.who-switch button { white-space: nowrap; }
+.att-day .btn { flex: none; white-space: nowrap; }
+.portal .day-label { min-width: 0; }
+.shift-date small { font-size: .75rem; }
+@media (max-width: 640px) {
+  .tabs button { font-size: .75rem; }
+  .tabs-2 button, .tabs-3 button { font-size: .8125rem; }
+  .ov span:last-child { font-size: .75rem; }
+}
+@media (max-width: 420px) {
+  .portal .card { padding: 1rem; }
+  .auth-card { padding: 1.25rem; }
+  .who-switch button { gap: .375rem; padding: .5rem .375rem; font-size: .9375rem; }
+  .view-switch button { font-size: .875rem; }
+  .view-switch button .ico { display: none; }
+  .att-row { gap: .5rem; padding-left: .5rem; }
+  .seg { gap: 4px; }
+  .seg label { width: 42px; height: 44px; }
+  .att-bar { gap: .5rem; padding-left: .875rem; }
+  .att-progress { white-space: normal; font-size: .875rem; }
+  .att-bar .btn { padding-inline: .875rem; }
+  .portal select.month-select { padding-left: .625rem; padding-right: 2rem; background-position: right .5rem center; font-size: .9375rem; }
+  .pay-stat { padding: .625rem .75rem; }
+  .pay-stat strong { font-size: 1rem; }
+  .pay-card { padding: .75rem .875rem; }
+  .table-wrap { padding: 0 .25rem .25rem; }
+  .sh-table td, .sh-table th { padding-inline: .375rem; }
+}

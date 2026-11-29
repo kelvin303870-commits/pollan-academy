@@ -126,7 +126,7 @@ const TEXT = {
     'sh.dayCount': 'Ngày này: {n} ca', 'sh.dayNone': 'Ngày này chưa có ca nào.',
     'sh.added': 'Đã thêm 1 ca: {name}.', 'sh.removed': 'Đã bỏ 1 ca: {name}.',
     'sh.month': 'Tháng {m}', 'sh.prevMonth': 'Tháng trước', 'sh.nextMonth': 'Tháng sau', 'sh.thisMonth': 'Tháng này',
-    'sh.total': 'Tổng cộng', 'sh.n': '{n} ca', 'sh.rate': 'Lương mỗi ca', 'sh.perCa': '{money} / ca', 'sh.payout': 'Tổng lương',
+    'sh.total': 'Tổng cộng', 'sh.n': '{n} ca', 'sh.rate': 'Lương mỗi ca', 'sh.perCa': '{money}/ca', 'sh.payout': 'Tổng lương',
     'sh.noRate': 'Chưa đặt lương', 'sh.breakdown': '{d} ngày {k} ca', 'sh.noShifts': 'Tháng này chưa có ca nào.',
     'sh.weeks': 'Chi tiết theo tuần', 'sh.weeksHint': 'Bấm vào một tuần để xem từng ngày.', 'sh.week': '{a} – {b}',
     'sh.colDate': 'Ngày', 'sh.colDay': 'Thứ', 'sh.colCa': 'Ca', 'sh.colClass': 'Lớp', 'sh.off': 'Nghỉ', 'sh.edit': 'Sửa ngày {date}',
@@ -228,7 +228,7 @@ const TEXT = {
     'pay.hourly': 'Lương theo giờ (đồng)', 'pay.base': 'Lương cứng mỗi tháng (đồng)', 'pay.extra': 'Lương làm thêm mỗi ca (đồng)',
     'pay.extraHint': 'Mỗi ca dạy được cộng thêm số tiền này. Để 0 nếu không có.',
     'pay.payTitle': 'Lương của {name}', 'pay.paySaved': 'Đã lưu lương cho {name}.',
-    'sh.payBox': 'Lương', 'sh.perHour': '{money} / giờ', 'sh.plusPerCa': '+ {money} / ca làm thêm', 'sh.hours': '{h} giờ',
+    'sh.payBox': 'Lương', 'sh.perHour': '{money}/giờ', 'sh.plusPerCa': '+ {money} / ca làm thêm', 'sh.hours': '{h} giờ',
     'sh.formulaPart': '{h} giờ × {rate} = {amount}', 'sh.formulaFull': '{base} lương cứng + {n} ca × {extra} = {amount}',
     'sh.missingHours': '{k} ca chưa có số giờ (lớp chưa đặt thời lượng) nên chưa được tính vào lương.',
     'pay.needHours': 'Còn {k} ca chưa có số giờ. Hãy đặt thời lượng cho lớp trong mục Lớp học trước khi chốt.',
@@ -346,7 +346,7 @@ const TEXT = {
     'sh.dayCount': 'This day: {n} shifts', 'sh.dayNone': 'No shifts on this day yet.',
     'sh.added': 'Added 1 shift: {name}.', 'sh.removed': 'Removed 1 shift: {name}.',
     'sh.month': 'Month {m}', 'sh.prevMonth': 'Previous month', 'sh.nextMonth': 'Next month', 'sh.thisMonth': 'This month',
-    'sh.total': 'Total', 'sh.n': '{n} shifts', 'sh.rate': 'Pay per shift', 'sh.perCa': '{money} / shift', 'sh.payout': 'Total pay',
+    'sh.total': 'Total', 'sh.n': '{n} shifts', 'sh.rate': 'Pay per shift', 'sh.perCa': '{money}/shift', 'sh.payout': 'Total pay',
     'sh.noRate': 'Pay not set yet', 'sh.breakdown': '{d} days × {k} shifts', 'sh.noShifts': 'No shifts this month yet.',
     'sh.weeks': 'Week by week', 'sh.weeksHint': 'Tap a week to see each day.', 'sh.week': '{a} – {b}',
     'sh.colDate': 'Date', 'sh.colDay': 'Day', 'sh.colCa': 'Shifts', 'sh.colClass': 'Classes', 'sh.off': 'Off', 'sh.edit': 'Edit {date}',
@@ -448,7 +448,7 @@ const TEXT = {
     'pay.hourly': 'Pay per hour (đồng)', 'pay.base': 'Fixed monthly salary (đồng)', 'pay.extra': 'Extra pay per shift (đồng)',
     'pay.extraHint': 'Added for every shift taught. Use 0 if none.',
     'pay.payTitle': '{name}’s pay', 'pay.paySaved': 'Pay saved for {name}.',
-    'sh.payBox': 'Pay', 'sh.perHour': '{money} / hour', 'sh.plusPerCa': '+ {money} / extra shift', 'sh.hours': '{h} hours',
+    'sh.payBox': 'Pay', 'sh.perHour': '{money}/hour', 'sh.plusPerCa': '+ {money} / extra shift', 'sh.hours': '{h} hours',
     'sh.formulaPart': '{h} hours × {rate} = {amount}', 'sh.formulaFull': '{base} salary + {n} shifts × {extra} = {amount}',
     'sh.missingHours': '{k} shifts have no hours yet (the class has no lesson length), so they aren’t counted.',
     'pay.needHours': '{k} shifts have no hours. Set the lesson length for the class under Classes before closing.',
@@ -1640,7 +1640,7 @@ function monthNav(month, onGo) {
   if (!months.includes(month)) months.push(month);
   months.sort().reverse();
   const sel = h('select', { class: 'month-select', 'aria-label': t('sh.monthPick') },
-    months.map((m) => h('option', { value: m, text: t('sh.month', { m: monthLabel(m) }) + (m === thisMonth ? ' · ' + t('sh.thisMonth') : '') })));
+    months.map((m) => h('option', { value: m, text: t('sh.month', { m: monthLabel(m) }) + (m === thisMonth ? ' •' : '') })));
   sel.value = month;
   sel.addEventListener('change', () => onGo(sel.value));
   return h('div', { class: 'month-nav' },
