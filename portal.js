@@ -159,7 +159,7 @@ const TEXT = {
     'pay.waitingNote': 'Giáo viên đã gửi ngày {date}. Kiểm tra từng tuần rồi bấm Duyệt hoặc Trả lại.',
     'pay.approvedNote': 'Đã duyệt. Bấm Chốt khi bạn đã trả tiền.',
     'pay.allSub2': '{t} giáo viên · {n} ca · chờ duyệt {w} · đã trả {p}/{t}',
-    'sh.tickTitle': 'Chấm ca từng ngày', 'sh.tickHint': 'Tích vào lớp bạn đã dạy ở mỗi ngày (mỗi dấu tích là 1 ca). Bấm lại để bỏ. Ca khác (ví dụ dạy thế) thì bấm dấu +.',
+    'sh.tickTitle': 'Chấm ca từng ngày', 'sh.tickHint': 'Chỉ hiện những ngày bạn có lớp. Bấm vào lớp đã dạy để tích (mỗi dấu tích là 1 ca), bấm lại để bỏ. Dạy bù hoặc dạy thế thì bấm dấu +.',
     'sh.toToday': 'Đến hôm nay', 'sh.addOtherOn': 'Thêm ca khác ngày {date}', 'sh.monthPick': 'Chọn tháng', 'sh.tickOn': '{cls}, ngày {date}',
     'sh.noClassesTick': 'Bạn chưa được xếp lớp nào. Bạn vẫn có thể bấm + để thêm ca.',
     'class.viewTeacher': 'Theo giáo viên', 'class.viewType': 'Theo loại lớp', 'class.viewLabel': 'Cách xếp lớp',
@@ -192,6 +192,8 @@ const TEXT = {
     'stu.assignTitle': 'Xếp {name} vào lớp', 'stu.assigned': 'Đã xếp {name} vào lớp {cls}.', 'stu.alreadyIn': 'Học viên này đã có lớp. Hãy xoá khỏi lớp cũ trước rồi mới xếp vào lớp mới.',
     'pick.noStudentFree': 'Không còn học viên nào chưa có lớp. Muốn chuyển học viên từ lớp khác, hãy vào tab Học viên và bấm “Xoá khỏi lớp” ở lớp cũ trước.',
     'pick.studentHint': 'Chỉ hiện học viên chưa có lớp. Mỗi học viên chỉ học một lớp.',
+    'sh.whatLabel': 'Ca của lớp nào', 'sh.otherOpt': 'Ca khác (ví dụ dạy thế)', 'sh.addAnyDay': 'Thêm ca vào ngày khác',
+    'sh.dayInMonth': 'Chọn một ngày trong tháng đang xem.', 'sh.noClassDays': 'Tháng này không có ngày nào có lớp của bạn.',
     'att.classDay': 'ngày có lớp', 'att.legendLesson': 'Ngày học của {cls}: {days}',
     'att.noDays': 'Trung tâm chưa đặt ngày học cố định cho lớp này, bạn vẫn chọn được bất kỳ ngày nào.',
     'att.noDaysAdmin': 'Lớp này chưa có ngày học cố định. Vào Lớp học → Đổi tên / lịch học để chọn ngày học.',
@@ -370,7 +372,7 @@ const TEXT = {
     'pay.waitingNote': 'Sent by the teacher on {date}. Check the weeks, then Approve or Send back.',
     'pay.approvedNote': 'Approved. Tap Close when you’ve paid.',
     'pay.allSub2': '{t} teachers · {n} shifts · {w} waiting · {p}/{t} paid',
-    'sh.tickTitle': 'Tick your shifts day by day', 'sh.tickHint': 'Tick each class you taught on each day (every tick is 1 shift). Tap again to undo. For any other shift (like covering), tap +.',
+    'sh.tickTitle': 'Tick your shifts day by day', 'sh.tickHint': 'Only days with your classes are shown. Tap a class you taught to tick it (every tick is 1 shift); tap again to undo. For a make-up lesson or covering, tap +.',
     'sh.toToday': 'Go to today', 'sh.addOtherOn': 'Add another shift on {date}', 'sh.monthPick': 'Choose month', 'sh.tickOn': '{cls}, {date}',
     'sh.noClassesTick': 'You haven’t been added to a class yet. You can still tap + to add shifts.',
     'class.viewTeacher': 'By teacher', 'class.viewType': 'By class type', 'class.viewLabel': 'Group classes',
@@ -403,6 +405,8 @@ const TEXT = {
     'stu.assignTitle': 'Put {name} in a class', 'stu.assigned': '{name} is now in {cls}.', 'stu.alreadyIn': 'This student is already in a class. Remove them from it first, then add them to the new one.',
     'pick.noStudentFree': 'Every student already has a class. To move a student, go to Students and tap “Remove from class” on their current class first.',
     'pick.studentHint': 'Only students without a class are listed. Each student is in one class.',
+    'sh.whatLabel': 'Which class', 'sh.otherOpt': 'Another shift (e.g. covering)', 'sh.addAnyDay': 'Add a shift on another day',
+    'sh.dayInMonth': 'Choose a day in the month you’re viewing.', 'sh.noClassDays': 'None of your classes meet this month.',
     'att.classDay': 'class day', 'att.legendLesson': '{cls} meets on: {days}',
     'att.noDays': 'The centre hasn’t set fixed class days for this class; you can still pick any day.',
     'att.noDaysAdmin': 'This class has no fixed days yet. Go to Classes → Rename / schedule to choose them.',
@@ -1575,7 +1579,7 @@ function teacherShifts(classes, state) {
   async function change(promise, msg) {
     if (working) return;
     working = true;
-    wrap.querySelectorAll('.tick-cell, .chip button, .tick-add').forEach((b) => { b.disabled = true; });
+    wrap.querySelectorAll('.shift-tick, .chip button, .tick-add, .add-any').forEach((b) => { b.disabled = true; });
     try { await check(promise); toast(msg); } catch (e) { toast(t('err.generic'), 'bad'); }
     working = false;
     await load();
@@ -1583,12 +1587,29 @@ function teacherShifts(classes, state) {
   // A class shift's hours are set by the database from the class; other shifts carry their own hours.
   const addShift = (day, classId, label, hours = null) => change(sb.from('shifts').insert({ teacher_id: me.id, work_date: day, class_id: classId, label, hours }), t('sh.added', { name: label + ' · ' + ddmm(day) }));
   const removeShift = (s) => change(sb.from('shifts').delete().eq('id', s.id), t('sh.removed', { name: s.label + ' · ' + ddmm(s.work_date) }));
+  // Add a shift on any day: one of my classes (e.g. a make-up lesson) or another shift with a note and hours
   async function addOther(day) {
-    const v = await openDialog({ title: t('sh.addOtherOn', { date: fmtDate(day, false) }), okText: t('add'),
-      fields: [dText('label', 'sh.otherLabel', '', { placeholder: t('sh.otherPh'), errKey: 'sh.otherErr' }), dHours('hours', 'sh.otherHours', '', true)] });
-    if (v) addShift(day, null, v.label, v.hours);
+    const kind = dSelect('what', 'sh.whatLabel', sorted.map((c) => [c.id, c.name]).concat([['other', t('sh.otherOpt')]]), { value: 'other' });
+    const dateF = day ? null : dDate('day', 'ann.date', monthOf(todayISO()) === state.month ? todayISO() : state.month, { required: true });
+    const note = dText('label', 'sh.otherLabel', '', { placeholder: t('sh.otherPh'), errKey: 'sh.otherErr' });
+    const hrs = dHours('hours', 'sh.otherHours', '', true);
+    const sel = kind.node.querySelector('select');
+    const show = () => { const other = sel.value === 'other'; note.node.hidden = !other; hrs.node.hidden = !other; };
+    sel.addEventListener('change', show); show();
+    const noteOk = note.validate, hrsOk = hrs.validate;
+    note.validate = () => sel.value !== 'other' || noteOk();
+    hrs.validate = () => sel.value !== 'other' || hrsOk();
+    if (dateF) {
+      const inMonth = dateF.validate;
+      dateF.validate = () => inMonth() && setErr(dateF.input, monthOf(dateF.input.value) === state.month ? null : 'sh.dayInMonth');
+    }
+    const v = await openDialog({ title: day ? t('sh.addOtherOn', { date: fmtDate(day, false) }) : t('sh.addAnyDay'), okText: t('add'),
+      fields: [dateF, kind, note, hrs].filter(Boolean) });
+    if (!v) return;
+    const when = day || v.day;
+    if (v.what === 'other') addShift(when, null, v.label, v.hours);
+    else { const c = sorted.find((x) => x.id === v.what); addShift(when, c.id, c.name); }
   }
-
   // Send the whole month to the admin; take it back while it's still waiting.
   async function sendMonth() {
     const month = state.month;
@@ -1612,40 +1633,35 @@ function teacherShifts(classes, state) {
     const byDay = {};
     data.shifts.forEach((s) => { (byDay[s.work_date] = byDay[s.work_date] || []).push(s); });
 
-    // A timesheet grid: one row per day, one column per class, a tick box in each cell (1 tick = 1 shift).
-    // The last column adds any other shift (e.g. covering); those show on a small line under the day.
-    const cols = sorted.length + 2;
-    const headRow = (label) => h('tr', { class: 'grid-head' },
-      h('th', { scope: 'col', text: label }),
-      sorted.map((c) => h('th', { scope: 'col', title: c.name }, h('span', { text: c.name }), c.start_time ? h('small', { text: hhmm(c.start_time) }) : null)),
-      h('th', { scope: 'col', 'aria-label': t('sh.other'), title: t('sh.other') }, '+'));
-    const body = [];
-    monthDays(month).forEach((d, i) => {
-      const [y, mo, dd] = d.split('-').map(Number);
-      // Repeat the class names at the start of every week so they're always close by
-      if (i === 0 || new Date(y, mo - 1, dd).getDay() === 1) body.push(headRow(i === 0 ? t('sh.colDate') : ddmm(d)));
+    // A short list: only days when one of my classes meets (or when I already recorded a shift),
+    // and on each day only that day's classes. Days with nothing are left out.
+    const classesOn = (d) => sorted.filter((c) => weekdaysOf(c).includes(dowOf(d)));
+    const rows = monthDays(month).filter((d) => classesOn(d).length || byDay[d]).map((d) => {
       const list = byDay[d] || [];
-      body.push(h('tr', { class: 'tick-row' + (list.length ? ' has-ca' : '') + (d === today ? ' is-today' : ''), id: 'day-' + d },
-        h('th', { scope: 'row', class: 'tick-date' }, h('strong', { text: ddmm(d) }), h('span', { text: weekdayShort(d) })),
-        sorted.map((c) => {
-          const mine = list.filter((s) => s.class_id === c.id);
-          const on = mine.length > 0;
-          return h('td', null, h('button', {
-            type: 'button', class: 'tick-cell', role: 'checkbox', 'aria-checked': String(on), disabled: locked,
-            'aria-label': t('sh.tickOn', { cls: c.name, date: fmtDate(d, false) }),
-            onclick: () => (on ? removeShift(mine[mine.length - 1]) : addShift(d, c.id, c.name)),
-          }, h('span', { class: 'tick-box', 'aria-hidden': 'true' }, on ? icon('check') : null),
-            mine.length > 1 ? h('span', { class: 'pill-n', text: '×' + mine.length }) : null));
-        }),
-        h('td', null, locked ? null : h('button', { type: 'button', class: 'tick-add', 'aria-label': t('sh.addOtherOn', { date: fmtDate(d, false) }), title: t('sh.addOtherOn', { date: fmtDate(d, false) }), onclick: () => addOther(d) }, icon('plus')))));
-      const others = list.filter((s) => !s.class_id || !sorted.some((c) => c.id === s.class_id));
-      if (others.length) {
-        body.push(h('tr', { class: 'tick-others' }, h('td', { colspan: String(cols) },
-          others.map((s) => (locked ? h('span', { class: 'chip chip-static', text: s.label }) : chip(s.label, () => removeShift(s)))))));
-      }
+      const scheduled = classesOn(d);
+      const extraClasses = sorted.filter((c) => !scheduled.includes(c) && list.some((s) => s.class_id === c.id));
+      const ticks = scheduled.concat(extraClasses).map((c) => {
+        const mine = list.filter((s) => s.class_id === c.id);
+        const on = mine.length > 0;
+        return h('button', {
+          type: 'button', class: 'shift-tick', role: 'checkbox', 'aria-checked': String(on), disabled: locked,
+          'aria-label': t('sh.tickOn', { cls: c.name, date: fmtDate(d, false) }),
+          onclick: () => (on ? removeShift(mine[mine.length - 1]) : addShift(d, c.id, c.name)),
+        }, h('span', { class: 'tick-box', 'aria-hidden': 'true' }, on ? icon('check') : null),
+          h('span', { class: 'shift-tick-name' }, h('span', { text: c.name }), classTime(c) ? h('small', { text: classTime(c) }) : null),
+          mine.length > 1 ? h('span', { class: 'pill-n', text: '×' + mine.length }) : null);
+      });
+      const others = list.filter((s) => !s.class_id || !sorted.some((c) => c.id === s.class_id))
+        .map((s) => (locked ? h('span', { class: 'chip chip-static', text: s.label }) : chip(s.label, () => removeShift(s))));
+      return h('li', { class: 'shift-day' + (list.length ? ' has-ca' : '') + (d === today ? ' is-today' : ''), id: 'day-' + d },
+        h('div', { class: 'shift-date' }, h('span', { text: weekdayShort(d) }), h('strong', { text: ddmm(d) }),
+          list.length ? h('small', { text: t('sh.n', { n: list.length }) }) : null),
+        h('div', { class: 'shift-opts' }, ticks, others,
+          locked ? null : h('button', { type: 'button', class: 'tick-add', 'aria-label': t('sh.addOtherOn', { date: fmtDate(d, false) }), title: t('sh.addOtherOn', { date: fmtDate(d, false) }), onclick: () => addOther(d) }, icon('plus'))));
     });
-    const grid = h('div', { class: 'grid-wrap' }, h('table', { class: 'tick-grid' }, h('tbody', null, body)));
-    const submit = {
+    const grid = h('div', null,
+      rows.length ? h('ul', { class: 'shift-days' }, rows) : h('p', { class: 'note', text: t('sh.noClassDays') }),
+      locked ? null : h('button', { type: 'button', class: 'btn btn-ghost btn-block add-any', onclick: () => addOther(null) }, icon('plus'), t('sh.addAnyDay')));    const submit = {
       notSent: () => [h('p', { class: 'note', text: t('sh.sendHint') }),
         h('button', { type: 'button', class: 'btn btn-primary btn-block', disabled: !data.shifts.length, onclick: sendMonth }, icon('check'), t('sh.send', { m }))],
       returned: () => [h('p', { class: 'note', text: t('sh.sendHint') }),

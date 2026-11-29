@@ -574,6 +574,32 @@ body.is-auth .portal-footer { display: none; }
 }
 .wd-opt input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .wd-opt input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
+/* Chấm ca: a short list of class days, each with only that day's classes */
+.shift-days { display: grid; gap: .5rem; }
+.shift-day {
+  display: grid; grid-template-columns: 56px minmax(0, 1fr); gap: .625rem; align-items: center;
+  padding: .5rem .5rem .5rem .375rem; border: 1px solid var(--line); border-radius: 14px; background: var(--white); scroll-margin: 100px;
+}
+.shift-day.has-ca { background: #F3FAF5; border-color: var(--mint-2); }
+.shift-day.is-today { box-shadow: inset 0 0 0 2px var(--leaf); }
+.shift-date { display: grid; justify-items: center; line-height: 1.15; text-align: center; }
+.shift-date span { font-size: .75rem; font-weight: 700; color: var(--muted); }
+.shift-date strong { font-size: .9375rem; }
+.shift-date small { margin-top: .125rem; font-size: .6875rem; font-weight: 700; color: var(--leaf); }
+.shift-opts { display: flex; flex-wrap: wrap; gap: .375rem; align-items: center; }
+.shift-tick {
+  display: inline-flex; align-items: center; gap: .5rem; min-height: 48px; padding: .25rem .75rem .25rem .5rem;
+  border: 1.5px solid var(--line); border-radius: 12px; background: var(--white); color: var(--ink); cursor: pointer; text-align: left;
+}
+.shift-tick:hover { border-color: var(--leaf); }
+.shift-tick[aria-checked="true"] { border-color: var(--leaf); background: var(--mint); }
+.shift-tick[aria-checked="true"] .tick-box { background: var(--leaf); border-color: var(--leaf); }
+.shift-tick:disabled { opacity: .55; cursor: not-allowed; }
+.shift-tick-name { display: grid; line-height: 1.2; }
+.shift-tick-name > span { font-weight: 700; font-size: .875rem; }
+.shift-tick-name small { font-size: .75rem; color: var(--muted); }
+.shift-opts .chip { min-height: 40px; }
+.add-any { margin-top: .75rem; }
 /* ---------- Folded cards (<details>): summary row with a chevron, details on tap ---------- */
 .fold > summary { list-style: none; cursor: pointer; }
 .fold > summary::-webkit-details-marker { display: none; }
