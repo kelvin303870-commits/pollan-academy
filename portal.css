@@ -535,6 +535,15 @@ body.is-auth .portal-footer { display: none; }
 .pay-stat { display: grid; gap: .125rem; padding: .75rem .875rem; border-radius: 16px; background: var(--mist); min-width: 0; }
 .pay-stat span { font-size: .8125rem; font-weight: 600; color: var(--muted); }
 .pay-stat strong { font: 700 1.0625rem/1.25 var(--font-text); overflow-wrap: anywhere; }
+.pay-stat.is-empty { background: #FFF6E0; }
+.pay-stat.is-empty strong { color: #6B4B00; }
+.stat-edit {
+  display: inline-flex; align-items: center; justify-content: center; gap: .375rem; margin-top: .375rem;
+  min-height: 40px; padding: 0 .75rem; border: 1.5px solid var(--leaf); border-radius: 12px;
+  background: var(--white); color: var(--leaf); font: 600 .875rem/1 var(--font-text); cursor: pointer;
+}
+.stat-edit .ico { width: 16px; height: 16px; }
+.stat-edit:hover { background: var(--mint); }
 .pay-stat-main { background: var(--ink); color: var(--white); }
 .pay-stat-main span { color: var(--mint-2); }
 .pay-stat-main strong { font: 800 1.25rem/1.2 var(--font-display); }

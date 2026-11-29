@@ -126,20 +126,20 @@ const TEXT = {
     'sh.dayCount': 'Ngày này: {n} ca', 'sh.dayNone': 'Ngày này chưa có ca nào.',
     'sh.added': 'Đã thêm 1 ca: {name}.', 'sh.removed': 'Đã bỏ 1 ca: {name}.',
     'sh.month': 'Tháng {m}', 'sh.prevMonth': 'Tháng trước', 'sh.nextMonth': 'Tháng sau', 'sh.thisMonth': 'Tháng này',
-    'sh.total': 'Tổng cộng', 'sh.n': '{n} ca', 'sh.rate': 'Đơn giá', 'sh.perCa': '{money} / ca', 'sh.payout': 'Thành tiền',
-    'sh.noRate': 'Chưa có đơn giá', 'sh.breakdown': '{d} ngày {k} ca', 'sh.noShifts': 'Tháng này chưa có ca nào.',
+    'sh.total': 'Tổng cộng', 'sh.n': '{n} ca', 'sh.rate': 'Lương mỗi ca', 'sh.perCa': '{money} / ca', 'sh.payout': 'Tổng lương',
+    'sh.noRate': 'Chưa đặt lương', 'sh.breakdown': '{d} ngày {k} ca', 'sh.noShifts': 'Tháng này chưa có ca nào.',
     'sh.weeks': 'Chi tiết theo tuần', 'sh.weeksHint': 'Bấm vào một tuần để xem từng ngày.', 'sh.week': '{a} – {b}',
     'sh.colDate': 'Ngày', 'sh.colDay': 'Thứ', 'sh.colCa': 'Ca', 'sh.colClass': 'Lớp', 'sh.off': 'Nghỉ', 'sh.edit': 'Sửa ngày {date}',
     'sh.paid': 'Đã thanh toán ngày {date}', 'sh.open': 'Chưa chốt',
     'sh.locked': 'Tháng này đã được chốt và thanh toán nên không sửa được nữa. Cần sửa, hãy nhắn trung tâm.',
     'pay.allTotal': 'Tổng chi tháng {m}', 'pay.allSub': '{t} giáo viên · {n} ca · đã trả {p}/{t}',
-    'pay.setRate': 'Đặt đơn giá', 'pay.changeRate': 'Đổi đơn giá', 'pay.rateTitle': 'Đơn giá mỗi ca của {name}',
-    'pay.rateLabel': 'Số tiền mỗi ca (đồng)', 'pay.rateHint': 'Ví dụ: 150000 hoặc 150.000', 'pay.rateErr': 'Nhập số tiền, ví dụ 150000.', 'pay.rateSaved': 'Đã lưu đơn giá cho {name}.',
+    'pay.setRate': 'Đặt lương', 'pay.changeRate': 'Đổi lương', 'pay.rateTitle': 'Lương mỗi ca của {name}',
+    'pay.rateLabel': 'Lương mỗi ca (đồng)', 'pay.rateHint': 'Ví dụ: 150000 hoặc 150.000', 'pay.rateErr': 'Nhập số tiền, ví dụ 150000.', 'pay.rateSaved': 'Đã lưu lương mỗi ca cho {name}.',
     'pay.close': 'Chốt & đánh dấu đã trả', 'pay.closeTitle': 'Chốt tháng {m} cho {name}?',
     'pay.closeQ': '{n} ca × {rate} = {amount}. Sau khi chốt, giáo viên không thêm hoặc bỏ ca của tháng này được nữa.', 'pay.closeOk': 'Chốt tháng', 'pay.closed': 'Đã chốt tháng {m} cho {name}.',
     'pay.reopen': 'Mở lại tháng', 'pay.reopenTitle': 'Mở lại tháng {m} cho {name}?',
     'pay.reopenQ': 'Giáo viên sẽ sửa được ca của tháng này. Ghi nhận đã trả {amount} sẽ bị xoá.', 'pay.reopened': 'Đã mở lại tháng {m} cho {name}.',
-    'pay.needRate': 'Hãy đặt đơn giá trước khi chốt tháng.', 'pay.noneTitle': 'Chưa có giáo viên nào', 'pay.noneText': 'Duyệt tài khoản giáo viên để họ bắt đầu ghi ca dạy.',
+    'pay.needRate': 'Hãy đặt lương mỗi ca trước khi chốt tháng.', 'pay.noneTitle': 'Chưa có giáo viên nào', 'pay.noneText': 'Duyệt tài khoản giáo viên để họ bắt đầu ghi ca dạy.',
     'pay.paidChip': 'Đã trả', 'pay.unpaidChip': 'Chưa trả', 'pay.paidNote': 'Đã trả {amount} ngày {date} ({n} ca × {rate}).',
     'st.notSent': 'Chưa gửi duyệt', 'st.submitted': 'Chờ duyệt', 'st.returned': 'Bị trả lại', 'st.approved': 'Đã duyệt', 'st.paid': 'Đã trả',
     'sh.send': 'Gửi duyệt tháng {m}', 'sh.sendHint': 'Khi đã ghi đủ ca của tháng, bấm để gửi cho trung tâm duyệt.',
@@ -269,20 +269,20 @@ const TEXT = {
     'sh.dayCount': 'This day: {n} shifts', 'sh.dayNone': 'No shifts on this day yet.',
     'sh.added': 'Added 1 shift: {name}.', 'sh.removed': 'Removed 1 shift: {name}.',
     'sh.month': 'Month {m}', 'sh.prevMonth': 'Previous month', 'sh.nextMonth': 'Next month', 'sh.thisMonth': 'This month',
-    'sh.total': 'Total', 'sh.n': '{n} shifts', 'sh.rate': 'Rate', 'sh.perCa': '{money} / shift', 'sh.payout': 'Amount',
-    'sh.noRate': 'No rate set yet', 'sh.breakdown': '{d} days × {k} shifts', 'sh.noShifts': 'No shifts this month yet.',
+    'sh.total': 'Total', 'sh.n': '{n} shifts', 'sh.rate': 'Pay per shift', 'sh.perCa': '{money} / shift', 'sh.payout': 'Total pay',
+    'sh.noRate': 'Pay not set yet', 'sh.breakdown': '{d} days × {k} shifts', 'sh.noShifts': 'No shifts this month yet.',
     'sh.weeks': 'Week by week', 'sh.weeksHint': 'Tap a week to see each day.', 'sh.week': '{a} – {b}',
     'sh.colDate': 'Date', 'sh.colDay': 'Day', 'sh.colCa': 'Shifts', 'sh.colClass': 'Classes', 'sh.off': 'Off', 'sh.edit': 'Edit {date}',
     'sh.paid': 'Paid on {date}', 'sh.open': 'Not closed yet',
     'sh.locked': 'This month has been closed and paid, so it can’t be changed. To fix something, message the centre.',
     'pay.allTotal': 'Total for {m}', 'pay.allSub': '{t} teachers · {n} shifts · {p}/{t} paid',
-    'pay.setRate': 'Set rate', 'pay.changeRate': 'Change rate', 'pay.rateTitle': '{name}’s rate per shift',
-    'pay.rateLabel': 'Amount per shift (đồng)', 'pay.rateHint': 'For example: 150000 or 150.000', 'pay.rateErr': 'Enter an amount, for example 150000.', 'pay.rateSaved': 'Rate saved for {name}.',
+    'pay.setRate': 'Set pay', 'pay.changeRate': 'Change pay', 'pay.rateTitle': '{name}’s pay per shift',
+    'pay.rateLabel': 'Pay per shift (đồng)', 'pay.rateHint': 'For example: 150000 or 150.000', 'pay.rateErr': 'Enter an amount, for example 150000.', 'pay.rateSaved': 'Pay per shift saved for {name}.',
     'pay.close': 'Close month & mark paid', 'pay.closeTitle': 'Close {m} for {name}?',
     'pay.closeQ': '{n} shifts × {rate} = {amount}. After closing, the teacher can’t add or remove shifts for this month.', 'pay.closeOk': 'Close month', 'pay.closed': '{m} closed for {name}.',
     'pay.reopen': 'Reopen month', 'pay.reopenTitle': 'Reopen {m} for {name}?',
     'pay.reopenQ': 'The teacher will be able to change this month’s shifts again. The record of paying {amount} will be deleted.', 'pay.reopened': '{m} reopened for {name}.',
-    'pay.needRate': 'Set a rate before closing the month.', 'pay.noneTitle': 'No teachers yet', 'pay.noneText': 'Approve teacher accounts so they can start recording shifts.',
+    'pay.needRate': 'Set the pay per shift before closing the month.', 'pay.noneTitle': 'No teachers yet', 'pay.noneText': 'Approve teacher accounts so they can start recording shifts.',
     'pay.paidChip': 'Paid', 'pay.unpaidChip': 'Not paid', 'pay.paidNote': 'Paid {amount} on {date} ({n} shifts × {rate}).',
     'st.notSent': 'Not sent yet', 'st.submitted': 'Waiting for approval', 'st.returned': 'Sent back', 'st.approved': 'Approved', 'st.paid': 'Paid',
     'sh.send': 'Send {m} for approval', 'sh.sendHint': 'When you’ve recorded all of this month’s shifts, tap to send them to the centre.',
@@ -965,7 +965,7 @@ const dateOf = (ts) => fmtDate(ts.slice(0, 10), false);
 
 /* Month summary (total, rate, amount) and a week-by-week table like a paper timesheet.
    Weeks stay folded so the page stays short. */
-function monthReport(month, { shifts, payout, rate, sub }, onPickDay) {
+function monthReport(month, { shifts, payout, rate, sub }, onPickDay, onEditRate) {
   const byDay = {};
   shifts.forEach((s) => { (byDay[s.work_date] = byDay[s.work_date] || []).push(s.label); });
   const n = payout ? payout.shifts : shifts.length;
@@ -975,10 +975,12 @@ function monthReport(month, { shifts, payout, rate, sub }, onPickDay) {
   Object.values(byDay).forEach((list) => { perDay[list.length] = (perDay[list.length] || 0) + 1; });
   const breakdown = Object.keys(perDay).map(Number).sort((a, b) => a - b).map((k) => t('sh.breakdown', { d: perDay[k], k })).join(' · ');
 
-  const stat = (label, value, cls) => h('div', { class: 'pay-stat' + (cls ? ' ' + cls : '') }, h('span', { text: label }), h('strong', { text: value }));
+  const stat = (label, value, cls, extra) => h('div', { class: 'pay-stat' + (cls ? ' ' + cls : '') }, h('span', { text: label }), h('strong', { text: value }), extra || null);
   const summary = h('div', { class: 'pay-sum' },
     stat(t('sh.total'), t('sh.n', { n })),
-    stat(t('sh.rate'), r == null ? t('sh.noRate') : t('sh.perCa', { money: money(r) })),
+    // The admin changes the pay right inside its box (not once the month is paid: that amount is final)
+    stat(t('sh.rate'), r == null ? t('sh.noRate') : t('sh.perCa', { money: money(r) }), r == null ? 'is-empty' : null,
+      onEditRate && !payout ? h('button', { type: 'button', class: 'stat-edit', onclick: onEditRate }, icon('edit'), t(r == null ? 'pay.setRate' : 'pay.changeRate')) : null),
     stat(t('sh.payout'), amount == null ? '—' : money(amount), 'pay-stat-main'));
   const st = monthStatus(payout, sub);
   const status = h('p', { class: 'pay-status st-' + st }, icon(st === 'paid' || st === 'approved' ? 'check' : st === 'returned' ? 'alert' : 'clock'),
@@ -1504,17 +1506,16 @@ function adminPay() {
     };
 
     function actionsFor(r) {
-      const rateBtn = sBtn(r.rate == null ? 'pay.setRate' : 'pay.changeRate', 'btn-ghost', () => setRate(r.p, r.rate), 'edit');
       switch (r.st) {
         case 'paid': return [
           h('p', { class: 'note ok', text: t('pay.paidNote', { amount: money(r.payout.amount), date: dateOf(r.payout.paid_at), n: r.payout.shifts, rate: money(r.payout.rate) }) }),
           sBtn('pay.reopen', 'btn-text-danger', () => reopen(r))];
-        case 'approved': return [h('p', { class: 'note', text: t('pay.approvedNote') }), rateBtn,
+        case 'approved': return [h('p', { class: 'note', text: t('pay.approvedNote') }),
           sBtn('pay.return', 'btn-text-danger', () => sendBack(r)), sBtn('pay.close', 'btn-primary', () => closeMonth(r), 'check')];
-        case 'submitted': return [h('p', { class: 'note', text: t('pay.waitingNote', { date: dateOf(r.sub.submitted_at) }) }), rateBtn,
+        case 'submitted': return [h('p', { class: 'note', text: t('pay.waitingNote', { date: dateOf(r.sub.submitted_at) }) }),
           sBtn('pay.return', 'btn-text-danger', () => sendBack(r)), sBtn('pay.approve', 'btn-primary', () => approve(r), 'check')];
-        case 'returned': return [h('p', { class: 'note', text: t('pay.returnedNote', { note: r.sub.note || '' }) }), rateBtn];
-        default: return [h('p', { class: 'note', text: t('pay.notSent') }), rateBtn];
+        case 'returned': return [h('p', { class: 'note', text: t('pay.returnedNote', { note: r.sub.note || '' }) })];
+        default: return [h('p', { class: 'note', text: t('pay.notSent') })];
       }
     }
 
@@ -1527,7 +1528,7 @@ function adminPay() {
             h('span', { text: t('sh.n', { n: r.n }) + ' · ' + (r.amount == null ? t('sh.noRate') : money(r.amount)) })),
           h('span', { class: 'pay-chip st-' + r.st, text: t('st.' + r.st) }),
           icon('chevron', 'fold-chev')),
-        monthReport(month, { shifts: r.mine, payout: r.payout, rate: r.rate, sub: r.sub }),
+        monthReport(month, { shifts: r.mine, payout: r.payout, rate: r.rate, sub: r.sub }, null, () => setRate(r.p, r.rate)),
         h('div', { class: 'pay-actions' }, actionsFor(r)));
       card.addEventListener('toggle', () => { if (card.open) adminState.payOpen.add(r.p.id); else adminState.payOpen.delete(r.p.id); });
       return card;
