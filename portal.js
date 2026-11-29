@@ -192,6 +192,10 @@ const TEXT = {
     'stu.assignTitle': 'Xếp {name} vào lớp', 'stu.assigned': 'Đã xếp {name} vào lớp {cls}.', 'stu.alreadyIn': 'Học viên này đã có lớp. Hãy xoá khỏi lớp cũ trước rồi mới xếp vào lớp mới.',
     'pick.noStudentFree': 'Không còn học viên nào chưa có lớp. Muốn chuyển học viên từ lớp khác, hãy vào tab Học viên và bấm “Xoá khỏi lớp” ở lớp cũ trước.',
     'pick.studentHint': 'Chỉ hiện học viên chưa có lớp. Mỗi học viên chỉ học một lớp.',
+    'att.classDay': 'ngày có lớp', 'att.legendLesson': 'Ngày học của {cls}: {days}',
+    'att.noDays': 'Trung tâm chưa đặt ngày học cố định cho lớp này, bạn vẫn chọn được bất kỳ ngày nào.',
+    'att.noDaysAdmin': 'Lớp này chưa có ngày học cố định. Vào Lớp học → Đổi tên / lịch học để chọn ngày học.',
+    'class.days': 'Ngày học trong tuần', 'class.daysHint': 'Các ngày này sẽ được đánh dấu trên lịch điểm danh của giáo viên.',
     'att.week': 'Tuần {a} – {b}', 'att.prevWeek': 'Tuần trước', 'att.nextWeek': 'Tuần sau', 'att.otherDate': 'Chọn ngày khác',
     'att.pickDay': 'Chọn ngày học', 'att.dayDone': 'đã điểm danh', 'att.dayFuture': 'chưa tới', 'att.legend': 'Chấm xanh: ngày đã điểm danh.',
     'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
@@ -399,6 +403,10 @@ const TEXT = {
     'stu.assignTitle': 'Put {name} in a class', 'stu.assigned': '{name} is now in {cls}.', 'stu.alreadyIn': 'This student is already in a class. Remove them from it first, then add them to the new one.',
     'pick.noStudentFree': 'Every student already has a class. To move a student, go to Students and tap “Remove from class” on their current class first.',
     'pick.studentHint': 'Only students without a class are listed. Each student is in one class.',
+    'att.classDay': 'class day', 'att.legendLesson': '{cls} meets on: {days}',
+    'att.noDays': 'The centre hasn’t set fixed class days for this class; you can still pick any day.',
+    'att.noDaysAdmin': 'This class has no fixed days yet. Go to Classes → Rename / schedule to choose them.',
+    'class.days': 'Class days', 'class.daysHint': 'These days are marked on the teacher’s attendance calendar.',
     'att.week': 'Week {a} – {b}', 'att.prevWeek': 'Previous week', 'att.nextWeek': 'Next week', 'att.otherDate': 'Pick another date',
     'att.pickDay': 'Choose the lesson day', 'att.dayDone': 'attendance taken', 'att.dayFuture': 'not yet', 'att.legend': 'Green dot: attendance already taken.',
     'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
@@ -444,6 +452,26 @@ function t(key, vars) {
   let s = (TEXT[lang] && TEXT[lang][key]) || TEXT.vi[key] || key;
   if (vars) Object.keys(vars).forEach((k) => { s = s.split('{' + k + '}').join(vars[k]); });
   return s;
+}
+
+/* Class days (0 = Sunday … 6 = Saturday) */
+const dowOf = (iso) => { const [y, m, d] = iso.split('-').map(Number); return new Date(y, m - 1, d).getDay(); };
+const dayShortName = (d) => (lang === 'en' ? ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'][d] : (d === 0 ? 'CN' : 'T' + (d + 1)));
+const dayNames = (days) => [1, 2, 3, 4, 5, 6, 0].filter((d) => days.includes(d)).map(dayShortName).join(', ');
+// The class's days as set by the admin, or a guess from its schedule text ("Thứ 7 và Chủ Nhật" -> Sat, Sun)
+function weekdaysOf(c) {
+  if (!c) return [];
+  if (Array.isArray(c.weekdays) && c.weekdays.length) return c.weekdays.map(Number);
+  const s = String(c.schedule || '').normalize('NFD').replace(/[̀-ͯ]/g, '').replace(/đ/gi, 'd').toLowerCase();
+  const out = new Set();
+  if (/chu nhat|\bcn\b|sunday|\bsun\b/.test(s)) out.add(0);
+  const words = { hai: 1, ba: 2, tu: 3, nam: 4, sau: 5, bay: 6 };
+  for (const m of s.matchAll(/(?:thu|\bt)\s*(\d|hai|ba|tu|nam|sau|bay)\b/g)) {
+    const v = /\d/.test(m[1]) ? Number(m[1]) - 1 : words[m[1]];
+    if (v >= 1 && v <= 6) out.add(v);
+  }
+  if (/cuoi tuan|weekend/.test(s)) { out.add(6); out.add(0); }
+  return [...out];
 }
 
 /* ------------------------------------------------------------------
@@ -1087,14 +1115,12 @@ function attendanceTaker(classes, state = {}) {
   const classPicker = h('div', { class: 'class-pills', role: 'radiogroup', 'aria-label': t('att.class') });
   const dayLabel = h('h3', { class: 'day-label' });
   const todayBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('att.today') });
-  const date = h('input', { type: 'date', class: 'date-input', 'aria-label': t('att.date') });
-  // Week strip: tap a day. Arrows move a week. Days already marked get a green dot.
-  const weekLabel = h('strong', { class: 'week-label' });
-  const prevWeek = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.prevWeek'), title: t('att.prevWeek') }, icon('chevron-left'));
-  const nextWeek = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.nextWeek'), title: t('att.nextWeek') }, icon('chevron'));
-  const strip = h('div', { class: 'week-strip', role: 'radiogroup', 'aria-label': t('att.pickDay') });
-  const otherBtn = h('button', { type: 'button', class: 'text-btn', 'aria-expanded': 'false' }, icon('calendar'), t('att.otherDate'));
-  const otherRow = h('div', { class: 'other-date', hidden: true }, date);
+  // Month calendar for the chosen class: its class days are coloured, days already marked get a dot.
+  const calTitle = h('strong', { class: 'cal-title' });
+  const prevMonth = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('sh.prevMonth'), title: t('sh.prevMonth') }, icon('chevron-left'));
+  const nextMonth = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('sh.nextMonth'), title: t('sh.nextMonth') }, icon('chevron'));
+  const cal = h('div', { class: 'cal-grid', role: 'radiogroup', 'aria-label': t('att.pickDay') });
+  const legend = h('p', { class: 'cal-legend' });
   let savedDates = new Set();
   const summary = h('div', { class: 'att-summary', 'aria-live': 'polite' });
   const allBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('att.allPresent') });
@@ -1106,10 +1132,22 @@ function attendanceTaker(classes, state = {}) {
   const recent = h('ul', { class: 'recent-list' });
 
   const okToLeave = async () => !dirty || !!(await confirmDialog(t('att.discardTitle'), t('att.discard'), t('att.discardOk')));
+  const currentClass = () => sorted.find((c) => c.id === state.classId);
+  const isLessonDay = (iso, c) => { const days = weekdaysOf(c); return days.includes(dowOf(iso)); };
+  // The most recent class day on or before a date (within a week), so a class opens on a sensible day
+  function nearestLessonDay(iso, c) {
+    if (!weekdaysOf(c).length) return iso;
+    for (let i = 0; i < 7; i++) { const d = shiftISO(iso, -i); if (isLessonDay(d, c)) return d; }
+    return iso;
+  }
   async function go(classId, iso) {
     if (classId === state.classId && iso === state.date) return;
-    if (!(await okToLeave())) { date.value = state.date; return; }
-    state.classId = classId; state.date = iso;
+    if (!(await okToLeave())) return;
+    if (classId !== state.classId) {
+      const c = sorted.find((x) => x.id === classId);
+      if (!isLessonDay(iso, c)) iso = nearestLessonDay(iso > todayISO() ? todayISO() : iso, c);
+    }
+    state.classId = classId; state.date = iso; state.calMonth = monthOf(iso);
     load();
   }
 
@@ -1119,34 +1157,38 @@ function attendanceTaker(classes, state = {}) {
       onclick: () => go(c.id, state.date),
     }, c.name)));
     dayLabel.textContent = fmtLong(state.date);
-    date.value = state.date;
-    date.max = todayISO();
     todayBtn.hidden = state.date === todayISO();
-    drawStrip();
+    drawCalendar();
   }
 
-  // Monday-to-Sunday week around the chosen day; future days can't be chosen.
-  function drawStrip() {
-    const [y, m, d] = state.date.split('-').map(Number);
-    const wd = new Date(y, m - 1, d).getDay();
-    const monday = shiftISO(state.date, -((wd + 6) % 7));
-    const days = Array.from({ length: 7 }, (_, i) => shiftISO(monday, i));
+  function drawCalendar() {
+    const c = currentClass();
+    const lessonDays = weekdaysOf(c);
+    const month = state.calMonth || monthOf(state.date);
     const today = todayISO();
-    weekLabel.textContent = t('att.week', { a: ddmm(days[0]), b: ddmm(days[6]) });
-    nextWeek.disabled = days[6] >= today;
-    strip.replaceChildren(...days.map((day) => {
-      const future = day > today;
+    calTitle.textContent = t('sh.month', { m: monthLabel(month) });
+    nextMonth.disabled = month >= monthOf(today);
+    const days = monthDays(month);
+    const lead = (dowOf(days[0]) + 6) % 7; // Monday first
+    const head = [1, 2, 3, 4, 5, 6, 0].map((d) => h('span', { class: 'cal-wd' + (lessonDays.includes(d) ? ' is-lesson' : ''), 'aria-hidden': 'true', text: dayShortName(d) }));
+    const blanks = Array.from({ length: lead }, () => h('span', { class: 'cal-blank', 'aria-hidden': 'true' }));
+    const cells = days.map((day) => {
+      const lesson = lessonDays.includes(dowOf(day));
       const done = savedDates.has(day);
-      const label = fmtLong(day) + (done ? ', ' + t('att.dayDone') : '') + (future ? ', ' + t('att.dayFuture') : '');
+      const future = day > today;
+      const label = fmtLong(day) + (lesson ? ', ' + t('att.classDay') : '') + (done ? ', ' + t('att.dayDone') : '') + (future ? ', ' + t('att.dayFuture') : '');
       return h('button', {
-        type: 'button', role: 'radio', class: 'day-chip' + (day === today ? ' is-today' : '') + (done ? ' is-done' : ''),
-        'aria-checked': String(day === state.date), 'aria-label': label, disabled: future,
+        type: 'button', role: 'radio', disabled: future, 'aria-label': label, 'aria-checked': String(day === state.date),
+        class: 'cal-day' + (lesson ? ' is-lesson' : '') + (done ? ' is-done' : '') + (day === today ? ' is-today' : ''),
         onclick: () => go(state.classId, day),
-      }, h('span', { class: 'day-wd', text: weekdayShort(day) }), h('span', { class: 'day-num', text: String(Number(day.slice(8, 10))) }),
-        h('span', { class: 'day-dot', 'aria-hidden': 'true' }));
-    }));
+      }, h('span', { class: 'cal-num', text: String(Number(day.slice(8, 10))) }), h('span', { class: 'cal-dot', 'aria-hidden': 'true' }));
+    });
+    cal.replaceChildren(...head, ...blanks, ...cells);
+    legend.replaceChildren(...(lessonDays.length
+      ? [h('span', { class: 'lg lg-lesson' }, h('i', { 'aria-hidden': 'true' }), t('att.legendLesson', { cls: c.name, days: dayNames(lessonDays) })),
+         h('span', { class: 'lg lg-done' }, h('i', { 'aria-hidden': 'true' }), t('att.dayDone'))]
+      : [h('span', { class: 'lg' }, t(me.role === 'admin' ? 'att.noDaysAdmin' : 'att.noDays'))]));
   }
-
   function picked(s) { const r = list.querySelector(`input[name="st-${s.id}"]:checked`); return r ? r.value : null; }
 
   function refreshCounts() {
@@ -1203,7 +1245,7 @@ function attendanceTaker(classes, state = {}) {
       const byDate = {};
       hist.forEach((r) => { (byDate[r.lesson_date] = byDate[r.lesson_date] || { present: 0, late: 0, absent: 0 })[r.status]++; });
       savedDates = new Set(Object.keys(byDate));
-      drawStrip();
+      drawCalendar();
       const dates = Object.keys(byDate).slice(0, 10);
       recent.replaceChildren(...(dates.length ? dates.map((d) => h('li', null,
         h('button', { type: 'button', class: 'recent-item', 'aria-current': d === state.date ? 'date' : null, onclick: () => go(state.classId, d) },
@@ -1240,26 +1282,21 @@ function attendanceTaker(classes, state = {}) {
     }
   });
 
-  date.addEventListener('change', () => { if (date.value) go(state.classId, date.value > todayISO() ? todayISO() : date.value); });
-  prevWeek.addEventListener('click', () => go(state.classId, shiftISO(state.date, -7)));
-  nextWeek.addEventListener('click', () => { const n = shiftISO(state.date, 7); go(state.classId, n > todayISO() ? todayISO() : n); });
+  prevMonth.addEventListener('click', () => { state.calMonth = addMonths(state.calMonth || monthOf(state.date), -1); drawCalendar(); });
+  nextMonth.addEventListener('click', () => { state.calMonth = addMonths(state.calMonth || monthOf(state.date), 1); drawCalendar(); });
   todayBtn.addEventListener('click', () => go(state.classId, todayISO()));
-  otherBtn.addEventListener('click', () => {
-    const open = otherRow.hidden;
-    otherRow.hidden = !open;
-    otherBtn.setAttribute('aria-expanded', String(open));
-    if (open) { date.focus(); if (date.showPicker) { try { date.showPicker(); } catch (e) {} } }
-  });
+  // First visit: start on today's class, or the most recent class day before it
+  if (!state.calMonth) { state.date = nearestLessonDay(state.date, currentClass()); state.calMonth = monthOf(state.date); }
   load();
 
   return h('section', { class: 'card att-card' },
     h('p', { class: 'label', text: t('att.class') }),
     classPicker,
-    h('div', { class: 'week-head' }, prevWeek, weekLabel, nextWeek),
-    strip,
+    h('div', { class: 'cal-card' },
+      h('div', { class: 'week-head' }, prevMonth, calTitle, nextMonth),
+      cal,
+      legend),
     h('div', { class: 'att-day' }, dayLabel, todayBtn),
-    h('div', { class: 'date-tools' }, otherBtn, h('span', { class: 'note', text: t('att.legend') })),
-    otherRow,
     summary,
     h('div', { class: 'att-tools' }, allBtn),
     list,
@@ -1277,7 +1314,7 @@ async function drawTeacher(state) {
   render(h('p', { class: 'note', text: t('loading') }));
   let classes;
   try {
-    classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active, hours, start_time, end_time)').eq('teacher_id', me.id)))
+    classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active, hours, start_time, end_time, weekdays)').eq('teacher_id', me.id)))
       .map((r) => r.classes).filter((c) => c && c.active);
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
   const views = [['att', 'tview.att', 'check'], ['shifts', 'tview.shifts', 'clock'], ['ann', 'tview.ann', 'message']];
@@ -1709,7 +1746,19 @@ function dSelect(name, labelKey, options, { required = true, value = '', errKey 
   return { name, node: field('dlg-' + (++fieldSeq), labelKey, sel), value: () => sel.value,
     validate: () => setErr(sel, !required || sel.value ? null : errKey) };
 }
-// Lesson time: two time boxes (start, end) in one field
+// Class days: seven tick boxes, Monday first
+function dWeekdays(value) {
+  const chosen = new Set(value || []);
+  const boxes = [1, 2, 3, 4, 5, 6, 0].map((d) => {
+    const input = h('input', { type: 'checkbox', value: String(d), checked: chosen.has(d) });
+    return h('label', { class: 'wd-opt' }, input, h('span', { text: dayShortName(d) }));
+  });
+  const node = h('fieldset', { class: 'field wd-field' },
+    h('legend', { text: t('class.days') }),
+    h('p', { class: 'hint', text: t('class.daysHint') }),
+    h('div', { class: 'wd-options' }, boxes));
+  return { name: 'weekdays', node, value: () => { const v = [...node.querySelectorAll('input:checked')].map((i) => Number(i.value)); return v.length ? v : null; } };
+}// Lesson time: two time boxes (start, end) in one field
 const hhmm = (v) => (v ? String(v).slice(0, 5) : '');
 function dTimes(start, end) {
   const a = h('input', { type: 'time', value: hhmm(start), 'aria-label': t('class.start') });
@@ -1772,7 +1821,7 @@ let db = null;
 async function loadAdminData() {
   const [profiles, classes, classTeachers, students, classStudents, studentParents, waiting] = await Promise.all([
     check(sb.from('profiles').select('id, full_name, role, title, signup_as, created_at, profile_phones(phone), profile_usernames(username)')),
-    check(sb.from('classes').select('id, name, schedule, active, hours, category, start_time, end_time, created_at')),
+    check(sb.from('classes').select('id, name, schedule, active, hours, category, start_time, end_time, weekdays, created_at')),
     check(sb.from('class_teachers').select('class_id, teacher_id')),
     check(sb.from('students').select('id, full_name, active')),
     check(sb.from('class_students').select('class_id, student_id')),
@@ -1891,11 +1940,12 @@ async function addClassDialog() {
   const v = await openDialog({ title: t('class.add'), okText: t('class.add'), fields: [
     dText('name', 'class.name', '', { placeholder: t('class.namePh'), errKey: 'class.nameErr' }),
     dText('schedule', 'class.schedule', '', { required: false, max: 120, placeholder: t('class.schedulePh') }),
+    dWeekdays(null),
     dTimes(null, null),
     dHours('hours', 'class.hours', '', false, 'class.hoursAuto'),
     dCategory(''),
   ] });
-  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null }), t('class.added', { name: v.name }));
+  if (v) act(sb.from('classes').insert({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null, weekdays: v.weekdays }), t('class.added', { name: v.name }));
 }
 
 async function pickDialog(titleKey, vars, labelKey, options, emptyKey, onPick, hintKey) {
@@ -1929,11 +1979,12 @@ function classCard(c, key) {
     const v = await openDialog({ title: t('class.editTitle'), fields: [
       dText('name', 'class.name', c.name, { errKey: 'class.nameErr' }),
       dText('schedule', 'class.schedule', c.schedule, { required: false, max: 120, placeholder: t('class.schedulePh') }),
+      dWeekdays(weekdaysOf(c)),
       dTimes(c.start_time, c.end_time),
       dHours('hours', 'class.hours', c.hours, false, 'class.hoursAuto'),
       dCategory(c.category),
     ] });
-    if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null }).eq('id', c.id), t('class.saved'));
+    if (v) act(sb.from('classes').update({ name: v.name, schedule: v.schedule, start_time: v.times.start, end_time: v.times.end, hours: v.hours, category: v.category || null, weekdays: v.weekdays }).eq('id', c.id), t('class.saved'));
   };
   const del = async () => {
     if (await confirmDialog(t('class.delete'), t('class.deleteQ', { name: c.name }), t('class.delete'))) {
@@ -1944,7 +1995,7 @@ function classCard(c, key) {
     h('summary', { class: 'cc-head' },
       h('div', { class: 'cc-title' },
         h('h3', { text: c.name }),
-        h('p', { class: 'cc-sub' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
+        h('p', { class: 'cc-sub' }, icon('calendar'), h('span', { text: dayNames(weekdaysOf(c)) || c.schedule || t('class.noSchedule') })),
         h('p', { class: 'cc-sub' }, icon('clock'), h('span', { text: [classTime(c) || t('class.noTime'), c.hours != null ? t('class.perLesson', { h: fmtHours(c.hours) }) : null].filter(Boolean).join(' · ') })),
         h('p', { class: 'cc-meta', text: t('class.summary', { t: tIds.length, s: studentsIn.length }) })),
       icon('chevron', 'fold-chev')),

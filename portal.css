@@ -539,6 +539,41 @@ body.is-auth .portal-footer { display: none; }
 .text-btn .ico { width: 17px; height: 17px; }
 .text-btn:hover { text-decoration: underline; }
 .other-date { margin-bottom: .5rem; }
+/* Attendance: month calendar per class */
+.cal-card { margin: 1.25rem 0 .25rem; padding: .75rem; border: 1px solid var(--line); border-radius: 18px; background: var(--white); }
+.cal-card .week-head { margin: 0 0 .5rem; }
+.cal-title { text-align: center; font-size: 1rem; }
+.cal-grid { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.cal-wd { padding: .25rem 0; text-align: center; font-size: .75rem; font-weight: 700; color: var(--muted); }
+.cal-wd.is-lesson { color: var(--leaf); }
+.cal-day {
+  position: relative; display: grid; justify-items: center; align-content: center; gap: 2px; min-height: 44px; padding: 0;
+  border: 1.5px solid transparent; border-radius: 12px; background: transparent; color: var(--muted); cursor: pointer;
+  font: 600 .9375rem/1 var(--font-text);
+}
+.cal-day:hover:not(:disabled) { border-color: var(--line); }
+.cal-day.is-lesson { background: var(--mint); color: var(--ink); font-weight: 800; }
+.cal-day.is-today { border-color: var(--leaf); }
+.cal-dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.cal-day.is-done .cal-dot { background: var(--leaf); }
+.cal-day[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.cal-day[aria-checked="true"].is-done .cal-dot { background: var(--mint-2); }
+.cal-day:disabled { opacity: .35; cursor: not-allowed; }
+.cal-legend { display: flex; flex-wrap: wrap; gap: .25rem 1rem; margin-top: .625rem; font-size: .8125rem; color: var(--muted); }
+.lg { display: inline-flex; align-items: center; gap: .375rem; }
+.lg i { display: inline-block; flex: none; }
+.lg-lesson i { width: 14px; height: 14px; border-radius: 4px; background: var(--mint); }
+.lg-done i { width: 7px; height: 7px; border-radius: 50%; background: var(--leaf); }
+/* Class days tick boxes in the class form */
+.wd-options { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.wd-opt { position: relative; display: block; cursor: pointer; }
+.wd-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.wd-opt span {
+  display: grid; place-items: center; min-height: 44px; border: 1.5px solid var(--line); border-radius: 12px;
+  font: 700 .875rem/1 var(--font-text); color: var(--ink); background: var(--white);
+}
+.wd-opt input:checked + span { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.wd-opt input:focus-visible + span { outline: 3px solid var(--focus); outline-offset: 2px; }
 /* ---------- Folded cards (<details>): summary row with a chevron, details on tap ---------- */
 .fold > summary { list-style: none; cursor: pointer; }
 .fold > summary::-webkit-details-marker { display: none; }
