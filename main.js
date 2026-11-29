@@ -544,10 +544,14 @@
     var bg = doc.createElementNS(NS, 'svg');
     bg.setAttribute('class', 'intro-paths');
     bg.setAttribute('viewBox', '0 0 696 316');
-    bg.setAttribute('preserveAspectRatio', 'xMidYMid slice');
+    // On a tall phone screen "slice" would show only a thin strip of the curves,
+    // so there the drawing is stretched to fill the section and lines keep a fixed pixel width
+    var narrow = window.innerWidth < 700;
+    bg.setAttribute('preserveAspectRatio', narrow ? 'none' : 'xMidYMid slice');
+    if (narrow) bg.classList.add('is-narrow');
     bg.setAttribute('aria-hidden', 'true');
     bg.setAttribute('focusable', 'false');
-    var layers = window.innerWidth < 700 ? [1] : [1, -1];
+    var layers = [1, -1];
     layers.forEach(function (pos) {
       for (var i = 0; i < 36; i += 2) {
         var a = 380 - i * 5 * pos, b = 312 - i * 5 * pos, c = 152 - i * 5 * pos, d = 616 - i * 5 * pos, e = 684 - i * 5 * pos;
@@ -555,8 +559,8 @@
         p.setAttribute('d', 'M-' + a + ' -' + (189 + i * 6) + 'C-' + a + ' -' + (189 + i * 6) + ' -' + b + ' ' + (216 - i * 6) + ' ' + c + ' ' + (343 - i * 6) +
           'C' + d + ' ' + (470 - i * 6) + ' ' + e + ' ' + (875 - i * 6) + ' ' + e + ' ' + (875 - i * 6));
         p.setAttribute('pathLength', '1');
-        p.style.strokeWidth = (0.5 + i * 0.03).toFixed(2);
-        p.style.opacity = (0.12 + i * 0.016).toFixed(3);
+        p.style.strokeWidth = narrow ? (1 + i * 0.035).toFixed(2) : (0.5 + i * 0.03).toFixed(2);
+        p.style.opacity = narrow ? Math.min(0.75, 0.22 + i * 0.02).toFixed(3) : (0.12 + i * 0.016).toFixed(3);
         p.style.animationDuration = (18 + ((i * 7) % 11)) + 's';
         p.style.animationDelay = -((i * 1.7) % 9) + 's';
         bg.appendChild(p);
