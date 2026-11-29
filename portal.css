@@ -499,6 +499,87 @@ body.is-auth .portal-footer { display: none; }
 .recent button:hover { border-color: var(--leaf); }
 .recent button small { display: block; color: var(--muted); font-size: .75rem; }
 
+/* ---------- Folded cards (<details>): summary row with a chevron, details on tap ---------- */
+.fold > summary { list-style: none; cursor: pointer; }
+.fold > summary::-webkit-details-marker { display: none; }
+.fold-chev { color: var(--muted); transition: transform var(--dur) var(--ease-out); }
+.fold[open] > summary .fold-chev { transform: rotate(90deg); }
+.fold > summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 4px; border-radius: 12px; }
+.class-card.fold > summary { align-items: center; min-height: 44px; }
+.cc-meta { margin-top: .25rem; font-size: .8125rem; font-weight: 600; color: var(--leaf); }
+.class-card.fold .cc-tools { margin-top: .875rem; padding-top: .875rem; border-top: 1px solid var(--line); flex-wrap: wrap; }
+.tabs-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.tabs-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+
+/* ---------- Shifts (ca) ---------- */
+.shift-card > h2 { margin-bottom: 0; }
+.shift-pill { display: inline-flex; align-items: center; gap: .375rem; }
+.shift-pill .ico { width: 17px; height: 17px; }
+.shift-pill[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.shift-pill:disabled, .chip-add:disabled { opacity: .55; cursor: not-allowed; }
+.pill-n { padding: 0 .375rem; border-radius: 999px; background: var(--mint-2); color: var(--ink); font-size: .8125rem; }
+.shift-pills { margin-top: .5rem; }
+.chip-static { padding-right: .875rem; }
+.day-total { margin-top: .75rem; font-weight: 600; color: var(--leaf); }
+.lock-note {
+  display: flex; align-items: flex-start; gap: .5rem; margin-top: 1rem; padding: .75rem .875rem;
+  border-radius: 14px; background: #FFF6E0; color: #6B4B00; font-size: .9375rem;
+}
+.lock-note .ico { width: 18px; height: 18px; margin-top: .1rem; }
+
+.month-nav { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: .5rem; margin-bottom: 1rem; }
+.month-name { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: .25rem .75rem; text-align: center; }
+.month-name strong { font: 700 var(--step-1)/1.2 var(--font-display); }
+
+.pay-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; }
+.pay-stat { display: grid; gap: .125rem; padding: .75rem .875rem; border-radius: 16px; background: var(--mist); min-width: 0; }
+.pay-stat span { font-size: .8125rem; font-weight: 600; color: var(--muted); }
+.pay-stat strong { font: 700 1.0625rem/1.25 var(--font-text); overflow-wrap: anywhere; }
+.pay-stat-main { background: var(--ink); color: var(--white); }
+.pay-stat-main span { color: var(--mint-2); }
+.pay-stat-main strong { font: 800 1.25rem/1.2 var(--font-display); }
+.pay-status { display: inline-flex; align-items: center; gap: .375rem; margin: .75rem 0 .375rem; font-size: .875rem; font-weight: 600; color: var(--muted); }
+.pay-status .ico { width: 16px; height: 16px; }
+.pay-status.is-paid { color: var(--leaf); }
+.portal .weeks-title { margin: 1.25rem 0 .125rem; }
+.weeks { display: grid; gap: .375rem; margin-top: .625rem; }
+.week { border: 1px solid var(--line); border-radius: 14px; background: var(--white); }
+.week > summary { display: flex; align-items: center; gap: .75rem; min-height: 48px; padding: .5rem .75rem .5rem 1rem; }
+.week-range { font-weight: 600; }
+.week-count { margin-left: auto; font-size: .875rem; font-weight: 600; color: var(--leaf); }
+.week[open] { border-color: var(--leaf); }
+.table-wrap { overflow-x: auto; padding: 0 .5rem .5rem; }
+.sh-table { width: 100%; border-collapse: collapse; font-size: .875rem; }
+.sh-table th { text-align: left; font-size: .75rem; font-weight: 600; color: var(--muted); padding: .375rem .5rem; border-bottom: 1px solid var(--line); }
+.sh-table td { padding: .5rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.sh-table tr:last-child td { border-bottom: 0; }
+.sh-table td.num, .sh-table td:nth-child(2) { white-space: nowrap; }
+.sh-table td.num { font-weight: 600; }
+.sh-table tr.is-busy td { background: #FFF6E0; }
+.sh-table tr.is-off td { color: var(--muted); background: #F6F8F7; }
+.day-link {
+  min-height: 36px; min-width: 52px; padding: 0 .375rem; border: 1.5px solid var(--line); border-radius: 10px;
+  background: var(--white); color: var(--leaf); font: 600 .875rem/1 var(--font-text); cursor: pointer;
+}
+.day-link:hover { border-color: var(--leaf); }
+
+/* ---------- Admin: shifts and pay ---------- */
+.pay-head .month-nav { margin-bottom: .75rem; }
+.pay-total { display: grid; justify-items: center; gap: .125rem; text-align: center; }
+.pay-total > span:first-child { font-size: .875rem; font-weight: 600; color: var(--muted); }
+.pay-total strong { font: 800 var(--step-3)/1.1 var(--font-display); }
+.pay-card {
+  background: var(--white); border-radius: 20px; padding: .875rem 1rem;
+  border: 1px solid rgba(21, 63, 39, .06); box-shadow: var(--shadow-soft);
+}
+.pay-card > summary { display: flex; align-items: center; gap: .75rem; min-height: 48px; }
+.pay-card > summary .person-main { flex: 1; }
+.pay-card[open] > summary { padding-bottom: .875rem; margin-bottom: .875rem; border-bottom: 1px solid var(--line); }
+.pay-chip { flex: none; padding: .25rem .625rem; border-radius: 999px; background: #FFF6E0; color: #6B4B00; font-size: .8125rem; font-weight: 600; }
+.pay-chip.is-paid { background: var(--mint); color: var(--ink); }
+.pay-actions { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: .5rem; margin-top: 1rem; padding-top: 1rem; border-top: 1px solid var(--line); }
+.pay-actions .note { flex: 1 1 100%; }
+
 /* Gentle entrance for the log-in and waiting screens only */
 @media (prefers-reduced-motion: no-preference) {
   .auth-hero, .auth-card, .help-card, .state-card { animation: portal-rise .5s var(--ease-out) both; }
@@ -535,6 +616,10 @@ body.is-auth .portal-footer { display: none; }
   .person-actions .btn-text-danger { background: #FDF1F0; }
   .person-actions .btn-ghost { border-width: 1.5px; border-color: var(--field-line); }
   .modal-actions .btn { flex: 1; }
+  .pay-sum { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pay-stat-main { grid-column: 1 / -1; }
+  .pay-actions .btn { flex: 1 1 auto; }
+  .sh-table td:nth-child(2) { font-size: .8125rem; }
 }
 @media (max-width: 380px) {
   .att-row { gap: .5rem; padding-left: .5rem; }

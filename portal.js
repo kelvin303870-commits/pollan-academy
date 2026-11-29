@@ -118,6 +118,29 @@ const TEXT = {
     'student.editTitle': 'Sửa tên học viên', 'student.added': 'Đã thêm {name}.', 'student.deleted': 'Đã xoá {name}.', 'student.renamed': 'Đã đổi tên.',
     'acc.resetTitle': 'Đặt lại mật khẩu cho {name}', 'acc.newPw': 'Mật khẩu mới', 'acc.deleted': 'Đã xoá tài khoản {name}.', 'acc.roleChanged': 'Đã đổi vai trò của {name}.',
     'att.discardTitle': 'Chưa lưu điểm danh', 'att.discardOk': 'Bỏ thay đổi',
+    'class.summary': '{t} giáo viên · {s} học viên', 'class.tools': 'Sửa hoặc xoá lớp',
+    'tab.pay': 'Ca & lương', 'tview.label': 'Mục', 'tview.att': 'Điểm danh', 'tview.shifts': 'Ca dạy',
+    'teacher.leadShifts': 'Chọn ngày, rồi bấm vào lớp bạn đã dạy. Mỗi lần bấm là 1 ca.',
+    'sh.addTitle': 'Ghi ca dạy', 'sh.classes': 'Lớp đã dạy ngày này', 'sh.tapHint': 'Bấm vào lớp để thêm 1 ca. Bấm lại để bỏ.',
+    'sh.other': 'Ca khác', 'sh.otherTitle': 'Thêm ca khác', 'sh.otherLabel': 'Ghi chú cho ca này', 'sh.otherPh': 'Ví dụ: Thế chị Nhi', 'sh.otherErr': 'Nhập ghi chú cho ca này.',
+    'sh.dayCount': 'Ngày này: {n} ca', 'sh.dayNone': 'Ngày này chưa có ca nào.',
+    'sh.added': 'Đã thêm 1 ca: {name}.', 'sh.removed': 'Đã bỏ 1 ca: {name}.',
+    'sh.month': 'Tháng {m}', 'sh.prevMonth': 'Tháng trước', 'sh.nextMonth': 'Tháng sau', 'sh.thisMonth': 'Tháng này',
+    'sh.total': 'Tổng cộng', 'sh.n': '{n} ca', 'sh.rate': 'Đơn giá', 'sh.perCa': '{money} / ca', 'sh.payout': 'Thành tiền',
+    'sh.noRate': 'Chưa có đơn giá', 'sh.breakdown': '{d} ngày {k} ca', 'sh.noShifts': 'Tháng này chưa có ca nào.',
+    'sh.weeks': 'Chi tiết theo tuần', 'sh.weeksHint': 'Bấm vào một tuần để xem từng ngày.', 'sh.week': '{a} – {b}',
+    'sh.colDate': 'Ngày', 'sh.colDay': 'Thứ', 'sh.colCa': 'Ca', 'sh.colClass': 'Lớp', 'sh.off': 'Nghỉ', 'sh.edit': 'Sửa ngày {date}',
+    'sh.paid': 'Đã thanh toán ngày {date}', 'sh.open': 'Chưa chốt',
+    'sh.locked': 'Tháng này đã được chốt và thanh toán nên không sửa được nữa. Cần sửa, hãy nhắn trung tâm.',
+    'pay.allTotal': 'Tổng chi tháng {m}', 'pay.allSub': '{t} giáo viên · {n} ca · đã trả {p}/{t}',
+    'pay.setRate': 'Đặt đơn giá', 'pay.changeRate': 'Đổi đơn giá', 'pay.rateTitle': 'Đơn giá mỗi ca của {name}',
+    'pay.rateLabel': 'Số tiền mỗi ca (đồng)', 'pay.rateHint': 'Ví dụ: 150000 hoặc 150.000', 'pay.rateErr': 'Nhập số tiền, ví dụ 150000.', 'pay.rateSaved': 'Đã lưu đơn giá cho {name}.',
+    'pay.close': 'Chốt & đánh dấu đã trả', 'pay.closeTitle': 'Chốt tháng {m} cho {name}?',
+    'pay.closeQ': '{n} ca × {rate} = {amount}. Sau khi chốt, giáo viên không thêm hoặc bỏ ca của tháng này được nữa.', 'pay.closeOk': 'Chốt tháng', 'pay.closed': 'Đã chốt tháng {m} cho {name}.',
+    'pay.reopen': 'Mở lại tháng', 'pay.reopenTitle': 'Mở lại tháng {m} cho {name}?',
+    'pay.reopenQ': 'Giáo viên sẽ sửa được ca của tháng này. Ghi nhận đã trả {amount} sẽ bị xoá.', 'pay.reopened': 'Đã mở lại tháng {m} cho {name}.',
+    'pay.needRate': 'Hãy đặt đơn giá trước khi chốt tháng.', 'pay.noneTitle': 'Chưa có giáo viên nào', 'pay.noneText': 'Duyệt tài khoản giáo viên để họ bắt đầu ghi ca dạy.',
+    'pay.paidChip': 'Đã trả', 'pay.unpaidChip': 'Chưa trả', 'pay.paidNote': 'Đã trả {amount} ngày {date} ({n} ca × {rate}).',
   },
   en: {
     'portal.sub': 'Portal', logout: 'Log out', loading: 'Loading…',
@@ -220,6 +243,29 @@ const TEXT = {
     'student.editTitle': 'Edit student’s name', 'student.added': '{name} added.', 'student.deleted': '{name} deleted.', 'student.renamed': 'Name changed.',
     'acc.resetTitle': 'Reset password for {name}', 'acc.newPw': 'New password', 'acc.deleted': '{name}’s account deleted.', 'acc.roleChanged': '{name}’s role changed.',
     'att.discardTitle': 'Attendance not saved', 'att.discardOk': 'Discard changes',
+    'class.summary': '{t} teachers · {s} students', 'class.tools': 'Edit or delete class',
+    'tab.pay': 'Shifts & pay', 'tview.label': 'Section', 'tview.att': 'Attendance', 'tview.shifts': 'My shifts',
+    'teacher.leadShifts': 'Choose a day, then tap each class you taught. Each tap is 1 shift.',
+    'sh.addTitle': 'Record shifts', 'sh.classes': 'Classes taught this day', 'sh.tapHint': 'Tap a class to add 1 shift. Tap again to remove it.',
+    'sh.other': 'Other shift', 'sh.otherTitle': 'Add another shift', 'sh.otherLabel': 'Note for this shift', 'sh.otherPh': 'For example: covering for Nhi', 'sh.otherErr': 'Enter a note for this shift.',
+    'sh.dayCount': 'This day: {n} shifts', 'sh.dayNone': 'No shifts on this day yet.',
+    'sh.added': 'Added 1 shift: {name}.', 'sh.removed': 'Removed 1 shift: {name}.',
+    'sh.month': 'Month {m}', 'sh.prevMonth': 'Previous month', 'sh.nextMonth': 'Next month', 'sh.thisMonth': 'This month',
+    'sh.total': 'Total', 'sh.n': '{n} shifts', 'sh.rate': 'Rate', 'sh.perCa': '{money} / shift', 'sh.payout': 'Amount',
+    'sh.noRate': 'No rate set yet', 'sh.breakdown': '{d} days × {k} shifts', 'sh.noShifts': 'No shifts this month yet.',
+    'sh.weeks': 'Week by week', 'sh.weeksHint': 'Tap a week to see each day.', 'sh.week': '{a} – {b}',
+    'sh.colDate': 'Date', 'sh.colDay': 'Day', 'sh.colCa': 'Shifts', 'sh.colClass': 'Classes', 'sh.off': 'Off', 'sh.edit': 'Edit {date}',
+    'sh.paid': 'Paid on {date}', 'sh.open': 'Not closed yet',
+    'sh.locked': 'This month has been closed and paid, so it can’t be changed. To fix something, message the centre.',
+    'pay.allTotal': 'Total for {m}', 'pay.allSub': '{t} teachers · {n} shifts · {p}/{t} paid',
+    'pay.setRate': 'Set rate', 'pay.changeRate': 'Change rate', 'pay.rateTitle': '{name}’s rate per shift',
+    'pay.rateLabel': 'Amount per shift (đồng)', 'pay.rateHint': 'For example: 150000 or 150.000', 'pay.rateErr': 'Enter an amount, for example 150000.', 'pay.rateSaved': 'Rate saved for {name}.',
+    'pay.close': 'Close month & mark paid', 'pay.closeTitle': 'Close {m} for {name}?',
+    'pay.closeQ': '{n} shifts × {rate} = {amount}. After closing, the teacher can’t add or remove shifts for this month.', 'pay.closeOk': 'Close month', 'pay.closed': '{m} closed for {name}.',
+    'pay.reopen': 'Reopen month', 'pay.reopenTitle': 'Reopen {m} for {name}?',
+    'pay.reopenQ': 'The teacher will be able to change this month’s shifts again. The record of paying {amount} will be deleted.', 'pay.reopened': '{m} reopened for {name}.',
+    'pay.needRate': 'Set a rate before closing the month.', 'pay.noneTitle': 'No teachers yet', 'pay.noneText': 'Approve teacher accounts so they can start recording shifts.',
+    'pay.paidChip': 'Paid', 'pay.unpaidChip': 'Not paid', 'pay.paidNote': 'Paid {amount} on {date} ({n} shifts × {rate}).',
   },
 };
 
@@ -286,6 +332,7 @@ const ICONS = {
   key: [['circle', { cx: 7.5, cy: 15.5, r: 5.5 }], ['path', { d: 'm21 2-9.6 9.6M15.5 7.5l3 3L22 7l-3-3' }]],
   swap: [['path', { d: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5' }]],
   x: [['path', { d: 'M18 6 6 18M6 6l12 12' }]],
+  wallet: [['path', { d: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1' }], ['path', { d: 'M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4' }]],
 };
 function icon(name, cls) {
   const svg = document.createElementNS(SVG_NS, 'svg');
@@ -825,7 +872,7 @@ function attendanceTaker(classes, state = {}) {
 }
 
 async function showTeacher() {
-  const state = {};
+  const state = { view: 'att', att: {}, shifts: {} };
   rerender = () => drawTeacher(state);
   drawTeacher(state);
 }
@@ -836,7 +883,180 @@ async function drawTeacher(state) {
     classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active)').eq('teacher_id', me.id)))
       .map((r) => r.classes).filter((c) => c && c.active);
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
-  render(pageHead(t('hello', { name: displayName(me) }), t('teacher.lead')), attendanceTaker(classes, state));
+  const views = [['att', 'tview.att', 'check'], ['shifts', 'tview.shifts', 'clock']];
+  const tabs = h('div', { class: 'tabs tabs-2', role: 'tablist', 'aria-label': t('tview.label') }, views.map(([id, key, ic]) => h('button', {
+    type: 'button', role: 'tab', 'aria-selected': String(state.view === id),
+    onclick: () => { if (state.view !== id) { state.view = id; drawTeacher(state); } },
+  }, icon(ic), h('span', { text: t(key) }))));
+  const body = state.view === 'shifts' ? teacherShifts(classes, state.shifts) : attendanceTaker(classes, state.att);
+  render(pageHead(t('hello', { name: displayName(me) }), t(state.view === 'shifts' ? 'teacher.leadShifts' : 'teacher.lead')), tabs, body);
+}
+
+/* ------------------------------------------------------------------
+   Shifts (ca) and monthly pay
+   ------------------------------------------------------------------ */
+const money = (n) => new Intl.NumberFormat(lang === 'en' ? 'en-GB' : 'vi-VN').format(n) + 'đ';
+const monthOf = (iso) => iso.slice(0, 7) + '-01';
+function addMonths(month, k) { const [y, m] = month.split('-').map(Number); return isoOf(new Date(y, m - 1 + k, 1)); }
+const monthLabel = (month) => month.slice(5, 7) + '/' + month.slice(0, 4);
+const ddmm = (iso) => iso.slice(8, 10) + '/' + iso.slice(5, 7);
+function weekdayLong(iso) {
+  const [y, m, d] = iso.split('-').map(Number);
+  const s = new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'vi-VN', { weekday: 'long' }).format(new Date(y, m - 1, d));
+  return s.charAt(0).toUpperCase() + s.slice(1);
+}
+function monthDays(month) {
+  const [y, m] = month.split('-').map(Number);
+  const n = new Date(y, m, 0).getDate();
+  return Array.from({ length: n }, (_, i) => isoOf(new Date(y, m - 1, i + 1)));
+}
+async function loadShiftMonth(teacherId, month) {
+  const [shifts, payouts, rates] = await Promise.all([
+    check(sb.from('shifts').select('id, work_date, class_id, label').eq('teacher_id', teacherId)
+      .gte('work_date', month).lt('work_date', addMonths(month, 1)).order('created_at')),
+    check(sb.from('payouts').select('month, shifts, rate, amount, paid_at').eq('teacher_id', teacherId).eq('month', month)),
+    check(sb.from('teacher_rates').select('rate').eq('teacher_id', teacherId)),
+  ]);
+  return { shifts, payout: payouts[0] || null, rate: rates[0] ? rates[0].rate : null };
+}
+
+/* Month summary (total, rate, amount) and a week-by-week table like a paper timesheet.
+   Weeks stay folded so the page stays short. */
+function monthReport(month, { shifts, payout, rate }, onPickDay) {
+  const byDay = {};
+  shifts.forEach((s) => { (byDay[s.work_date] = byDay[s.work_date] || []).push(s.label); });
+  const n = payout ? payout.shifts : shifts.length;
+  const r = payout ? payout.rate : rate;
+  const amount = payout ? payout.amount : (r == null ? null : n * r);
+  const perDay = {};
+  Object.values(byDay).forEach((list) => { perDay[list.length] = (perDay[list.length] || 0) + 1; });
+  const breakdown = Object.keys(perDay).map(Number).sort((a, b) => a - b).map((k) => t('sh.breakdown', { d: perDay[k], k })).join(' · ');
+
+  const stat = (label, value, cls) => h('div', { class: 'pay-stat' + (cls ? ' ' + cls : '') }, h('span', { text: label }), h('strong', { text: value }));
+  const summary = h('div', { class: 'pay-sum' },
+    stat(t('sh.total'), t('sh.n', { n })),
+    stat(t('sh.rate'), r == null ? t('sh.noRate') : t('sh.perCa', { money: money(r) })),
+    stat(t('sh.payout'), amount == null ? '—' : money(amount), 'pay-stat-main'));
+  const status = h('p', { class: 'pay-status' + (payout ? ' is-paid' : '') }, icon(payout ? 'check' : 'clock'),
+    h('span', { text: payout ? t('sh.paid', { date: fmtDate(payout.paid_at.slice(0, 10), false) }) : t('sh.open') }));
+
+  // Weeks run Monday to Sunday, cut at the month's edges.
+  const weeks = [];
+  monthDays(month).forEach((d) => {
+    const [y, m, dd] = d.split('-').map(Number);
+    if (!weeks.length || new Date(y, m - 1, dd).getDay() === 1) weeks.push([]);
+    weeks[weeks.length - 1].push(d);
+  });
+  const weekNodes = weeks.map((days) => {
+    const count = days.reduce((sum, d) => sum + (byDay[d] ? byDay[d].length : 0), 0);
+    const rows = days.map((d) => {
+      const list = byDay[d] || [];
+      const dateCell = onPickDay
+        ? h('button', { type: 'button', class: 'day-link', 'aria-label': t('sh.edit', { date: fmtDate(d, false) }), onclick: () => onPickDay(d) }, ddmm(d))
+        : ddmm(d);
+      return h('tr', { class: list.length ? (list.length > 1 ? 'is-busy' : '') : 'is-off' },
+        h('td', null, dateCell), h('td', { text: weekdayLong(d) }),
+        h('td', { class: 'num', text: list.length ? t('sh.n', { n: list.length }) : t('sh.off') }),
+        h('td', { text: list.join(', ') }));
+    });
+    return h('details', { class: 'week fold' },
+      h('summary', null,
+        h('span', { class: 'week-range', text: t('sh.week', { a: ddmm(days[0]), b: ddmm(days[days.length - 1]) }) }),
+        h('span', { class: 'week-count', text: t('sh.n', { n: count }) }),
+        icon('chevron', 'fold-chev')),
+      h('div', { class: 'table-wrap' }, h('table', { class: 'sh-table' },
+        h('thead', null, h('tr', null, ['sh.colDate', 'sh.colDay', 'sh.colCa', 'sh.colClass'].map((k) => h('th', { scope: 'col', text: t(k) })))),
+        h('tbody', null, rows))));
+  });
+
+  return h('div', { class: 'month-report' },
+    summary, status,
+    shifts.length ? h('p', { class: 'note', text: breakdown }) : h('p', { class: 'note', text: t('sh.noShifts') }),
+    h('h3', { class: 'weeks-title', text: t('sh.weeks') }),
+    h('p', { class: 'note', text: t('sh.weeksHint') }),
+    h('div', { class: 'weeks' }, weekNodes));
+}
+
+function monthNav(month, onGo) {
+  const thisMonth = monthOf(todayISO());
+  return h('div', { class: 'month-nav' },
+    h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('sh.prevMonth'), onclick: () => onGo(addMonths(month, -1)) }, icon('chevron-left')),
+    h('div', { class: 'month-name' }, h('strong', { text: t('sh.month', { m: monthLabel(month) }) }),
+      month !== thisMonth ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('sh.thisMonth'), onclick: () => onGo(thisMonth) }) : null),
+    h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('sh.nextMonth'), onclick: () => onGo(addMonths(month, 1)) }, icon('chevron')));
+}
+
+/* Teacher: tap the classes taught on a day (1 tap = 1 shift), see the month and its pay. */
+function teacherShifts(classes, state) {
+  if (!state.date) state.date = todayISO();
+  const sorted = classes.slice().sort(byName);
+  const wrap = h('div', null, h('p', { class: 'note', text: t('loading') }));
+  let data = null;
+  let loadedMonth = null;
+  let working = false;
+
+  async function load() {
+    const month = monthOf(state.date);
+    try { data = await loadShiftMonth(me.id, month); loadedMonth = month; draw(); }
+    catch (e) { wrap.replaceChildren(h('p', { class: 'note bad', text: t('err.generic') })); }
+  }
+  function go(iso) { state.date = iso; if (monthOf(iso) === loadedMonth) draw(); else load(); }
+
+  async function change(promise, msg) {
+    if (working) return;
+    working = true;
+    wrap.querySelectorAll('.shift-pill, .chip button, .chip-add').forEach((b) => { b.disabled = true; });
+    try { await check(promise); toast(msg); } catch (e) { toast(t('err.generic'), 'bad'); }
+    working = false;
+    await load();
+  }
+  const addShift = (classId, label) => change(sb.from('shifts').insert({ teacher_id: me.id, work_date: state.date, class_id: classId, label }), t('sh.added', { name: label }));
+  const removeShift = (s) => change(sb.from('shifts').delete().eq('id', s.id), t('sh.removed', { name: s.label }));
+
+  function draw() {
+    const locked = !!data.payout;
+    const today = data.shifts.filter((s) => s.work_date === state.date);
+    const date = h('input', { type: 'date', class: 'date-input', 'aria-label': t('att.date'), value: state.date });
+    date.addEventListener('change', () => { if (date.value) go(date.value); });
+
+    const pills = sorted.map((c) => {
+      const mine = today.filter((s) => s.class_id === c.id);
+      const on = mine.length > 0;
+      return h('button', {
+        type: 'button', class: 'pill shift-pill', 'aria-pressed': String(on), disabled: locked,
+        onclick: () => (on ? removeShift(mine[mine.length - 1]) : addShift(c.id, c.name)),
+      }, on ? icon('check') : icon('plus'), h('span', { text: c.name }), mine.length > 1 ? h('span', { class: 'pill-n', text: '×' + mine.length }) : null);
+    });
+    const others = today.filter((s) => !s.class_id || !sorted.some((c) => c.id === s.class_id));
+    const otherBtn = h('button', { type: 'button', class: 'chip-add', disabled: locked, onclick: async () => {
+      const v = await openDialog({ title: t('sh.otherTitle'), okText: t('add'), fields: [dText('label', 'sh.otherLabel', '', { placeholder: t('sh.otherPh'), errKey: 'sh.otherErr' })] });
+      if (v) addShift(null, v.label);
+    } }, icon('plus'), t('sh.other'));
+
+    const entry = h('section', { class: 'card shift-card' },
+      h('h2', { text: t('sh.addTitle') }),
+      h('div', { class: 'att-day' }, h('h3', { class: 'day-label', text: fmtLong(state.date) }),
+        state.date !== todayISO() ? h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('att.today'), onclick: () => go(todayISO()) }) : null),
+      h('div', { class: 'date-row' },
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.prev'), onclick: () => go(shiftISO(state.date, -1)) }, icon('chevron-left')),
+        date,
+        h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.next'), onclick: () => go(shiftISO(state.date, 1)) }, icon('chevron'))),
+      locked ? h('p', { class: 'lock-note' }, icon('lock'), h('span', { text: t('sh.locked') })) : null,
+      h('p', { class: 'label', text: t('sh.classes') }),
+      h('p', { class: 'note', text: t('sh.tapHint') }),
+      h('div', { class: 'class-pills shift-pills' }, pills),
+      h('div', { class: 'chips' }, others.map((s) => locked ? h('span', { class: 'chip chip-static', text: s.label }) : chip(s.label, () => removeShift(s))), otherBtn),
+      h('p', { class: 'day-total', role: 'status', text: today.length ? t('sh.dayCount', { n: today.length }) : t('sh.dayNone') }));
+
+    const month = monthOf(state.date);
+    const report = h('section', { class: 'card' },
+      monthNav(month, (m) => go(m === monthOf(todayISO()) ? todayISO() : m)),
+      monthReport(month, data, (d) => { go(d); wrap.firstElementChild.scrollIntoView({ behavior: 'smooth', block: 'start' }); }));
+    wrap.replaceChildren(entry, report);
+  }
+
+  load();
+  return wrap;
 }
 
 /* ------------------------------------------------------------------
@@ -942,7 +1162,7 @@ const fold = (s) => String(s || '').normalize('NFD').replace(/[̀-ͯ]/g, '').rep
 /* ------------------------------------------------------------------
    Admin
    ------------------------------------------------------------------ */
-const adminState = { tab: null, attendance: {}, q: '' };
+const adminState = { tab: null, attendance: {}, q: '', openClasses: new Set(), payMonth: null, payOpen: new Set() };
 let db = null;
 
 async function loadAdminData() {
@@ -996,14 +1216,15 @@ function drawAdmin() {
   ].map(([tab, key, n, ic]) => h('button', { type: 'button', class: 'ov', onclick: () => setTab(tab) },
     h('span', { class: 'ov-ico' }, icon(ic)), h('b', { text: n }), h('span', { text: t(key) }))));
 
-  const tabDefs = [['pending', 'tab.pending', 'clock'], ['classes', 'tab.classes', 'calendar'], ['students', 'tab.students', 'users'], ['accounts', 'tab.accounts', 'user'], ['attendance', 'tab.attendance', 'check']];
-  const tabs = h('div', { class: 'tabs', role: 'tablist', 'aria-label': t('admin.title') }, tabDefs.map(([id, key, ic]) => h('button', {
+  const tabDefs = [['pending', 'tab.pending', 'clock'], ['classes', 'tab.classes', 'calendar'], ['students', 'tab.students', 'users'], ['accounts', 'tab.accounts', 'user'], ['attendance', 'tab.attendance', 'check'], ['pay', 'tab.pay', 'wallet']];
+  const tabs = h('div', { class: 'tabs tabs-6', role: 'tablist', 'aria-label': t('admin.title') }, tabDefs.map(([id, key, ic]) => h('button', {
     type: 'button', role: 'tab', 'aria-selected': String(adminState.tab === id), onclick: () => setTab(id),
   }, icon(ic), h('span', { text: t(key) }), id === 'pending' && pendingN ? h('span', { class: 'count', text: pendingN }) : null)));
 
   const body = {
     pending: adminPending, classes: adminClasses, students: adminStudents, accounts: adminAccounts,
     attendance: () => attendanceTaker(db.classes.filter((c) => c.active), adminState.attendance),
+    pay: adminPay,
   }[adminState.tab]();
   render(pageHead(t('admin.title'), t('hello', { name: displayName(me) })), overview, tabs, body);
 }
@@ -1080,12 +1301,16 @@ function adminClasses() {
         act(sb.from('classes').delete().eq('id', c.id), t('class.deleted', { name: c.name }));
       }
     };
-    return h('article', { class: 'class-card' },
-      h('header', { class: 'cc-head' },
+    // Folded by default: name, schedule and counts. Tap to see and change teachers and students.
+    const card = h('details', { class: 'class-card fold', open: adminState.openClasses.has(c.id) },
+      h('summary', { class: 'cc-head' },
         h('div', { class: 'cc-title' },
           h('h3', { text: c.name }),
-          h('p', { class: 'cc-sub' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') }))),
-        h('div', { class: 'cc-tools' }, iconBtn('edit', t('class.edit'), edit), iconBtn('trash', t('class.delete'), del, true))),
+          h('p', { class: 'cc-sub' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
+          h('p', { class: 'cc-meta', text: t('class.summary', { t: tIds.length, s: studentsIn.length }) })),
+        icon('chevron', 'fold-chev')),
+      h('div', { class: 'cc-tools', role: 'group', 'aria-label': t('class.tools') },
+        sBtn('class.edit', 'btn-ghost', edit, 'edit'), sBtn('class.delete', 'btn-text-danger', del, 'trash')),
       h('p', { class: 'label', text: t('class.teachers') }),
       h('div', { class: 'chips' },
         tIds.map((id) => db.byId[id]).filter(Boolean).map((p) =>
@@ -1099,10 +1324,114 @@ function adminClasses() {
         addChip(() => pickDialog('pick.student', { name: c.name }, 'pick.studentLabel',
           db.students.filter((s) => !sIds.includes(s.id)).sort(byName).map((s) => [s.id, s.full_name]), 'pick.noStudent',
           (id) => act(sb.from('class_students').insert({ class_id: c.id, student_id: id }), t('added'))))));
+    card.addEventListener('toggle', () => { if (card.open) adminState.openClasses.add(c.id); else adminState.openClasses.delete(c.id); });
+    return card;
   });
   return h('div', null,
     h('div', { class: 'section-bar' }, h('h2', { text: `${t('tab.classes')} · ${db.classes.length}` }), sBtn('class.add', 'btn-primary', addClassDialog, 'plus')),
     h('div', { class: 'card-grid' }, cards));
+}
+
+/* Shifts and pay: one folded card per teacher; open it to see the month and close it as paid */
+function parseMoney(v) { const d = String(v || '').replace(/[^\d]/g, ''); return d ? Number(d) : NaN; }
+
+function adminPay() {
+  if (!adminState.payMonth) adminState.payMonth = monthOf(todayISO());
+  const wrap = h('div', null, h('p', { class: 'note', text: t('loading') }));
+
+  async function load() {
+    const month = adminState.payMonth;
+    let shifts, payouts, rates;
+    try {
+      [shifts, payouts, rates] = await Promise.all([
+        check(sb.from('shifts').select('id, teacher_id, work_date, class_id, label').gte('work_date', month).lt('work_date', addMonths(month, 1)).order('created_at')),
+        check(sb.from('payouts').select('teacher_id, month, shifts, rate, amount, paid_at').eq('month', month)),
+        check(sb.from('teacher_rates').select('teacher_id, rate')),
+      ]);
+    } catch (e) { wrap.replaceChildren(h('p', { class: 'note bad', text: t('err.generic') })); return; }
+    draw(month, shifts, payouts, rates);
+  }
+  const go = (m) => { adminState.payMonth = m; wrap.replaceChildren(h('p', { class: 'note', text: t('loading') })); load(); };
+  async function run(promise, msg) {
+    try { await check(promise); toast(msg); } catch (e) { toast(t('err.generic'), 'bad'); }
+    load();
+  }
+
+  function draw(month, shifts, payouts, rates) {
+    const rateOf = Object.fromEntries(rates.map((r) => [r.teacher_id, r.rate]));
+    const paidOf = Object.fromEntries(payouts.map((p) => [p.teacher_id, p]));
+    // Everyone who teaches now, plus anyone else who has shifts or a payout this month.
+    const ids = new Set(people('teacher').map((p) => p.id));
+    shifts.forEach((s) => ids.add(s.teacher_id));
+    payouts.forEach((p) => ids.add(p.teacher_id));
+    const list = [...ids].map((id) => db.byId[id]).filter(Boolean).sort(byName);
+
+    const rows = list.map((p) => {
+      const mine = shifts.filter((s) => s.teacher_id === p.id);
+      const payout = paidOf[p.id] || null;
+      const rate = rateOf[p.id] ?? null;
+      const n = payout ? payout.shifts : mine.length;
+      const amount = payout ? payout.amount : (rate == null ? null : n * rate);
+      return { p, mine, payout, rate, n, amount };
+    });
+    const total = rows.reduce((sum, r) => sum + (r.amount || 0), 0);
+    const totalShifts = rows.reduce((sum, r) => sum + r.n, 0);
+    const paidN = rows.filter((r) => r.payout).length;
+
+    const setRate = async (p, current) => {
+      let input;
+      const f = dText('rate', 'pay.rateLabel', current == null ? '' : String(current), { max: 14, hint: 'pay.rateHint', errKey: 'pay.rateErr' });
+      input = f.node.querySelector('input');
+      input.setAttribute('inputmode', 'numeric');
+      f.validate = () => { const v = parseMoney(input.value); return setErr(input, Number.isFinite(v) && v > 0 && v <= 100000000 ? null : 'pay.rateErr'); };
+      const v = await openDialog({ title: t('pay.rateTitle', { name: displayName(p) }), fields: [f] });
+      if (v) run(sb.from('teacher_rates').upsert({ teacher_id: p.id, rate: parseMoney(v.rate), updated_at: new Date().toISOString() }), t('pay.rateSaved', { name: displayName(p) }));
+    };
+    const closeMonth = async (r) => {
+      if (r.rate == null) { toast(t('pay.needRate'), 'info'); return; }
+      const ok = await openDialog({ title: t('pay.closeTitle', { m: monthLabel(month), name: displayName(r.p) }),
+        text: t('pay.closeQ', { n: r.n, rate: money(r.rate), amount: money(r.n * r.rate) }), okText: t('pay.closeOk') });
+      if (ok) run(sb.from('payouts').insert({ teacher_id: r.p.id, month, shifts: r.n, rate: r.rate, amount: r.n * r.rate, paid_by: me.id }),
+        t('pay.closed', { m: monthLabel(month), name: displayName(r.p) }));
+    };
+    const reopen = async (r) => {
+      if (await confirmDialog(t('pay.reopenTitle', { m: monthLabel(month), name: displayName(r.p) }), t('pay.reopenQ', { amount: money(r.payout.amount) }), t('pay.reopen'))) {
+        run(sb.from('payouts').delete().eq('teacher_id', r.p.id).eq('month', month), t('pay.reopened', { m: monthLabel(month), name: displayName(r.p) }));
+      }
+    };
+
+    const cards = rows.map((r) => {
+      const card = h('details', { class: 'pay-card fold', open: adminState.payOpen.has(r.p.id) },
+        h('summary', null,
+          avatar(r.p.full_name),
+          h('div', { class: 'person-main' },
+            h('strong', { text: displayName(r.p) }),
+            h('span', { text: t('sh.n', { n: r.n }) + ' · ' + (r.amount == null ? t('sh.noRate') : money(r.amount)) })),
+          h('span', { class: 'pay-chip' + (r.payout ? ' is-paid' : ''), text: t(r.payout ? 'pay.paidChip' : 'pay.unpaidChip') }),
+          icon('chevron', 'fold-chev')),
+        monthReport(month, { shifts: r.mine, payout: r.payout, rate: r.rate }),
+        h('div', { class: 'pay-actions' },
+          r.payout
+            ? [h('p', { class: 'note ok', text: t('pay.paidNote', { amount: money(r.payout.amount), date: fmtDate(r.payout.paid_at.slice(0, 10), false), n: r.payout.shifts, rate: money(r.payout.rate) }) }),
+               sBtn('pay.reopen', 'btn-text-danger', () => reopen(r))]
+            : [sBtn(r.rate == null ? 'pay.setRate' : 'pay.changeRate', 'btn-ghost', () => setRate(r.p, r.rate), 'edit'),
+               sBtn('pay.close', 'btn-primary', () => closeMonth(r), 'check')]));
+      card.addEventListener('toggle', () => { if (card.open) adminState.payOpen.add(r.p.id); else adminState.payOpen.delete(r.p.id); });
+      return card;
+    });
+
+    wrap.replaceChildren(
+      h('section', { class: 'card pay-head' },
+        monthNav(month, go),
+        h('div', { class: 'pay-total' },
+          h('span', { text: t('pay.allTotal', { m: monthLabel(month) }) }),
+          h('strong', { text: money(total) }),
+          h('span', { class: 'note', text: t('pay.allSub', { t: rows.length, n: totalShifts, p: paidN }) }))),
+      rows.length ? h('div', { class: 'card-list' }, cards) : emptyState('user', 'pay.noneTitle', 'pay.noneText'));
+  }
+
+  load();
+  return wrap;
 }
 
 /* Students */
