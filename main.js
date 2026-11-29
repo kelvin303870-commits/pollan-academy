@@ -54,6 +54,7 @@
     });
     updateMenuLabel();
     refreshFormErrors();
+    renderEvents();
     try { localStorage.setItem('pollan-lang', next); } catch (e) {}
     if (opts.updateUrl) {
       var url = new URL(location.href);
@@ -357,12 +358,112 @@
   }
 
   /* ------------------------------------------------------------------
+     8b. Events & notices posted by the centre in the portal (public ones only).
+         Shown as a banner under the header and as cards in the Events section.
+         Everything is inserted as text, never as HTML.
+     ------------------------------------------------------------------ */
+  var SB_URL = 'https://tdnhmpcyfnhgbnfgengk.supabase.co';
+  var SB_KEY = 'sb_publishable__AwIQp-2I9ihm8pLJ3Lakg_e8Yplq0x'; // public key: can only read what the rules allow
+  var events = [];
+  function isoDay(d) { return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0'); }
+  function dateOfIso(iso) { var p = iso.split('-').map(Number); return new Date(p[0], p[1] - 1, p[2]); }
+  function fill(s, vars) { Object.keys(vars).forEach(function (k) { s = s.split('{' + k + '}').join(vars[k]); }); return s; }
+  function endOf(e) { return e.ends_on || e.starts_on; }
+  function fmtDay(iso, opts) { return new Intl.DateTimeFormat(lang === 'en' ? 'en-GB' : 'vi-VN', opts).format(dateOfIso(iso)); }
+  function whenLabel(e, today) {
+    if (e.starts_on <= today && endOf(e) >= today) return e.starts_on === endOf(e) ? t('ev.today') : t('ev.ongoing');
+    var n = Math.round((dateOfIso(e.starts_on) - dateOfIso(today)) / 86400000);
+    return n === 1 ? t('ev.tomorrow') : n > 1 ? fill(t('ev.inDays'), { n: n }) : '';
+  }
+  function el(tag, cls, text) { var x = doc.createElement(tag); if (cls) x.className = cls; if (text != null) x.textContent = text; return x; }
+
+  function eventCard(e, today) {
+    var card = el('article', 'event-card kind-' + e.kind);
+    var tile = el('div', 'event-date');
+    tile.setAttribute('aria-hidden', 'true');
+    tile.appendChild(el('span', 'event-day', String(dateOfIso(e.starts_on).getDate())));
+    tile.appendChild(el('span', 'event-month', fmtDay(e.starts_on, { month: 'short' })));
+    var main = el('div', 'event-main');
+    var tags = el('p', 'event-tags');
+    tags.appendChild(el('span', 'event-kind', t('ev.' + e.kind)));
+    var w = whenLabel(e, today);
+    if (w) tags.appendChild(el('span', 'event-when', w));
+    main.appendChild(tags);
+    main.appendChild(el('h3', 'event-title', e.title));
+    var meta = [fmtDay(e.starts_on, { weekday: 'long', day: '2-digit', month: '2-digit', year: 'numeric' })];
+    if (e.start_time) meta.push(e.start_time.slice(0, 5));
+    if (e.ends_on && e.ends_on !== e.starts_on) meta.push(fill(t('ev.until'), { date: fmtDay(e.ends_on, { day: '2-digit', month: '2-digit', year: 'numeric' }) }));
+    if (e.location) meta.push(e.location);
+    main.appendChild(el('p', 'event-meta', meta.join(' · ')));
+    if (e.body && e.body.trim()) main.appendChild(el('p', 'event-body', e.body.trim()));
+    card.appendChild(tile);
+    card.appendChild(main);
+    return card;
+  }
+
+  function renderEvents() {
+    var section = doc.getElementById('events');
+    if (!section) return;
+    var today = isoDay(new Date());
+    var upcoming = events.filter(function (e) { return endOf(e) >= today; });
+    var past = events.filter(function (e) { return endOf(e) < today; }).reverse().slice(0, 3);
+    var list = doc.getElementById('event-list');
+    var pastBox = doc.getElementById('event-past');
+    var pastList = doc.getElementById('event-past-list');
+    list.textContent = ''; pastList.textContent = '';
+    upcoming.forEach(function (e) { list.appendChild(eventCard(e, today)); });
+    past.forEach(function (e) { pastList.appendChild(eventCard(e, today)); });
+    list.hidden = !upcoming.length;
+    pastBox.hidden = !past.length;
+    section.hidden = !upcoming.length && !past.length;
+    var navItem = doc.getElementById('nav-events');
+    if (navItem) navItem.hidden = section.hidden;
+
+    // Banner: the nearest event that is on now or coming up (unless this visitor closed it)
+    var banner = doc.getElementById('event-banner');
+    banner.textContent = '';
+    var next = upcoming[0];
+    var closed = null;
+    try { closed = localStorage.getItem('pollan-banner-closed'); } catch (err) {}
+    if (!next || closed === next.id) { banner.hidden = true; return; }
+    var inner = el('div', 'container event-banner-inner');
+    var link = el('a', 'event-banner-link');
+    link.href = '#events';
+    var label = el('span', 'event-banner-kind', whenLabel(next, today) || t('ev.' + next.kind));
+    var text = el('span', 'event-banner-text', next.title + ' · ' + next.starts_on.slice(8, 10) + '/' + next.starts_on.slice(5, 7) + (next.start_time ? ', ' + next.start_time.slice(0, 5) : ''));
+    var more = el('span', 'event-banner-more', t('ev.more') + ' →');
+    link.appendChild(label); link.appendChild(text); link.appendChild(more);
+    var close = el('button', 'event-banner-close', '×');
+    close.type = 'button';
+    close.setAttribute('aria-label', t('ev.close'));
+    close.addEventListener('click', function () {
+      try { localStorage.setItem('pollan-banner-closed', next.id); } catch (err) {}
+      banner.hidden = true;
+    });
+    inner.appendChild(link); inner.appendChild(close);
+    banner.appendChild(inner);
+    banner.hidden = false;
+  }
+
+  function loadEvents() {
+    if (!('fetch' in window)) return;
+    var from = new Date(); from.setDate(from.getDate() - 60);
+    var since = isoDay(from);
+    var url = SB_URL + '/rest/v1/announcements?select=id,kind,title,body,location,starts_on,start_time,ends_on'
+      + '&audience=eq.public&or=(ends_on.gte.' + since + ',and(ends_on.is.null,starts_on.gte.' + since + '))&order=starts_on.asc';
+    fetch(url, { headers: { apikey: SB_KEY } })
+      .then(function (r) { return r.ok ? r.json() : []; })
+      .then(function (rows) { events = Array.isArray(rows) ? rows : []; renderEvents(); })
+      .catch(function () { /* events are optional: the page works without them */ });
+  }
+  /* ------------------------------------------------------------------
      9. Start
      ------------------------------------------------------------------ */
   if (new URLSearchParams(location.search).get('review') === '1') root.classList.add('review-mode');
 
   var initial = readInitialLang();
   if (initial !== 'vi') applyLang(initial);
+  loadEvents();
 
   /* Gentle fade-in as sections scroll into view. Content stays visible
      if this script never runs, and CSS skips it for reduced motion. */

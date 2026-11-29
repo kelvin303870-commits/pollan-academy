@@ -168,7 +168,25 @@ const TEXT = {
     'class.start': 'Giờ bắt đầu', 'class.end': 'Giờ kết thúc', 'class.timeHint': 'Ví dụ: 18:00 đến 19:30. Thời lượng sẽ tự tính.',
     'class.timeErr': 'Nhập cả giờ bắt đầu và giờ kết thúc, giờ kết thúc phải sau giờ bắt đầu.', 'class.time': '{a} – {b}', 'class.noTime': 'Chưa có giờ học',
     'class.hoursAuto': 'Chỉ cần nhập nếu lớp chưa có giờ học cố định. Có giờ học thì tự tính.',
-    'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
+    'tab.ann': 'Thông báo', 'tview.ann': 'Thông báo',
+    'ann.kind.event': 'Sự kiện', 'ann.kind.notice': 'Thông báo', 'ann.kind.exam': 'Lịch thi', 'ann.kind.holiday': 'Nghỉ học',
+    'ann.aud.public': 'Mọi người (hiện trên trang chủ)', 'ann.aud.members': 'Tất cả phụ huynh và giáo viên', 'ann.aud.class': 'Chỉ một lớp',
+    'ann.audShort.public': 'Trang chủ', 'ann.audShort.members': 'Phụ huynh & giáo viên', 'ann.audShort.class': 'Lớp {name}',
+    'ann.add': 'Đăng thông báo', 'ann.newTitle': 'Đăng thông báo mới', 'ann.editTitle': 'Sửa thông báo', 'ann.edit': 'Sửa',
+    'ann.kind': 'Loại', 'ann.title': 'Tiêu đề', 'ann.titlePh': 'Ví dụ: Lịch thi cuối khoá lớp Flyers 1.0', 'ann.titleErr': 'Nhập tiêu đề.',
+    'ann.date': 'Ngày', 'ann.dateErr': 'Chọn ngày.', 'ann.time': 'Giờ (không bắt buộc)',
+    'ann.end': 'Đến ngày (không bắt buộc)', 'ann.endHint': 'Dùng cho sự kiện nhiều ngày, ví dụ nghỉ Tết.', 'ann.endErr': 'Ngày kết thúc phải từ ngày bắt đầu trở đi.',
+    'ann.location': 'Địa điểm (không bắt buộc)', 'ann.locationPh': 'Ví dụ: Tại trung tâm',
+    'ann.body': 'Nội dung', 'ann.bodyPh': 'Thông tin chi tiết cho phụ huynh và học viên…',
+    'ann.audience': 'Ai được xem', 'ann.class': 'Lớp', 'ann.classErr': 'Chọn lớp.',
+    'ann.saved': 'Đã đăng thông báo.', 'ann.updated': 'Đã lưu thay đổi.', 'ann.deleted': 'Đã xoá thông báo.',
+    'ann.deleteTitle': 'Xoá thông báo?', 'ann.deleteQ': 'Xoá “{t}”? Mọi người sẽ không thấy thông báo này nữa.',
+    'ann.upcoming': 'Đang và sắp diễn ra', 'ann.past': 'Đã qua', 'ann.noneTitle': 'Chưa có thông báo nào',
+    'ann.noneText': 'Bấm “Đăng thông báo” để báo sự kiện, lịch thi hoặc ngày nghỉ.', 'ann.noneMember': 'Hiện chưa có thông báo nào.',
+    'ann.teacherHint': 'Thông báo bạn đăng chỉ hiện với phụ huynh và giáo viên của lớp bạn chọn, ví dụ lịch thi của lớp.',
+    'ann.adminHint': 'Chọn “Mọi người” để hiện trên trang chủ, hoặc gửi riêng cho phụ huynh và giáo viên, hoặc một lớp.',
+    'ann.forYou': 'Thông báo mới', 'ann.today': 'Hôm nay', 'ann.ongoing': 'Đang diễn ra', 'ann.inDays': 'Còn {n} ngày', 'ann.tomorrow': 'Ngày mai',
+    'ann.until': 'đến {date}', 'ann.by': 'Đăng bởi {name}', 'ann.noClasses': 'Bạn chưa được xếp lớp nào nên chưa đăng thông báo được.',    'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
     'auth.staffWelcomeSub': 'Đăng nhập bằng tên đăng nhập (hoặc số điện thoại nếu bạn chưa có tên đăng nhập).',
     'auth.staffNewSub': 'Dành cho giáo viên và nhân viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn dùng được.',
     'auth.staffHeroTitle': 'Điểm danh và ghi ca dạy ngay trên điện thoại.',
@@ -349,7 +367,25 @@ const TEXT = {
     'class.start': 'Start time', 'class.end': 'End time', 'class.timeHint': 'For example: 18:00 to 19:30. The length is worked out for you.',
     'class.timeErr': 'Enter both a start and an end time; the end must be after the start.', 'class.time': '{a} – {b}', 'class.noTime': 'No lesson time yet',
     'class.hoursAuto': 'Only needed if the class has no fixed time. With a time, it’s worked out for you.',
-    'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
+    'tab.ann': 'Notices', 'tview.ann': 'Notices',
+    'ann.kind.event': 'Event', 'ann.kind.notice': 'Notice', 'ann.kind.exam': 'Exam', 'ann.kind.holiday': 'No class',
+    'ann.aud.public': 'Everyone (shown on the homepage)', 'ann.aud.members': 'All parents and teachers', 'ann.aud.class': 'One class only',
+    'ann.audShort.public': 'Homepage', 'ann.audShort.members': 'Parents & teachers', 'ann.audShort.class': 'Class {name}',
+    'ann.add': 'Post a notice', 'ann.newTitle': 'Post a new notice', 'ann.editTitle': 'Edit notice', 'ann.edit': 'Edit',
+    'ann.kind': 'Type', 'ann.title': 'Title', 'ann.titlePh': 'For example: Flyers 1.0 end-of-course exam', 'ann.titleErr': 'Enter a title.',
+    'ann.date': 'Date', 'ann.dateErr': 'Choose a date.', 'ann.time': 'Time (optional)',
+    'ann.end': 'Until (optional)', 'ann.endHint': 'For events over several days, e.g. a holiday break.', 'ann.endErr': 'The end date must be on or after the start date.',
+    'ann.location': 'Place (optional)', 'ann.locationPh': 'For example: At the centre',
+    'ann.body': 'Details', 'ann.bodyPh': 'Details for parents and students…',
+    'ann.audience': 'Who can see it', 'ann.class': 'Class', 'ann.classErr': 'Choose a class.',
+    'ann.saved': 'Notice posted.', 'ann.updated': 'Changes saved.', 'ann.deleted': 'Notice deleted.',
+    'ann.deleteTitle': 'Delete notice?', 'ann.deleteQ': 'Delete “{t}”? Nobody will see it any more.',
+    'ann.upcoming': 'Now and coming up', 'ann.past': 'Past', 'ann.noneTitle': 'No notices yet',
+    'ann.noneText': 'Tap “Post a notice” to share an event, exam dates or a day off.', 'ann.noneMember': 'No notices right now.',
+    'ann.teacherHint': 'Your notices are only shown to the parents and teachers of the class you choose, e.g. that class’s exam dates.',
+    'ann.adminHint': 'Choose “Everyone” to show it on the homepage, or send it to parents and teachers, or to one class.',
+    'ann.forYou': 'Latest notices', 'ann.today': 'Today', 'ann.ongoing': 'Happening now', 'ann.inDays': 'In {n} days', 'ann.tomorrow': 'Tomorrow',
+    'ann.until': 'until {date}', 'ann.by': 'Posted by {name}', 'ann.noClasses': 'You haven’t been added to a class yet, so you can’t post notices.',    'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
     'auth.staffWelcomeSub': 'Log in with your username (or your phone number if you don’t have a username yet).',
     'auth.staffNewSub': 'For Pollan teachers and staff. The centre approves each account before you can use it.',
     'auth.staffHeroTitle': 'Take attendance and record shifts on your phone.',
@@ -445,6 +481,7 @@ const ICONS = {
   swap: [['path', { d: 'M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5' }]],
   x: [['path', { d: 'M18 6 6 18M6 6l12 12' }]],
   file: [['path', { d: 'M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z' }], ['path', { d: 'M14 2v5h6M9 13h6M9 17h6' }]],
+  star: [['path', { d: 'M12 3.5 14.4 8.4l5.4.8-3.9 3.8.9 5.4L12 15.9l-4.8 2.5.9-5.4-3.9-3.8 5.4-.8Z' }]],
   wallet: [['path', { d: 'M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1' }], ['path', { d: 'M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4' }]],
 };
 function icon(name, cls) {
@@ -812,6 +849,155 @@ function signupForm() {
   return form;
 }
 /* ------------------------------------------------------------------
+   Announcements: events, notices, exam dates, days off
+   ------------------------------------------------------------------ */
+const ANN_KINDS = ['event', 'notice', 'exam', 'holiday'];
+const ANN_ICON = { event: 'star', notice: 'message', exam: 'file', holiday: 'calendar' };
+const ANN_COLS = 'id, kind, title, body, location, starts_on, start_time, ends_on, audience, class_id, created_by, created_at, classes(name)';
+const annEnd = (a) => a.ends_on || a.starts_on;
+function daysBetween(a, b) { const [y1, m1, d1] = a.split('-').map(Number); const [y2, m2, d2] = b.split('-').map(Number); return Math.round((new Date(y2, m2 - 1, d2) - new Date(y1, m1 - 1, d1)) / 86400000); }
+function annWhen(a) {
+  const today = todayISO();
+  if (a.starts_on <= today && annEnd(a) >= today) return a.starts_on === annEnd(a) ? t('ann.today') : t('ann.ongoing');
+  const n = daysBetween(today, a.starts_on);
+  return n === 1 ? t('ann.tomorrow') : n > 1 ? t('ann.inDays', { n }) : '';
+}
+async function loadAnnouncements(onlyCurrent) {
+  let q = sb.from('announcements').select(ANN_COLS).order('starts_on', { ascending: true });
+  if (onlyCurrent) q = q.or(`ends_on.gte.${todayISO()},and(ends_on.is.null,starts_on.gte.${todayISO()})`);
+  return check(q);
+}
+
+// A notice as a card: a calendar tile with the date, then type, title, time, place and details.
+function annCard(a, { onEdit, onDelete, showAudience } = {}) {
+  const [y, m, d] = a.starts_on.split('-');
+  const multi = a.ends_on && a.ends_on !== a.starts_on;
+  const when = annWhen(a);
+  const meta = [
+    a.start_time ? hhmm(a.start_time) : null,
+    multi ? t('ann.until', { date: fmtDate(a.ends_on, false) }) : null,
+    a.location || null,
+  ].filter(Boolean).join(' · ');
+  const audience = a.audience === 'class' ? t('ann.audShort.class', { name: (a.classes && a.classes.name) || '' }) : t('ann.audShort.' + a.audience);
+  const body = (a.body || '').trim();
+  return h('article', { class: 'ann-card kind-' + a.kind + (annEnd(a) < todayISO() ? ' is-past' : '') },
+    h('div', { class: 'ann-date', 'aria-hidden': 'true' },
+      h('span', { class: 'ann-day', text: String(Number(d)) }),
+      h('span', { class: 'ann-month', text: (lang === 'en' ? new Intl.DateTimeFormat('en-GB', { month: 'short' }).format(new Date(+y, +m - 1, 1)) : 'Th ' + Number(m)) }),
+      h('span', { class: 'ann-wd', text: weekdayShort(a.starts_on) })),
+    h('div', { class: 'ann-main' },
+      h('p', { class: 'ann-tags' },
+        h('span', { class: 'ann-kind' }, icon(ANN_ICON[a.kind]), t('ann.kind.' + a.kind)),
+        showAudience || a.audience === 'class' ? h('span', { class: 'ann-aud', text: audience }) : null,
+        when ? h('span', { class: 'ann-when', text: when }) : null),
+      h('h3', { class: 'ann-title', text: a.title }),
+      h('p', { class: 'ann-meta' }, fmtDate(a.starts_on), meta ? ' · ' + meta : ''),
+      body ? h('p', { class: 'ann-body', text: body }) : null,
+      onEdit || onDelete ? h('div', { class: 'ann-actions' },
+        onEdit ? sBtn('ann.edit', 'btn-ghost', () => onEdit(a), 'edit') : null,
+        onDelete ? sBtn('del', 'btn-text-danger', () => onDelete(a), 'trash') : null) : null));
+}
+
+// Date, time and multi-line text fields for the notice form
+function dDate(name, labelKey, value, { required = false, hint = null, errKey = 'ann.dateErr' } = {}) {
+  const input = h('input', { type: 'date', class: 'date-input', value: value || '' });
+  return { name, input, node: field('dlg-' + (++fieldSeq), labelKey, input, hint), value: () => input.value || null,
+    validate: () => setErr(input, !required || input.value ? null : errKey) };
+}
+function dTime(name, labelKey, value) {
+  const input = h('input', { type: 'time', value: hhmm(value) });
+  return { name, node: field('dlg-' + (++fieldSeq), labelKey, input), value: () => input.value || null };
+}
+function dArea(name, labelKey, value, { max = 2000, placeholder = null } = {}) {
+  const input = h('textarea', { rows: '4', maxlength: String(max), placeholder });
+  input.value = value || '';
+  return { name, node: field('dlg-' + (++fieldSeq), labelKey, input), value: () => input.value.trim() };
+}
+
+// The notice form. The admin picks who sees it; a teacher posts to one of their classes.
+async function annDialog(existing, classes, isAdmin) {
+  const a = existing || { kind: isAdmin ? 'event' : 'exam', starts_on: todayISO(), audience: isAdmin ? 'public' : 'class', class_id: classes.length === 1 ? classes[0].id : '' };
+  const kind = dSelect('kind', 'ann.kind', ANN_KINDS.map((k) => [k, t('ann.kind.' + k)]), { value: a.kind });
+  const title = dText('title', 'ann.title', a.title || '', { max: 120, placeholder: t('ann.titlePh'), errKey: 'ann.titleErr' });
+  const start = dDate('starts_on', 'ann.date', a.starts_on, { required: true });
+  const time = dTime('start_time', 'ann.time', a.start_time);
+  const end = dDate('ends_on', 'ann.end', a.ends_on, { hint: 'ann.endHint', errKey: 'ann.endErr' });
+  end.validate = () => setErr(end.input, !end.input.value || !start.input.value || end.input.value >= start.input.value ? null : 'ann.endErr');
+  const place = dText('location', 'ann.location', a.location || '', { required: false, max: 120, placeholder: t('ann.locationPh') });
+  const body = dArea('body', 'ann.body', a.body, { placeholder: t('ann.bodyPh') });
+  const fields = [kind, title, start, time, end, place, body];
+  const clsSel = dSelect('class_id', 'ann.class', classes.slice().sort(byName).map((c) => [c.id, c.name]), { value: a.class_id || '', errKey: 'ann.classErr' });
+  if (isAdmin) {
+    const aud = dSelect('audience', 'ann.audience', ['public', 'members', 'class'].map((k) => [k, t('ann.aud.' + k)]), { value: a.audience });
+    const audSel = aud.node.querySelector('select');
+    const show = () => { clsSel.node.hidden = audSel.value !== 'class'; };
+    audSel.addEventListener('change', show); show();
+    const classOk = clsSel.validate;
+    clsSel.validate = () => audSel.value !== 'class' || classOk();
+    fields.push(aud, clsSel);
+  } else {
+    fields.push(clsSel);
+  }
+  const v = await openDialog({ title: t(existing ? 'ann.editTitle' : 'ann.newTitle'), text: t(isAdmin ? 'ann.adminHint' : 'ann.teacherHint'), fields, okText: existing ? t('save') : t('ann.add') });
+  if (!v) return false;
+  const audience = isAdmin ? v.audience : 'class';
+  const row = { kind: v.kind, title: v.title, starts_on: v.starts_on, start_time: v.start_time, ends_on: v.ends_on && v.ends_on !== v.starts_on ? v.ends_on : null,
+    location: v.location || null, body: v.body, audience, class_id: audience === 'class' ? v.class_id : null };
+  try {
+    if (existing) await check(sb.from('announcements').update(row).eq('id', existing.id));
+    else await check(sb.from('announcements').insert(row));
+    toast(t(existing ? 'ann.updated' : 'ann.saved'));
+    return true;
+  } catch (e) { toast(t('err.generic'), 'bad'); return false; }
+}
+
+// List with "Now and coming up" first and "Past" folded below. Used by the admin and by teachers.
+function annManager({ classes, isAdmin }) {
+  const wrap = h('div', null, h('p', { class: 'note', text: t('loading') }));
+  async function load() {
+    let list;
+    try { list = await loadAnnouncements(false); } catch (e) { wrap.replaceChildren(h('p', { class: 'note bad', text: t('err.generic') })); return; }
+    const today = todayISO();
+    const canManage = (a) => isAdmin || (a.created_by === me.id && a.audience === 'class');
+    const opts = (a) => (canManage(a) ? { onEdit: edit, onDelete: del, showAudience: true } : { showAudience: true });
+    const upcoming = list.filter((a) => annEnd(a) >= today);
+    const past = list.filter((a) => annEnd(a) < today).reverse().slice(0, 30);
+    const canPost = isAdmin || classes.length > 0;
+    wrap.replaceChildren(...[
+      h('div', { class: 'section-bar' }, h('h2', { text: t('tab.ann') }),
+        canPost ? sBtn('ann.add', 'btn-primary', add, 'plus') : null),
+      h('p', { class: 'note ann-hint', text: t(isAdmin ? 'ann.adminHint' : canPost ? 'ann.teacherHint' : 'ann.noClasses') }),
+      upcoming.length
+        ? [h('h3', { class: 'ann-group', text: t('ann.upcoming') }), h('div', { class: 'ann-list' }, upcoming.map((a) => annCard(a, opts(a))))]
+        : emptyState('calendar', 'ann.noneTitle', canPost ? 'ann.noneText' : 'ann.noneMember', canPost ? sBtn('ann.add', 'btn-primary', add, 'plus') : null),
+      past.length ? h('details', { class: 'ann-past fold' },
+        h('summary', null, h('span', { text: t('ann.past') + ' · ' + past.length }), icon('chevron', 'fold-chev')),
+        h('div', { class: 'ann-list' }, past.map((a) => annCard(a, opts(a))))) : null,
+    ].flat().filter(Boolean));
+  }
+  async function add() { if (await annDialog(null, classes, isAdmin)) load(); }
+  async function edit(a) { if (await annDialog(a, classes, isAdmin)) load(); }
+  async function del(a) {
+    if (!(await confirmDialog(t('ann.deleteTitle'), t('ann.deleteQ', { t: a.title }), t('del')))) return;
+    try { await check(sb.from('announcements').delete().eq('id', a.id)); toast(t('ann.deleted')); } catch (e) { toast(t('err.generic'), 'bad'); }
+    load();
+  }
+  load();
+  return wrap;
+}
+
+// For parents (and at the top of the teacher view): what's on now and coming up, read-only.
+function annFeed() {
+  const box = h('section', { class: 'card ann-feed', hidden: true, 'aria-labelledby': 'ann-feed-title' });
+  loadAnnouncements(true).then((rows) => {
+    const list = rows.filter((a) => annEnd(a) >= todayISO());
+    if (!list.length) return;
+    box.replaceChildren(h('h2', { id: 'ann-feed-title' }, icon('message'), t('ann.forYou')), h('div', { class: 'ann-list' }, list.slice(0, 6).map((a) => annCard(a))));
+    box.hidden = false;
+  }).catch(() => {});
+  return box;
+}
+/* ------------------------------------------------------------------
    Parent view
    ------------------------------------------------------------------ */
 async function showParent() {
@@ -826,7 +1012,7 @@ async function showParent() {
 
   const kids = links.map((l) => l.students).filter(Boolean).sort(byName);
   const head = [pageHead(t('hello', { name: displayName(me) }), t('parent.lead'))];
-  if (!kids.length) return render(...head, emptyState('users', 'parent.noneTitle', 'parent.none'));
+  if (!kids.length) return render(...head, annFeed(), emptyState('users', 'parent.noneTitle', 'parent.none'));
 
   const month = todayISO().slice(0, 7);
   const cards = kids.map((kid) => {
@@ -856,7 +1042,7 @@ async function showParent() {
             badge(a.status))))
         : h('p', { class: 'note', text: t('parent.noLessons') }));
   });
-  render(...head, ...cards);
+  render(...head, annFeed(), ...cards);
 }
 
 /* ------------------------------------------------------------------
@@ -1037,13 +1223,15 @@ async function drawTeacher(state) {
     classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active, hours, start_time, end_time)').eq('teacher_id', me.id)))
       .map((r) => r.classes).filter((c) => c && c.active);
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
-  const views = [['att', 'tview.att', 'check'], ['shifts', 'tview.shifts', 'clock']];
-  const tabs = h('div', { class: 'tabs tabs-2', role: 'tablist', 'aria-label': t('tview.label') }, views.map(([id, key, ic]) => h('button', {
+  const views = [['att', 'tview.att', 'check'], ['shifts', 'tview.shifts', 'clock'], ['ann', 'tview.ann', 'message']];
+  const tabs = h('div', { class: 'tabs tabs-3', role: 'tablist', 'aria-label': t('tview.label') }, views.map(([id, key, ic]) => h('button', {
     type: 'button', role: 'tab', 'aria-selected': String(state.view === id),
     onclick: () => { if (state.view !== id) { state.view = id; drawTeacher(state); } },
   }, icon(ic), h('span', { text: t(key) }))));
-  const body = state.view === 'shifts' ? teacherShifts(classes, state.shifts) : attendanceTaker(classes, state.att);
-  render(pageHead(t('hello', { name: displayName(me) }), t(state.view === 'shifts' ? 'teacher.leadShifts' : 'teacher.lead')), tabs, body);
+  const body = state.view === 'shifts' ? teacherShifts(classes, state.shifts)
+    : state.view === 'ann' ? annManager({ classes, isAdmin: false })
+    : attendanceTaker(classes, state.att);
+  render(pageHead(t('hello', { name: displayName(me) }), state.view === 'ann' ? null : t(state.view === 'shifts' ? 'teacher.leadShifts' : 'teacher.lead')), tabs, body);
 }
 
 /* ------------------------------------------------------------------
@@ -1578,8 +1766,8 @@ function drawAdmin() {
   ].map(([tab, key, n, ic]) => h('button', { type: 'button', class: 'ov', onclick: () => setTab(tab) },
     h('span', { class: 'ov-ico' }, icon(ic)), h('b', { text: n }), h('span', { text: t(key) }))));
 
-  const tabDefs = [['pending', 'tab.pending', 'clock'], ['classes', 'tab.classes', 'calendar'], ['students', 'tab.students', 'users'], ['accounts', 'tab.accounts', 'user'], ['attendance', 'tab.attendance', 'check'], ['pay', 'tab.pay', 'wallet']];
-  const tabs = h('div', { class: 'tabs tabs-6', role: 'tablist', 'aria-label': t('admin.title') }, tabDefs.map(([id, key, ic]) => h('button', {
+  const tabDefs = [['pending', 'tab.pending', 'clock'], ['classes', 'tab.classes', 'calendar'], ['students', 'tab.students', 'users'], ['accounts', 'tab.accounts', 'user'], ['attendance', 'tab.attendance', 'check'], ['pay', 'tab.pay', 'wallet'], ['ann', 'tab.ann', 'message']];
+  const tabs = h('div', { class: 'tabs tabs-7', role: 'tablist', 'aria-label': t('admin.title') }, tabDefs.map(([id, key, ic]) => h('button', {
     type: 'button', role: 'tab', 'data-tab': id, 'aria-selected': String(adminState.tab === id), onclick: () => setTab(id),
   }, icon(ic), h('span', { text: t(key) }),
     id === 'pending' && pendingN ? h('span', { class: 'count', text: pendingN }) : null,
@@ -1589,6 +1777,7 @@ function drawAdmin() {
     pending: adminPending, classes: adminClasses, students: adminStudents, accounts: adminAccounts,
     attendance: () => attendanceTaker(db.classes.filter((c) => c.active), adminState.attendance),
     pay: adminPay,
+    ann: () => annManager({ classes: db.classes, isAdmin: true }),
   }[adminState.tab]();
   render(pageHead(t('admin.title'), t('hello', { name: displayName(me) })), overview, tabs, body);
 }

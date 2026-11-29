@@ -23,7 +23,7 @@
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
   <link rel="preload" as="image" href="img/hero-1400.webp" imagesrcset="img/hero-800.webp 800w, img/hero-1400.webp 1400w" imagesizes="(max-width: 900px) 92vw, 46vw">
   <!-- ?v= changes with every update so phones fetch the new files instead of an old saved copy -->
-  <link rel="stylesheet" href="styles.css?v=20261129t">
+  <link rel="stylesheet" href="styles.css?v=20261129u">
   <script>document.documentElement.classList.add('js');</script>
   <script type="application/ld+json">
   {
@@ -58,6 +58,7 @@
           <li><a href="#about" data-i18n="nav.about">Giới thiệu</a></li>
           <li><a href="#programmes" data-i18n="nav.programmes">Chương trình học</a></li>
           <li><a href="#approach" data-i18n="nav.approach">Phương pháp</a></li>
+          <li id="nav-events" hidden><a href="#events" data-i18n="nav.events">Sự kiện</a></li>
           <li><a href="#activities" data-i18n="nav.activities">Hoạt động</a></li>
           <li><a href="#admissions" data-i18n="nav.admissions">Tuyển sinh</a></li>
           <li><a href="#contact" data-i18n="nav.contact">Liên hệ</a></li>
@@ -89,6 +90,9 @@
       </div>
     </div>
   </header>
+
+  <!-- Event banner: filled in by main.js from the centre's public notices; stays hidden when there are none -->
+  <div class="event-banner" id="event-banner" hidden></div>
 
   <main id="main">
     <!-- ============ INTRO ============ -->
@@ -283,6 +287,22 @@
             <h3 data-i18n="parents.c3.t">Trao đổi với trung tâm</h3>
             <p><span data-i18n="parents.c3.d">Khi cần trao đổi về việc học của con, phụ huynh gọi hoặc nhắn Zalo cho trung tâm theo số</span> <a href="tel:+84975795446">0975 795 446</a>.</p>
           </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- ============ EVENTS & NOTICES (posted by the centre in the portal; hidden when there are none) ============ -->
+    <section class="section section-alt" id="events" aria-labelledby="events-title" hidden>
+      <div class="container">
+        <div class="section-head">
+          <p class="eyebrow" data-i18n="events.eyebrow">Sự kiện</p>
+          <h2 id="events-title" data-i18n="events.title">Sự kiện &amp; thông báo</h2>
+          <p data-i18n="events.lead">Các sự kiện, ngày nghỉ và thông báo mới nhất của trung tâm.</p>
+        </div>
+        <div class="event-list" id="event-list"></div>
+        <div class="event-past" id="event-past" hidden>
+          <h3 class="event-past-title" data-i18n="events.past">Đã diễn ra</h3>
+          <div class="event-list is-past" id="event-past-list"></div>
         </div>
       </div>
     </section>
@@ -546,7 +566,7 @@
     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 19V5M5.5 11.5 12 5l6.5 6.5"/></svg>
   </a>
 
-  <script src="i18n.js?v=20261129t" defer></script>
-  <script src="main.js?v=20261129t" defer></script>
+  <script src="i18n.js?v=20261129u" defer></script>
+  <script src="main.js?v=20261129u" defer></script>
 </body>
 </html>

@@ -16,6 +16,7 @@ window.POLLAN_EN = {
   "nav.contact": "Contact",
   "nav.faq": "FAQ",
   "nav.portal": "Parent portal",
+  "nav.events": "Events",
   "nav.login": "Log in",
   "nav.menu": "Open menu",
   "nav.menuClose": "Close menu",
@@ -112,6 +113,10 @@ window.POLLAN_EN = {
   "parents.c3.t": "Talking with the centre",
   "parents.c3.d": "To talk about your child's learning, call or message the centre on Zalo at",
 
+  "events.eyebrow": "Events",
+  "events.title": "Events & notices",
+  "events.lead": "The centre's latest events, days off and announcements.",
+  "events.past": "Already happened",
   "gallery.eyebrow": "Activities",
   "gallery.title": "Activities at the centre",
   "gallery.lead": "Alongside regular lessons, the centre runs group activities, crafts and lessons built around holidays.",
@@ -205,13 +210,19 @@ window.POLLAN_EN = {
   "footer.links": "Links",
   "footer.contact": "Contact",
   "footer.zalo": "Message the centre on Zalo",
-  "footer.privacy": "Information you send the centre is only used to contact you about learning."
+  "footer.privacy": "Information you send the centre is only used to contact you about learning.",
+  "ev.event": "Event", "ev.notice": "Notice", "ev.exam": "Exam", "ev.holiday": "No class",
+  "ev.today": "Today", "ev.ongoing": "Happening now", "ev.tomorrow": "Tomorrow", "ev.inDays": "In {n} days",
+  "ev.until": "until {date}", "ev.more": "See details", "ev.close": "Close this notice"
 };
 
 /* Vietnamese strings that only exist in JavaScript (messages created at runtime). */
 window.POLLAN_VI_RUNTIME = {
   "nav.menu": "Mở menu",
   "nav.menuClose": "Đóng menu",
+  "ev.event": "Sự kiện", "ev.notice": "Thông báo", "ev.exam": "Lịch thi", "ev.holiday": "Nghỉ học",
+  "ev.today": "Hôm nay", "ev.ongoing": "Đang diễn ra", "ev.tomorrow": "Ngày mai", "ev.inDays": "Còn {n} ngày",
+  "ev.until": "đến {date}", "ev.more": "Xem chi tiết", "ev.close": "Đóng thông báo này",
   "form.sending": "Đang gửi…",
   "form.errName": "Nhập họ và tên để chúng tôi biết cách xưng hô.",
   "form.errPhone": "Số điện thoại cần 10 chữ số và bắt đầu bằng 0, ví dụ 0912 345 678.",
