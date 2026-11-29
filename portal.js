@@ -192,6 +192,8 @@ const TEXT = {
     'stu.assignTitle': 'Xếp {name} vào lớp', 'stu.assigned': 'Đã xếp {name} vào lớp {cls}.', 'stu.alreadyIn': 'Học viên này đã có lớp. Hãy xoá khỏi lớp cũ trước rồi mới xếp vào lớp mới.',
     'pick.noStudentFree': 'Không còn học viên nào chưa có lớp. Muốn chuyển học viên từ lớp khác, hãy vào tab Học viên và bấm “Xoá khỏi lớp” ở lớp cũ trước.',
     'pick.studentHint': 'Chỉ hiện học viên chưa có lớp. Mỗi học viên chỉ học một lớp.',
+    'att.week': 'Tuần {a} – {b}', 'att.prevWeek': 'Tuần trước', 'att.nextWeek': 'Tuần sau', 'att.otherDate': 'Chọn ngày khác',
+    'att.pickDay': 'Chọn ngày học', 'att.dayDone': 'đã điểm danh', 'att.dayFuture': 'chưa tới', 'att.legend': 'Chấm xanh: ngày đã điểm danh.',
     'who.label': 'Bạn là', 'who.parent': 'Phụ huynh', 'who.staff': 'Nhân viên',
     'auth.staffWelcomeSub': 'Đăng nhập bằng tên đăng nhập (hoặc số điện thoại nếu bạn chưa có tên đăng nhập).',
     'auth.staffNewSub': 'Dành cho giáo viên và nhân viên của Pollan. Trung tâm sẽ duyệt tài khoản trước khi bạn dùng được.',
@@ -397,6 +399,8 @@ const TEXT = {
     'stu.assignTitle': 'Put {name} in a class', 'stu.assigned': '{name} is now in {cls}.', 'stu.alreadyIn': 'This student is already in a class. Remove them from it first, then add them to the new one.',
     'pick.noStudentFree': 'Every student already has a class. To move a student, go to Students and tap “Remove from class” on their current class first.',
     'pick.studentHint': 'Only students without a class are listed. Each student is in one class.',
+    'att.week': 'Week {a} – {b}', 'att.prevWeek': 'Previous week', 'att.nextWeek': 'Next week', 'att.otherDate': 'Pick another date',
+    'att.pickDay': 'Choose the lesson day', 'att.dayDone': 'attendance taken', 'att.dayFuture': 'not yet', 'att.legend': 'Green dot: attendance already taken.',
     'who.label': 'I am', 'who.parent': 'A parent', 'who.staff': 'Staff',
     'auth.staffWelcomeSub': 'Log in with your username (or your phone number if you don’t have a username yet).',
     'auth.staffNewSub': 'For Pollan teachers and staff. The centre approves each account before you can use it.',
@@ -1084,8 +1088,14 @@ function attendanceTaker(classes, state = {}) {
   const dayLabel = h('h3', { class: 'day-label' });
   const todayBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('att.today') });
   const date = h('input', { type: 'date', class: 'date-input', 'aria-label': t('att.date') });
-  const prevBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.prev') }, icon('chevron-left'));
-  const nextBtn = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.next') }, icon('chevron'));
+  // Week strip: tap a day. Arrows move a week. Days already marked get a green dot.
+  const weekLabel = h('strong', { class: 'week-label' });
+  const prevWeek = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.prevWeek'), title: t('att.prevWeek') }, icon('chevron-left'));
+  const nextWeek = h('button', { type: 'button', class: 'icon-btn', 'aria-label': t('att.nextWeek'), title: t('att.nextWeek') }, icon('chevron'));
+  const strip = h('div', { class: 'week-strip', role: 'radiogroup', 'aria-label': t('att.pickDay') });
+  const otherBtn = h('button', { type: 'button', class: 'text-btn', 'aria-expanded': 'false' }, icon('calendar'), t('att.otherDate'));
+  const otherRow = h('div', { class: 'other-date', hidden: true }, date);
+  let savedDates = new Set();
   const summary = h('div', { class: 'att-summary', 'aria-live': 'polite' });
   const allBtn = h('button', { type: 'button', class: 'btn btn-ghost btn-sm', text: t('att.allPresent') });
   const list = h('div', { class: 'att-list' });
@@ -1110,7 +1120,31 @@ function attendanceTaker(classes, state = {}) {
     }, c.name)));
     dayLabel.textContent = fmtLong(state.date);
     date.value = state.date;
+    date.max = todayISO();
     todayBtn.hidden = state.date === todayISO();
+    drawStrip();
+  }
+
+  // Monday-to-Sunday week around the chosen day; future days can't be chosen.
+  function drawStrip() {
+    const [y, m, d] = state.date.split('-').map(Number);
+    const wd = new Date(y, m - 1, d).getDay();
+    const monday = shiftISO(state.date, -((wd + 6) % 7));
+    const days = Array.from({ length: 7 }, (_, i) => shiftISO(monday, i));
+    const today = todayISO();
+    weekLabel.textContent = t('att.week', { a: ddmm(days[0]), b: ddmm(days[6]) });
+    nextWeek.disabled = days[6] >= today;
+    strip.replaceChildren(...days.map((day) => {
+      const future = day > today;
+      const done = savedDates.has(day);
+      const label = fmtLong(day) + (done ? ', ' + t('att.dayDone') : '') + (future ? ', ' + t('att.dayFuture') : '');
+      return h('button', {
+        type: 'button', role: 'radio', class: 'day-chip' + (day === today ? ' is-today' : '') + (done ? ' is-done' : ''),
+        'aria-checked': String(day === state.date), 'aria-label': label, disabled: future,
+        onclick: () => go(state.classId, day),
+      }, h('span', { class: 'day-wd', text: weekdayShort(day) }), h('span', { class: 'day-num', text: String(Number(day.slice(8, 10))) }),
+        h('span', { class: 'day-dot', 'aria-hidden': 'true' }));
+    }));
   }
 
   function picked(s) { const r = list.querySelector(`input[name="st-${s.id}"]:checked`); return r ? r.value : null; }
@@ -1168,6 +1202,8 @@ function attendanceTaker(classes, state = {}) {
 
       const byDate = {};
       hist.forEach((r) => { (byDate[r.lesson_date] = byDate[r.lesson_date] || { present: 0, late: 0, absent: 0 })[r.status]++; });
+      savedDates = new Set(Object.keys(byDate));
+      drawStrip();
       const dates = Object.keys(byDate).slice(0, 10);
       recent.replaceChildren(...(dates.length ? dates.map((d) => h('li', null,
         h('button', { type: 'button', class: 'recent-item', 'aria-current': d === state.date ? 'date' : null, onclick: () => go(state.classId, d) },
@@ -1204,17 +1240,26 @@ function attendanceTaker(classes, state = {}) {
     }
   });
 
-  date.addEventListener('change', () => { if (date.value) go(state.classId, date.value); });
-  prevBtn.addEventListener('click', () => go(state.classId, shiftISO(state.date, -1)));
-  nextBtn.addEventListener('click', () => go(state.classId, shiftISO(state.date, 1)));
+  date.addEventListener('change', () => { if (date.value) go(state.classId, date.value > todayISO() ? todayISO() : date.value); });
+  prevWeek.addEventListener('click', () => go(state.classId, shiftISO(state.date, -7)));
+  nextWeek.addEventListener('click', () => { const n = shiftISO(state.date, 7); go(state.classId, n > todayISO() ? todayISO() : n); });
   todayBtn.addEventListener('click', () => go(state.classId, todayISO()));
+  otherBtn.addEventListener('click', () => {
+    const open = otherRow.hidden;
+    otherRow.hidden = !open;
+    otherBtn.setAttribute('aria-expanded', String(open));
+    if (open) { date.focus(); if (date.showPicker) { try { date.showPicker(); } catch (e) {} } }
+  });
   load();
 
   return h('section', { class: 'card att-card' },
     h('p', { class: 'label', text: t('att.class') }),
     classPicker,
+    h('div', { class: 'week-head' }, prevWeek, weekLabel, nextWeek),
+    strip,
     h('div', { class: 'att-day' }, dayLabel, todayBtn),
-    h('div', { class: 'date-row' }, prevBtn, date, nextBtn),
+    h('div', { class: 'date-tools' }, otherBtn, h('span', { class: 'note', text: t('att.legend') })),
+    otherRow,
     summary,
     h('div', { class: 'att-tools' }, allBtn),
     list,

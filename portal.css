@@ -511,6 +511,34 @@ body.is-auth .portal-footer { display: none; }
 .who-switch button[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
 .word-btn { margin-top: 1.25rem; }
 
+/* Attendance: week strip to tap a day */
+.week-head { display: grid; grid-template-columns: 44px minmax(0, 1fr) 44px; align-items: center; gap: .5rem; margin: 1.25rem 0 .5rem; }
+.week-label { text-align: center; font-size: .9375rem; }
+.week-head .icon-btn:disabled { opacity: .35; cursor: not-allowed; }
+.week-strip { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day-chip {
+  position: relative; display: grid; justify-items: center; gap: 2px; min-height: 62px; padding: .375rem 0 .5rem;
+  border: 1.5px solid var(--line); border-radius: 14px; background: var(--white); color: var(--ink); cursor: pointer;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease;
+}
+.day-chip:hover:not(:disabled) { border-color: var(--leaf); }
+.day-wd { font-size: .75rem; font-weight: 600; color: var(--muted); }
+.day-num { font: 800 1.125rem/1 var(--font-display); }
+.day-dot { width: 6px; height: 6px; border-radius: 50%; background: transparent; }
+.day-chip.is-done .day-dot { background: var(--leaf-2); }
+.day-chip.is-today { border-color: var(--leaf); border-width: 2px; }
+.day-chip[aria-checked="true"] { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.day-chip[aria-checked="true"] .day-wd { color: var(--mint-2); }
+.day-chip[aria-checked="true"].is-done .day-dot { background: var(--mint-2); }
+.day-chip:disabled { opacity: .4; cursor: not-allowed; background: var(--mist); }
+.date-tools { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
+.text-btn {
+  display: inline-flex; align-items: center; gap: .375rem; min-height: 44px; padding: 0; border: 0; background: none;
+  color: var(--leaf); font: 600 .9375rem/1.2 var(--font-text); cursor: pointer;
+}
+.text-btn .ico { width: 17px; height: 17px; }
+.text-btn:hover { text-decoration: underline; }
+.other-date { margin-bottom: .5rem; }
 /* ---------- Folded cards (<details>): summary row with a chevron, details on tap ---------- */
 .fold > summary { list-style: none; cursor: pointer; }
 .fold > summary::-webkit-details-marker { display: none; }
