@@ -63,6 +63,31 @@ body.is-auth .portal-footer { display: none; }
   transition: background-color var(--dur-fast) ease, color var(--dur-fast) ease;
 }
 .pw-toggle:hover { background: var(--mist); color: var(--ink); }
+/* Title choice at sign-up (Anh / Chị / Cô / Thầy / Ông / Bà) */
+.title-pick legend { font-weight: 600; margin-bottom: .375rem; padding: 0; }
+.title-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .375rem; }
+.title-opt {
+  position: relative; display: grid; place-items: center; min-height: 46px; border-radius: 14px; cursor: pointer;
+  border: 1.5px solid var(--field-line); background: var(--white); font-weight: 600;
+  transition: background-color var(--dur-fast) ease, border-color var(--dur-fast) ease, color var(--dur-fast) ease;
+}
+.title-opt input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.title-opt:hover { border-color: var(--leaf); }
+.title-opt:has(input:checked) { background: var(--ink); border-color: var(--ink); color: var(--white); }
+.title-opt:has(input:focus-visible) { outline: 3px solid var(--focus); outline-offset: 2px; }
+.title-pick[aria-invalid="true"] .title-opt { border-color: var(--danger); }
+/* Parent tag on a student: relationship + name, tap to change */
+.chip-parent { padding: 0; gap: 0; }
+.chip-parent .chip-main {
+  width: auto; height: auto; display: inline-flex; align-items: center; gap: .4rem; min-height: 40px; padding: .25rem .25rem .25rem .375rem;
+  border: 0; background: transparent; color: var(--ink); font: 500 .875rem/1.2 var(--font-text); cursor: pointer; border-radius: 999px; text-align: left;
+}
+.chip-parent .chip-main:hover .rel-tag { filter: brightness(.95); }
+.rel-tag { padding: .2rem .55rem; border-radius: 999px; background: var(--ink); color: var(--white); font-size: .75rem; font-weight: 600; white-space: nowrap; }
+.rel-tag.rel-unknown { background: #FBEFD5; color: #6B4600; }
+.chip-parent .chip-x { width: 32px; height: 32px; margin-right: 4px; border: 0; border-radius: 50%; background: transparent; color: var(--muted); cursor: pointer; display: grid; place-items: center; }
+.chip-parent .chip-x .ico { width: 15px; height: 15px; stroke-width: 2.5; }
+.chip-parent .chip-x:hover { background: rgba(21, 63, 39, .12); color: var(--ink); }
 .check {
   display: flex; gap: .75rem; align-items: flex-start; font-size: .875rem; line-height: 1.55;
   padding: .875rem 1rem; border-radius: 14px; background: var(--mist); cursor: pointer;

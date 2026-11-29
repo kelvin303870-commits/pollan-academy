@@ -33,10 +33,15 @@ const TEXT = {
     'auth.trust': 'Thông tin của học viên chỉ hiển thị với phụ huynh và giáo viên của lớp đó.',
     'auth.zalo': 'Cần giúp đỡ? Nhắn Zalo cho trung tâm', 'pw.show': 'Hiện mật khẩu', 'pw.hide': 'Ẩn mật khẩu',
     phone: 'Số điện thoại', password: 'Mật khẩu', fullName: 'Tên hiển thị',
-    'pw.hint': 'Ít nhất 8 ký tự', 'name.hint': 'Tên trung tâm sẽ dùng để gọi bạn, ví dụ: Cô Lan, Chị Phương (mẹ bé An). Muốn đổi sau này, hãy nhắn trung tâm.',
+    'pw.hint': 'Ít nhất 8 ký tự', 'name.hint': 'Chỉ tên của bạn, ví dụ: Lan, Phương. Muốn đổi sau này, hãy nhắn trung tâm.',
     'name.edit': 'Đổi tên hiển thị', 'name.saved': 'Đã đổi tên thành {name}.',
     'acc.rename': 'Đổi tên', 'acc.renameTitle': 'Đổi tên hiển thị của {name}',
-    'acc.renameHint': 'Tên mọi người sẽ thấy trong cổng, ví dụ: Cô Lan, Chị Phương (mẹ bé An)',
+    'acc.renameHint': 'Chỉ tên, không cần danh xưng. Ví dụ: Lan, Phương',
+    'title.label': 'Danh xưng', 'title.err': 'Chọn danh xưng.', 'title.none': 'Chưa chọn',
+    'title.anh': 'Anh', 'title.chi': 'Chị', 'title.co': 'Cô', 'title.thay': 'Thầy', 'title.ong': 'Ông', 'title.ba': 'Bà',
+    'rel.label': 'Quan hệ với học viên', 'rel.err': 'Chọn quan hệ.', 'rel.unknown': 'Chưa rõ',
+    'rel.bo': 'Bố', 'rel.me': 'Mẹ', 'rel.ong': 'Ông', 'rel.ba': 'Bà', 'rel.giam_ho': 'Người giám hộ',
+    'rel.editTitle': 'Quan hệ của {parent} với {student}', 'rel.saved': 'Đã lưu quan hệ.', 'rel.change': 'Đổi quan hệ: {name}',
     'login.btn': 'Đăng nhập', 'signup.btn': 'Tạo tài khoản',
     'login.bad': 'Sai số điện thoại hoặc mật khẩu.',
     'login.forgot': 'Quên mật khẩu? Nhắn Zalo cho trung tâm theo số 0975 795 446 để được đặt lại.',
@@ -124,10 +129,15 @@ const TEXT = {
     'auth.trust': 'Student information is only shown to that class’s parents and teachers.',
     'auth.zalo': 'Need help? Message the centre on Zalo', 'pw.show': 'Show password', 'pw.hide': 'Hide password',
     phone: 'Phone number', password: 'Password', fullName: 'Display name',
-    'pw.hint': 'At least 8 characters', 'name.hint': 'The name the centre will call you, for example: Ms Lan, Mrs Phuong (An’s mum). To change it later, message the centre.',
+    'pw.hint': 'At least 8 characters', 'name.hint': 'Just your name, for example: Lan, Phuong. To change it later, message the centre.',
     'name.edit': 'Change display name', 'name.saved': 'Name changed to {name}.',
     'acc.rename': 'Rename', 'acc.renameTitle': 'Change {name}’s display name',
-    'acc.renameHint': 'The name everyone sees in the portal, for example: Ms Lan, Mrs Phuong (An’s mum)',
+    'acc.renameHint': 'Just the name, without a title. For example: Lan, Phuong',
+    'title.label': 'Title', 'title.err': 'Choose a title.', 'title.none': 'Not chosen',
+    'title.anh': 'Anh', 'title.chi': 'Chị', 'title.co': 'Cô', 'title.thay': 'Thầy', 'title.ong': 'Ông', 'title.ba': 'Bà',
+    'rel.label': 'Relationship to the student', 'rel.err': 'Choose a relationship.', 'rel.unknown': 'Not set',
+    'rel.bo': 'Father', 'rel.me': 'Mother', 'rel.ong': 'Grandfather', 'rel.ba': 'Grandmother', 'rel.giam_ho': 'Guardian',
+    'rel.editTitle': '{parent}’s relationship to {student}', 'rel.saved': 'Relationship saved.', 'rel.change': 'Change relationship: {name}',
     'login.btn': 'Log in', 'signup.btn': 'Create account',
     'login.bad': 'Wrong phone number or password.',
     'login.forgot': 'Forgot your password? Message the centre on Zalo at 0975 795 446 to reset it.',
@@ -311,6 +321,18 @@ function setAlert(el, msg) {
   if (msg) el.append(icon('alert'), h('span', { text: msg }));
 }
 
+/* Titles (how to address someone) and parent-child relationships */
+const TITLES = ['anh', 'chi', 'co', 'thay', 'ong', 'ba'];
+const RELATIONS = ['me', 'bo', 'ba', 'ong', 'giam_ho'];
+// "Chị Phương": adds the title unless the name already starts with it
+function displayName(p) {
+  if (!p) return '';
+  const name = String(p.full_name || '').trim();
+  if (!p.title) return name;
+  const label = t('title.' + p.title);
+  return fold(name).startsWith(fold(label) + ' ') ? name : label + ' ' + name;
+}
+
 function pageHead(title, sub) {
   const words = (me.full_name || '?').trim().split(/\s+/);
   const initial = (words[words.length - 1] || '?').charAt(0).toUpperCase();
@@ -399,7 +421,7 @@ async function start() {
 
 async function routeForUser(userId, phone) {
   try {
-    me = await check(sb.from('profiles').select('id, full_name, role').eq('id', userId).single());
+    me = await check(sb.from('profiles').select('id, full_name, role, title').eq('id', userId).single());
   } catch (e) {
     await sb.auth.signOut();
     return showAuth();
@@ -518,7 +540,15 @@ function signupForm() {
   const consentErr = h('p', { class: 'err', id: 's-consent-err' });
   const status = h('div', { class: 'alert', role: 'alert', hidden: true });
   const btn = h('button', { type: 'submit', class: 'btn btn-primary btn-block', text: t('signup.btn') });
+  const titleErr = h('p', { class: 'err', id: 's-title-err' });
+  const titleSet = h('fieldset', { class: 'field title-pick', 'aria-describedby': 's-title-err' },
+    h('legend', { text: t('title.label') }),
+    h('div', { class: 'title-options' }, TITLES.map((k) => h('label', { class: 'title-opt' },
+      h('input', { type: 'radio', name: 's-title', value: k, onchange: () => { titleErr.textContent = ''; titleSet.removeAttribute('aria-invalid'); } }),
+      h('span', { text: t('title.' + k) })))),
+    titleErr);
   const form = h('form', { novalidate: true },
+    titleSet,
     field('s-name', 'fullName', name, 'name.hint', 'user'),
     field('s-phone', 'phone', phone, null, 'phone'),
     field('s-pw', 'password', pw, 'pw.hint', 'lock', pwToggle(pw)),
@@ -529,20 +559,28 @@ function signupForm() {
     setAlert(status, '');
     const p = normalisePhone(phone.value);
     const n = name.value.trim();
+    const titlePicked = (form.querySelector('input[name="s-title"]:checked') || {}).value || '';
+    titleErr.textContent = titlePicked ? '' : t('title.err');
+    if (titlePicked) titleSet.removeAttribute('aria-invalid'); else titleSet.setAttribute('aria-invalid', 'true');
     const ok = [
+      !!titlePicked,
       setErr(name, n.length >= 2 ? null : 'err.name'),
       setErr(phone, phoneOk(p) ? null : 'err.phone'),
       setErr(pw, pw.value.length >= 8 ? null : 'err.password'),
       setErr(consent, consent.checked ? null : 'err.consent'),
     ].every(Boolean);
-    if (!ok) { const first = form.querySelector('[aria-invalid="true"]'); if (first) first.focus(); return; }
+    if (!ok) {
+      const first = form.querySelector('[aria-invalid="true"]');
+      if (first) (first.tagName === 'FIELDSET' ? first.querySelector('input') : first).focus();
+      return;
+    }
     busy(btn, true);
     let res;
     try {
       res = await fetch(SUPABASE_URL + '/functions/v1/register', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', apikey: SUPABASE_KEY },
-        body: JSON.stringify({ phone: p, full_name: n, password: pw.value, consent: true }),
+        body: JSON.stringify({ phone: p, full_name: n, title: titlePicked, password: pw.value, consent: true }),
       });
     } catch (err) {
       busy(btn, false); setAlert(status, t('err.network')); return;
@@ -570,12 +608,12 @@ async function showParent() {
   let links;
   try {
     links = await check(sb.from('student_parents')
-      .select('students(id, full_name, class_students(classes(id, name, schedule, class_teachers(profiles(full_name)))), attendance(lesson_date, status, class_id))')
+      .select('students(id, full_name, class_students(classes(id, name, schedule, class_teachers(profiles(full_name, title)))), attendance(lesson_date, status, class_id))')
       .eq('parent_id', me.id));
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
 
   const kids = links.map((l) => l.students).filter(Boolean).sort(byName);
-  const head = [pageHead(t('hello', { name: me.full_name }), t('parent.lead'))];
+  const head = [pageHead(t('hello', { name: displayName(me) }), t('parent.lead'))];
   if (!kids.length) return render(...head, emptyState('users', 'parent.noneTitle', 'parent.none'));
 
   const month = todayISO().slice(0, 7);
@@ -591,7 +629,7 @@ async function showParent() {
         h('p', { class: 'class-info-name', text: c.name }),
         h('p', { class: 'info-row' }, icon('calendar'), h('span', { text: c.schedule || t('class.noSchedule') })),
         h('p', { class: 'info-row' }, icon('user'), h('span', { text:
-          (c.class_teachers || []).map((ct) => ct.profiles && ct.profiles.full_name).filter(Boolean).join(', ') || t('none') }))))
+          (c.class_teachers || []).map((ct) => ct.profiles && displayName(ct.profiles)).filter(Boolean).join(', ') || t('none') }))))
         : h('p', { class: 'note', text: t('noClass') }),
       h('h3', { class: 'kid-section', text: t('parent.month') }),
       h('div', { class: 'stats' },
@@ -772,7 +810,7 @@ async function drawTeacher(state) {
     classes = (await check(sb.from('class_teachers').select('classes(id, name, schedule, active)').eq('teacher_id', me.id)))
       .map((r) => r.classes).filter((c) => c && c.active);
   } catch (e) { return render(h('p', { class: 'note bad', text: t('err.generic') })); }
-  render(pageHead(t('hello', { name: me.full_name }), t('teacher.lead')), attendanceTaker(classes, state));
+  render(pageHead(t('hello', { name: displayName(me) }), t('teacher.lead')), attendanceTaker(classes, state));
 }
 
 /* ------------------------------------------------------------------
@@ -834,10 +872,11 @@ function dText(name, labelKey, value, { required = true, min = 1, max = 80, errK
   return { name, node: field('dlg-' + (++fieldSeq), labelKey, input, hint), value: () => input.value.trim().replace(/\s+/g, ' '),
     validate: () => setErr(input, !required || input.value.trim().length >= min ? null : errKey) };
 }
-function dSelect(name, labelKey, options, { required = true } = {}) {
+function dSelect(name, labelKey, options, { required = true, value = '', errKey = 'pick.required' } = {}) {
   const sel = h('select', null, h('option', { value: '', text: t('choose') }), options.map(([v, label]) => h('option', { value: v, text: label })));
+  sel.value = value || '';
   return { name, node: field('dlg-' + (++fieldSeq), labelKey, sel), value: () => sel.value,
-    validate: () => setErr(sel, !required || sel.value ? null : 'pick.required') };
+    validate: () => setErr(sel, !required || sel.value ? null : errKey) };
 }
 function dPassword(name, labelKey) {
   const input = h('input', { type: 'password', autocomplete: 'new-password' });
@@ -875,12 +914,12 @@ let db = null;
 
 async function loadAdminData() {
   const [profiles, classes, classTeachers, students, classStudents, studentParents] = await Promise.all([
-    check(sb.from('profiles').select('id, full_name, role, created_at, profile_phones(phone)')),
+    check(sb.from('profiles').select('id, full_name, role, title, created_at, profile_phones(phone)')),
     check(sb.from('classes').select('id, name, schedule, active, created_at')),
     check(sb.from('class_teachers').select('class_id, teacher_id')),
     check(sb.from('students').select('id, full_name, active')),
     check(sb.from('class_students').select('class_id, student_id')),
-    check(sb.from('student_parents').select('student_id, parent_id')),
+    check(sb.from('student_parents').select('student_id, parent_id, relation')),
   ]);
   profiles.forEach((p) => {
     const ph = Array.isArray(p.profile_phones) ? p.profile_phones[0] : p.profile_phones;
@@ -911,7 +950,7 @@ async function act(promise, okMsg) {
 }
 
 const people = (role) => db.profiles.filter((p) => p.role === role).sort(byName);
-function personLabel(p) { return p.full_name + (p.phone ? ' · ' + fmtPhone(p.phone) : ''); }
+function personLabel(p) { return displayName(p) + (p.phone ? ' · ' + fmtPhone(p.phone) : ''); }
 function setTab(id) { adminState.tab = id; drawAdmin(); }
 
 function drawAdmin() {
@@ -933,32 +972,42 @@ function drawAdmin() {
     pending: adminPending, classes: adminClasses, students: adminStudents, accounts: adminAccounts,
     attendance: () => attendanceTaker(db.classes.filter((c) => c.active), adminState.attendance),
   }[adminState.tab]();
-  render(pageHead(t('admin.title'), t('hello', { name: me.full_name })), overview, tabs, body);
+  render(pageHead(t('admin.title'), t('hello', { name: displayName(me) })), overview, tabs, body);
 }
 
-/* Rename any account (admin) */
+/* Rename any account and set its title (admin) */
 async function renameAccount(p) {
-  const v = await openDialog({ title: t('acc.renameTitle', { name: p.full_name }), fields: [dText('name', 'fullName', p.full_name, { min: 2, hint: p.id === me.id ? 'name.hint' : 'acc.renameHint' })] });
-  if (!v || v.name === p.full_name) return;
-  if (p.id === me.id) me.full_name = v.name;
-  act(sb.from('profiles').update({ full_name: v.name }).eq('id', p.id), t('name.saved', { name: v.name }));
+  const v = await openDialog({ title: t('acc.renameTitle', { name: displayName(p) }), fields: [
+    dSelect('title', 'title.label', TITLES.map((k) => [k, t('title.' + k)]), { value: p.title || '', errKey: 'title.err' }),
+    dText('name', 'fullName', p.full_name, { min: 2, hint: 'acc.renameHint' }),
+  ] });
+  if (!v || (v.name === p.full_name && v.title === (p.title || ''))) return;
+  if (p.id === me.id) { me.full_name = v.name; me.title = v.title; }
+  act(sb.from('profiles').update({ full_name: v.name, title: v.title }).eq('id', p.id), t('name.saved', { name: displayName({ full_name: v.name, title: v.title }) }));
+}
+
+/* Parent-child relationship (admin) */
+async function relationDialog(student, parent, current) {
+  return openDialog({ title: t('rel.editTitle', { parent: displayName(parent), student: student.full_name }), fields: [
+    dSelect('relation', 'rel.label', RELATIONS.map((k) => [k, t('rel.' + k)]), { value: current || '', errKey: 'rel.err' }),
+  ] });
 }
 
 /* Waiting accounts */
 function adminPending() {
   const list = people('pending').sort((a, b) => a.created_at.localeCompare(b.created_at));
   if (!list.length) return emptyState('check', 'pending.emptyTitle', 'pending.none');
-  const setRole = (p, role, msgKey) => act(sb.from('profiles').update({ role }).eq('id', p.id), t(msgKey, { name: p.full_name }));
+  const setRole = (p, role, msgKey) => act(sb.from('profiles').update({ role }).eq('id', p.id), t(msgKey, { name: displayName(p) }));
   return h('div', { class: 'card-list' }, list.map((p) => h('article', { class: 'person-card' },
     h('div', { class: 'person' }, avatar(p.full_name),
-      h('div', { class: 'person-main' }, h('strong', { text: p.full_name }),
+      h('div', { class: 'person-main' }, h('strong', { text: displayName(p) }),
         h('span', { text: fmtPhone(p.phone) + ' · ' + t('signedUp', { date: fmtDate(p.created_at.slice(0, 10), false) }) })),
       iconBtn('edit', t('acc.rename'), () => renameAccount(p))),
     h('div', { class: 'person-actions' },
       sBtn('approve.parent', 'btn-primary', () => setRole(p, 'parent', 'approved'), 'check'),
       sBtn('approve.teacher', 'btn-ghost', () => setRole(p, 'teacher', 'approved')),
       sBtn('reject', 'btn-text-danger', async () => {
-        if (await confirmDialog(t('reject'), t('reject.q', { name: p.full_name }), t('reject'))) setRole(p, 'rejected', 'rejectedMsg');
+        if (await confirmDialog(t('reject'), t('reject.q', { name: displayName(p) }), t('reject'))) setRole(p, 'rejected', 'rejectedMsg');
       })))));
 }
 
@@ -1007,7 +1056,7 @@ function adminClasses() {
       h('p', { class: 'label', text: t('class.teachers') }),
       h('div', { class: 'chips' },
         tIds.map((id) => db.byId[id]).filter(Boolean).map((p) =>
-          chip(p.full_name, () => act(sb.from('class_teachers').delete().eq('class_id', c.id).eq('teacher_id', p.id), t('removed', { name: p.full_name })))),
+          chip(displayName(p), () => act(sb.from('class_teachers').delete().eq('class_id', c.id).eq('teacher_id', p.id), t('removed', { name: displayName(p) })))),
         addChip(() => pickDialog('pick.teacher', { name: c.name }, 'pick.teacherLabel',
           teachers.filter((p) => !tIds.includes(p.id)).map((p) => [p.id, personLabel(p)]), 'pick.noTeacher',
           (id) => act(sb.from('class_teachers').insert({ class_id: c.id, teacher_id: id }), t('added'))))),
@@ -1045,7 +1094,9 @@ function adminStudents() {
   const parents = people('parent');
   const all = db.students.slice().sort(byName);
   const card = (s) => {
-    const pIds = db.studentParents.filter((x) => x.student_id === s.id).map((x) => x.parent_id);
+    const links = db.studentParents.filter((x) => x.student_id === s.id)
+      .sort((a, b) => { const r = (x) => { const i = RELATIONS.indexOf(x.relation); return i < 0 ? 99 : i; }; return r(a) - r(b); });
+    const pIds = links.map((x) => x.parent_id);
     const cNames = db.classStudents.filter((x) => x.student_id === s.id).map((x) => db.class[x.class_id]).filter(Boolean).map((c) => c.name);
     const edit = async () => {
       const v = await openDialog({ title: t('student.editTitle'), fields: [dText('name', 'student.name', s.full_name, { min: 2 })] });
@@ -1063,11 +1114,29 @@ function adminStudents() {
         h('div', { class: 'cc-tools' }, iconBtn('edit', t('student.edit'), edit), iconBtn('trash', t('student.delete'), del, true))),
       h('p', { class: 'label', text: t('student.parents') }),
       h('div', { class: 'chips' },
-        pIds.map((id) => db.byId[id]).filter(Boolean).map((p) =>
-          chip(personLabel(p), () => act(sb.from('student_parents').delete().eq('student_id', s.id).eq('parent_id', p.id), t('removed', { name: p.full_name })))),
-        addChip(() => pickDialog('pick.parent', { name: s.full_name }, 'pick.parentLabel',
-          parents.filter((p) => !pIds.includes(p.id)).map((p) => [p.id, personLabel(p)]), 'pick.noParent',
-          (id) => act(sb.from('student_parents').insert({ student_id: s.id, parent_id: id }), t('added'))))));
+        links.map((l) => {
+          const p = db.byId[l.parent_id];
+          if (!p) return null;
+          const changeRel = async () => {
+            const v = await relationDialog(s, p, l.relation);
+            if (v && v.relation !== l.relation) act(sb.from('student_parents').update({ relation: v.relation }).eq('student_id', s.id).eq('parent_id', p.id), t('rel.saved'));
+          };
+          return h('span', { class: 'chip chip-parent' },
+            h('button', { type: 'button', class: 'chip-main', title: t('rel.change', { name: displayName(p) }), 'aria-label': t('rel.change', { name: displayName(p) }), onclick: changeRel },
+              h('span', { class: 'rel-tag' + (l.relation ? '' : ' rel-unknown'), text: l.relation ? t('rel.' + l.relation) : t('rel.unknown') }),
+              h('span', { text: personLabel(p) })),
+            h('button', { type: 'button', class: 'chip-x', 'aria-label': t('remove', { name: displayName(p) }), title: t('remove', { name: displayName(p) }),
+              onclick: () => act(sb.from('student_parents').delete().eq('student_id', s.id).eq('parent_id', p.id), t('removed', { name: displayName(p) })) }, icon('x')));
+        }),
+        addChip(async () => {
+          const options = parents.filter((p) => !pIds.includes(p.id)).map((p) => [p.id, personLabel(p)]);
+          if (!options.length) { toast(t('pick.noParent'), 'info'); return; }
+          const v = await openDialog({ title: t('pick.parent', { name: s.full_name }), okText: t('add'), fields: [
+            dSelect('id', 'pick.parentLabel', options),
+            dSelect('relation', 'rel.label', RELATIONS.map((k) => [k, t('rel.' + k)]), { errKey: 'rel.err' }),
+          ] });
+          if (v) act(sb.from('student_parents').insert({ student_id: s.id, parent_id: v.id, relation: v.relation }), t('added'));
+        })));
   };
 
   const search = h('input', { type: 'search', class: 'search-input', placeholder: t('student.search'), 'aria-label': t('student.search'), value: adminState.q || '' });
@@ -1100,25 +1169,25 @@ async function callAdminFn(payload) {
 function adminAccounts() {
   const groups = ['teacher', 'parent', 'admin', 'rejected'].map((role) => [role, people(role)]).filter(([, list]) => list.length);
   if (!groups.length) return emptyState('user', 'acc.none', null);
-  const setRole = (p, role) => act(sb.from('profiles').update({ role }).eq('id', p.id), t('acc.roleChanged', { name: p.full_name }));
+  const setRole = (p, role) => act(sb.from('profiles').update({ role }).eq('id', p.id), t('acc.roleChanged', { name: displayName(p) }));
   const row = (p) => {
     const isMe = p.id === me.id;
     const reset = async () => {
-      const v = await openDialog({ title: t('acc.resetTitle', { name: p.full_name }), fields: [dPassword('pw', 'acc.newPw')] });
+      const v = await openDialog({ title: t('acc.resetTitle', { name: displayName(p) }), fields: [dPassword('pw', 'acc.newPw')] });
       if (!v) return;
-      try { await callAdminFn({ action: 'reset_password', user_id: p.id, password: v.pw }); toast(t('acc.resetDone', { name: p.full_name })); }
+      try { await callAdminFn({ action: 'reset_password', user_id: p.id, password: v.pw }); toast(t('acc.resetDone', { name: displayName(p) })); }
       catch (e) { toast(t('err.generic'), 'bad'); }
     };
     const del = async () => {
-      if (!(await confirmDialog(t('acc.delete'), t('acc.deleteQ', { name: p.full_name }), t('acc.delete')))) return;
-      try { await callAdminFn({ action: 'delete_user', user_id: p.id }); toast(t('acc.deleted', { name: p.full_name })); }
+      if (!(await confirmDialog(t('acc.delete'), t('acc.deleteQ', { name: displayName(p) }), t('acc.delete')))) return;
+      try { await callAdminFn({ action: 'delete_user', user_id: p.id }); toast(t('acc.deleted', { name: displayName(p) })); }
       catch (e) { toast(t('err.generic'), 'bad'); }
       await refreshAdmin();
     };
     return h('article', { class: 'person-card' },
       h('div', { class: 'person' }, avatar(p.full_name),
         h('div', { class: 'person-main' },
-          h('strong', null, p.full_name, isMe ? h('span', { class: 'you', text: ' ' + t('acc.you') }) : null),
+          h('strong', null, displayName(p), isMe ? h('span', { class: 'you', text: ' ' + t('acc.you') }) : null),
           h('span', { text: fmtPhone(p.phone) })),
         iconBtn('edit', t('acc.rename'), () => renameAccount(p))),
       h('div', { class: 'person-actions' },
