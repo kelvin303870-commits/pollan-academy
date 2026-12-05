@@ -290,6 +290,7 @@
     var floor = SAND();
     pellets.forEach(function (p) { if (p.y < floor - 4) p.y += 34 * dt; p.x += Math.sin(time * 2 + p.s) * .25; p.age += dt; });
     pellets = pellets.filter(function (p) { return p.age < 14; });
+    stepFx(dt);
 
     fish.forEach(function (f) {
       var target = null, best = 1e9;
@@ -348,6 +349,7 @@
     }
     hidePop();
     pellets.push({ x: x, y: Math.min(y, SAND() - 6), s: Math.random() * 6, age: 0 });
+    fx.push({ type: 'ring', x: x, y: y, life: 1 });
   });
   document.getElementById('pop-remove').addEventListener('click', function () {
     var f = pop.fish; if (!f) return;
