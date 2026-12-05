@@ -12,13 +12,15 @@
     t1h: '1. Draw', t1: 'Draw a fish on white paper with its head facing right. Bold colours look best.',
     t2h: '2. Snap', t2: 'Shoot straight down in good light, with white paper all around the fish.',
     t3h: '3. Drop', t3: 'Name your fish and drop it in. A class tank is seen only by that class\'s teachers and parents. The on-device tank never uploads anything.',
+    drawBtn: 'Draw a fish', boardTitle: 'Biggest fish in the tank', boardNote: 'Tap the water to drop food. The more a fish eats, the bigger it grows.',
+    drawTitle: 'Draw your fish', padHint: 'Draw the fish facing right →', thin: 'Thin', thick: 'Medium', fat: 'Thick', undo: 'Undo', clear: 'Clear',
     classTank: 'Class tank', localNote: 'This tank lives only on this device.', loginLink: 'Log in to open your class tank →', full: 'Full screen',
     newFish: 'Your new fish', busy: 'Working…', modeCut: 'Cut out paper', modeShape: 'Fish frame',
     modeNote: 'Drawing on paper: choose "Cut out paper". Any other photo: choose "Fish frame".',
     flip: 'Flip direction', name: 'Fish name (optional)', cancel: 'Cancel', drop: 'Drop in tank'
   };
-  var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.', upErr: 'Chưa thả được cá vào bể lớp. Kiểm tra mạng rồi thử lại.' };
-  var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.' };
+  var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.', upErr: 'Chưa thả được cá vào bể lớp. Kiểm tra mạng rồi thử lại.', meals: '{n} lần ăn', noMeals: 'Chưa có cá nào được cho ăn.', empty: 'Hãy vẽ một chú cá trước nhé!' };
+  var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.', meals: '{n} meals', noMeals: 'No fish has been fed yet.', empty: 'Draw a fish first!' };
   var TXT = lang === 'en' ? EN_TXT : VI_TXT;
   if (lang === 'en') {
     document.documentElement.lang = 'en';
@@ -38,7 +40,7 @@
     W = r.width; H = r.height;
     cv.width = Math.round(W * DPR); cv.height = Math.round(H * DPR);
     ctx.setTransform(DPR, 0, 0, DPR, 0, 0);
-    weeds = [];
+    weeds = []; sketch = null;
     var n = Math.max(4, Math.round(W / 110));
     for (var i = 0; i < n; i++) weeds.push({ x: (i + .5) * W / n + (Math.random() - .5) * 40, h: H * (.18 + Math.random() * .22), ph: Math.random() * 6, c: Math.random() < .5 ? '#2E8B57' : '#3FA266' });
     rays = [0, 1, 2, 3].map(function (i) { return { x: W * (.1 + i * .27), w: 40 + Math.random() * 60, ph: Math.random() * 6 }; });
@@ -48,13 +50,13 @@
   /* ---------- fish ---------- */
   var SAND = function () { return H - Math.max(26, H * .07); };
   function sizeFish(f) {
-    var base = Math.max(96, Math.min(160, W * .3)) * f.scale;
+    var base = Math.max(80, Math.min(140, W * .24)) * f.scale * (1 + Math.min(30, f.fed || 0) * .035);
     var ar = f.img.height / f.img.width;
     f.w = base; f.h = base * ar;
     if (f.h > base * .9) { f.h = base * .9; f.w = f.h / ar; }
   }
-  function makeFish(img, name, id) {
-    var f = { img: img, name: name || '', id: id || null, scale: .85 + Math.random() * .3,
+  function makeFish(img, name, id, fed) {
+    var f = { img: img, name: name || '', id: id || null, scale: .92 + Math.random() * .16, fed: fed || 0,
       x: Math.random() * (W || 300), y: 60 + Math.random() * ((H || 300) * .6),
       vx: 0, vy: 0, dir: Math.random() < .5 ? 1 : -1, face: 1, ph: Math.random() * 6,
       tx: 0, ty: 0, t: 0, speed: 38 + Math.random() * 30, pulse: 0 };
@@ -123,42 +125,92 @@
     ctx.restore();
   }
 
+  /* hand-drawn notebook style: ink lines on paper, a light water wash, wobbly strokes */
+  var INK = '#1F3B2B', sketch = null;
+  function wobble(n, amp) { var a = []; for (var i = 0; i <= n; i++) a.push((Math.random() - .5) * amp); return a; }
+  function buildSketch() {
+    sketch = { top: wobble(40, 5), sand: wobble(40, 7), pebbles: [], stars: [] };
+    var sy = SAND();
+    for (var i = 0; i < Math.round(W / 45); i++) sketch.pebbles.push({ x: Math.random() * W, y: sy + 10 + Math.random() * (H - sy - 16), rx: 5 + Math.random() * 9, ry: 3 + Math.random() * 5, r: Math.random() });
+    for (var j = 0; j < Math.round(W / 30); j++) sketch.stars.push({ x: Math.random() * W, y: sy + 6 + Math.random() * (H - sy - 8) });
+  }
+  function inkLine(pts) {
+    ctx.beginPath(); ctx.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length - 1; i++) {
+      var mx = (pts[i][0] + pts[i + 1][0]) / 2, my = (pts[i][1] + pts[i + 1][1]) / 2;
+      ctx.quadraticCurveTo(pts[i][0], pts[i][1], mx, my);
+    }
+    ctx.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+  }
   function drawScene(time) {
-    var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#3BB3B0'); g.addColorStop(.45, '#1B7F86'); g.addColorStop(1, '#0B4B57');
-    ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.save(); ctx.globalCompositeOperation = 'lighter';
-    rays.forEach(function (r) {
-      var x = r.x + Math.sin(time * .25 + r.ph) * 30;
-      var rg = ctx.createLinearGradient(0, 0, 0, H * .8);
-      rg.addColorStop(0, 'rgba(255,255,255,.13)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
-      ctx.fillStyle = rg;
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x + r.w, 0); ctx.lineTo(x + r.w * 2.2 + 60, H * .8); ctx.lineTo(x + 60, H * .8); ctx.fill();
-    });
-    ctx.restore();
+    if (!sketch) buildSketch();
+    ctx.fillStyle = '#FFFDF6'; ctx.fillRect(0, 0, W, H);
+    /* notebook rules */
+    ctx.strokeStyle = 'rgba(90,150,200,.16)'; ctx.lineWidth = 1;
+    for (var ly = 34; ly < H; ly += 30) { ctx.beginPath(); ctx.moveTo(0, ly); ctx.lineTo(W, ly); ctx.stroke(); }
+    ctx.strokeStyle = 'rgba(220,90,90,.22)';
+    ctx.beginPath(); ctx.moveTo(44, 0); ctx.lineTo(44, H); ctx.stroke();
+    /* water: soft wash under a wavy ink surface line */
+    var wy = 26, n = sketch.top.length - 1, pts = [], i;
+    for (i = 0; i <= n; i++) pts.push([W * i / n, wy + Math.sin(time * 1.3 + i * .8) * 3 + sketch.top[i]]);
+    ctx.save(); inkLine(pts); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fillStyle = 'rgba(110,190,215,.16)'; ctx.fill(); ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+    inkLine(pts); ctx.stroke();
+    /* seaweed: ink strokes with a light green fill line */
     var sy = SAND();
     weeds.forEach(function (wd) {
-      ctx.strokeStyle = wd.c; ctx.lineWidth = 9; ctx.lineCap = 'round';
-      ctx.beginPath(); ctx.moveTo(wd.x, sy + 6);
-      for (var j = 1; j <= 6; j++) {
-        var yy = sy + 6 - wd.h * j / 6;
-        ctx.lineTo(wd.x + Math.sin(time * 1.1 + wd.ph + j * .7) * j * 3.2, yy);
-      }
-      ctx.stroke();
+      var p = [];
+      for (var j = 0; j <= 6; j++) p.push([wd.x + Math.sin(time * 1.1 + wd.ph + j * .7) * j * 3.2, sy + 4 - wd.h * j / 6]);
+      ctx.strokeStyle = 'rgba(93,174,114,.55)'; ctx.lineWidth = 9; inkLine(p); ctx.stroke();
+      ctx.strokeStyle = INK; ctx.lineWidth = 2.2; inkLine(p); ctx.stroke();
     });
-    var sg = ctx.createLinearGradient(0, sy, 0, H);
-    sg.addColorStop(0, '#E8D3A2'); sg.addColorStop(1, '#C9AE74');
-    ctx.fillStyle = sg;
-    ctx.beginPath(); ctx.moveTo(0, sy + 8);
-    for (var x = 0; x <= W + 20; x += 20) ctx.lineTo(x, sy + Math.sin(x * .02) * 5);
-    ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.fill();
+    /* sand */
+    var sp = [], m = sketch.sand.length - 1;
+    for (i = 0; i <= m; i++) sp.push([W * i / m, sy + Math.sin(i * .9) * 3 + sketch.sand[i]]);
+    ctx.save(); inkLine(sp); ctx.lineTo(W, H); ctx.lineTo(0, H); ctx.closePath();
+    ctx.fillStyle = '#F6E9C8'; ctx.fill(); ctx.restore();
+    ctx.strokeStyle = INK; ctx.lineWidth = 2.5; inkLine(sp); ctx.stroke();
+    ctx.fillStyle = 'rgba(31,59,43,.35)';
+    sketch.stars.forEach(function (s) { ctx.fillRect(s.x, s.y, 1.6, 1.6); });
+    ctx.lineWidth = 2;
+    sketch.pebbles.forEach(function (p) {
+      ctx.beginPath(); ctx.ellipse(p.x, p.y, p.rx, p.ry, p.r, 0, 7);
+      ctx.fillStyle = '#E3D6BC'; ctx.fill(); ctx.strokeStyle = INK; ctx.stroke();
+    });
   }
 
   function drawOverlay() {
-    ctx.fillStyle = 'rgba(255,255,255,.55)';
-    bubbles.forEach(function (b) { ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.fill(); });
-    ctx.fillStyle = '#8A5A2B';
-    pellets.forEach(function (p) { ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.fill(); });
+    ctx.strokeStyle = INK; ctx.lineWidth = 1.6;
+    bubbles.forEach(function (b) { ctx.beginPath(); ctx.arc(b.x, b.y, b.r, 0, 7); ctx.stroke(); });
+    pellets.forEach(function (p) {
+      ctx.beginPath(); ctx.arc(p.x, p.y, 4.5, 0, 7);
+      ctx.fillStyle = '#E0662E'; ctx.fill(); ctx.strokeStyle = INK; ctx.lineWidth = 1.6; ctx.stroke();
+    });
+  }
+
+  /* ---------- feeding makes fish grow ---------- */
+  function feed(f) {
+    if (f.fed >= 30) return;
+    f.fed++; sizeFish(f); updateBoard();
+    if (f.cloud) cloud.sb.rpc('feed_fish', { f: f.id }).then(function () {});
+    else if (f.id) {
+      var list = loadSaved();
+      list.forEach(function (s) { if (s.id === f.id) s.fed = f.fed; });
+      writeSaved(list);
+    }
+  }
+  function updateBoard() {
+    var ol = document.getElementById('board'); if (!ol) return;
+    var top = fish.filter(function (f) { return f.fed > 0; }).sort(function (a, b) { return b.fed - a.fed; }).slice(0, 5);
+    ol.innerHTML = '';
+    if (!top.length) { var li0 = document.createElement('li'); li0.textContent = TXT.noMeals; li0.style.listStyle = 'none'; ol.appendChild(li0); return; }
+    top.forEach(function (f) {
+      var li = document.createElement('li'), sp = document.createElement('span');
+      li.textContent = (f.name || TXT.fish) + ' ';
+      sp.textContent = '· ' + TXT.meals.replace('{n}', f.fed);
+      li.appendChild(sp); ol.appendChild(li);
+    });
   }
 
   /* ---------- simulation ---------- */
@@ -182,13 +234,13 @@
       f.vx += (ax - f.vx) * Math.min(1, dt * 1.4);
       f.vy += (ay - f.vy) * Math.min(1, dt * 1.4);
       f.x += f.vx * dt; f.y += f.vy * dt;
-      f.y = Math.max(f.h / 2 + 6, Math.min(floor - f.h / 2, f.y));
+      f.y = Math.max(f.h / 2 + 34, Math.min(floor - f.h / 2, f.y));
       if (Math.abs(f.vx) > 6) f.dir = f.vx > 0 ? 1 : -1;
       f.face += (f.dir - f.face) * Math.min(1, dt * 6);
       f.ph += dt * (4 + Math.abs(f.vx) / 12);
       f.pulse = Math.max(0, f.pulse - dt * 2);
       if (target && Math.hypot(target.x - f.x - f.dir * f.w * .35, target.y - f.y) < f.h * .55 + 6) {
-        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1;
+        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; feed(f);
       }
     });
   }
@@ -238,7 +290,7 @@
     if (!fish.length) addStarters();
     updateCount();
   });
-  function updateCount() { document.getElementById('count').textContent = TXT.count.replace('{n}', fish.length); }
+  function updateCount() { document.getElementById('count').textContent = TXT.count.replace('{n}', fish.length); updateBoard(); }
 
   /* ---------- photo -> fish ---------- */
   var dlg = document.getElementById('dlg'), pv = document.getElementById('pv'), busy = document.getElementById('busy');
@@ -371,13 +423,13 @@
   });
   dlg.querySelectorAll('input[name=mode]').forEach(function (r) { r.addEventListener('change', build); });
   document.getElementById('flip').addEventListener('click', function () { flipped = !flipped; build(); });
-  document.getElementById('drop').addEventListener('click', function () {
-    if (!result) return;
-    var name = nameIn.value.trim().slice(0, 20), id = 'f' + Date.now();
+  document.getElementById('drop').addEventListener('click', function () { if (result) dropFish(result, nameIn.value, this, dlg); });
+  function dropFish(result, rawName, btnEl, dlg) {
+    var name = rawName.trim().slice(0, 20), id = 'f' + Date.now();
     if (cloud && cloud.current) {
-      var btn = this; btn.disabled = true;
+      var btn = btnEl; btn.disabled = true;
       var data = packImage(result);
-      cloud.sb.from('aquarium_fish').insert({ class_id: cloud.current, name: name, image: data }).select('id,name,image,created_by').single()
+      cloud.sb.from('aquarium_fish').insert({ class_id: cloud.current, name: name, image: data }).select('id,name,image,created_by,fed').single()
         .then(function (r) {
           btn.disabled = false;
           if (r.error) { alert(TXT.upErr); return; }
@@ -401,6 +453,67 @@
     if (fish.length > 24) fish.shift();
     updateCount();
     dlg.close();
+  }
+
+  /* ---------- draw a fish on the page ---------- */
+  var drawDlg = document.getElementById('draw-dlg'), pad = document.getElementById('pad'), pg = pad.getContext('2d');
+  var COLORS = ['#1F3B2B', '#E8443A', '#F08A24', '#F2C230', '#5DAE72', '#2FA3D6', '#3A5BD9', '#8E44E8', '#F06BA8', '#8A5A2B', '#FFFFFF'];
+  var sw = document.getElementById('swatches'), penColor = COLORS[0], strokes = [], cur = null;
+  COLORS.forEach(function (c, i) {
+    var l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span');
+    r.type = 'radio'; r.name = 'color'; r.value = c; r.checked = i === 0; r.setAttribute('aria-label', c);
+    s.style.background = c;
+    r.addEventListener('change', function () { penColor = c; });
+    l.appendChild(r); l.appendChild(s); sw.appendChild(l);
+  });
+  function brush() { return +drawDlg.querySelector('input[name=brush]:checked').value; }
+  function paintStroke(st) {
+    pg.strokeStyle = st.c; pg.fillStyle = st.c; pg.lineWidth = st.w; pg.lineCap = 'round'; pg.lineJoin = 'round';
+    if (st.p.length === 1) { pg.beginPath(); pg.arc(st.p[0][0], st.p[0][1], st.w / 2, 0, 7); pg.fill(); return; }
+    pg.beginPath(); pg.moveTo(st.p[0][0], st.p[0][1]);
+    for (var i = 1; i < st.p.length; i++) pg.lineTo(st.p[i][0], st.p[i][1]);
+    pg.stroke();
+  }
+  function repaint() {
+    pg.clearRect(0, 0, pad.width, pad.height);
+    strokes.forEach(paintStroke);
+    document.getElementById('pad-hint').hidden = strokes.length > 0;
+  }
+  function padPoint(e) {
+    var r = pad.getBoundingClientRect();
+    return [(e.clientX - r.left) * pad.width / r.width, (e.clientY - r.top) * pad.height / r.height];
+  }
+  pad.addEventListener('pointerdown', function (e) {
+    e.preventDefault(); pad.setPointerCapture(e.pointerId);
+    cur = { c: penColor, w: brush() * pad.width / 640, p: [padPoint(e)] }; strokes.push(cur); repaint();
+  });
+  pad.addEventListener('pointermove', function (e) {
+    if (!cur) return;
+    var p = padPoint(e), q = cur.p[cur.p.length - 1];
+    if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) < 1.5) return;
+    cur.p.push(p);
+    pg.strokeStyle = cur.c; pg.lineWidth = cur.w; pg.lineCap = 'round';
+    pg.beginPath(); pg.moveTo(q[0], q[1]); pg.lineTo(p[0], p[1]); pg.stroke();
+  });
+  ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { pad.addEventListener(ev, function () { cur = null; }); });
+  document.getElementById('pad-undo').addEventListener('click', function () { strokes.pop(); repaint(); });
+  document.getElementById('pad-clear').addEventListener('click', function () { strokes = []; repaint(); });
+  document.getElementById('draw-open').addEventListener('click', function () {
+    strokes = []; repaint(); document.getElementById('dname').value = '';
+    if (typeof drawDlg.showModal === 'function') drawDlg.showModal(); else drawDlg.setAttribute('open', '');
+  });
+  document.getElementById('draw-drop').addEventListener('click', function () {
+    if (!strokes.length) { alert(TXT.empty); return; }
+    /* crop to what was drawn, with a little room for thick lines */
+    var x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
+    strokes.forEach(function (st) { st.p.forEach(function (p) {
+      x0 = Math.min(x0, p[0] - st.w); y0 = Math.min(y0, p[1] - st.w); x1 = Math.max(x1, p[0] + st.w); y1 = Math.max(y1, p[1] + st.w);
+    }); });
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+    x1 = Math.min(pad.width, Math.ceil(x1)); y1 = Math.min(pad.height, Math.ceil(y1));
+    var out = document.createElement('canvas'); out.width = Math.max(20, x1 - x0); out.height = Math.max(12, y1 - y0);
+    out.getContext('2d').drawImage(pad, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
+    dropFish(out, document.getElementById('dname').value, this, drawDlg);
   });
 
   /* ---------- save picture ---------- */
@@ -437,16 +550,16 @@
     return url;
   }
   function cloudFish(row, img) {
-    var f = makeFish(img, row.name, row.id);
+    var f = makeFish(img, row.name, row.id, row.fed);
     f.cloud = true; f.canDelete = cloud.manage || row.created_by === cloud.uid;
     return f;
   }
   function loadLocal() {
-    return Promise.all(loadSaved().map(function (s) { return imgFromData(s.img).then(function (i) { return i ? makeFish(i, s.name, s.id) : null; }); }))
+    return Promise.all(loadSaved().map(function (s) { return imgFromData(s.img).then(function (i) { return i ? makeFish(i, s.name, s.id, s.fed) : null; }); }))
       .then(function (list) { return list.filter(Boolean); });
   }
   function loadClass(cid) {
-    return cloud.sb.from('aquarium_fish').select('id,name,image,created_by').eq('class_id', cid).order('created_at')
+    return cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed').eq('class_id', cid).order('created_at')
       .then(function (r) {
         if (r.error) return [];
         return Promise.all(r.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }));
@@ -469,14 +582,16 @@
   function poll() {
     if (!cloud || !cloud.current || document.hidden) return;
     var cid = cloud.current;
-    cloud.sb.from('aquarium_fish').select('id').eq('class_id', cid).then(function (r) {
+    cloud.sb.from('aquarium_fish').select('id,fed').eq('class_id', cid).then(function (r) {
       if (r.error || cloud.current !== cid) return;
       var ids = r.data.map(function (x) { return x.id; });
+      var fedOf = {}; r.data.forEach(function (x) { fedOf[x.id] = x.fed; });
+      fish.forEach(function (f) { if (f.cloud && fedOf[f.id] > f.fed) { f.fed = fedOf[f.id]; sizeFish(f); } });
       var have = {}; fish.forEach(function (f) { if (f.cloud) have[f.id] = 1; });
       fish = fish.filter(function (f) { return !f.cloud || ids.indexOf(f.id) >= 0; });
       var missing = ids.filter(function (id) { return !have[id]; });
       if (!missing.length) { if (!fish.length) addStarters(); updateCount(); return; }
-      cloud.sb.from('aquarium_fish').select('id,name,image,created_by').in('id', missing).then(function (r2) {
+      cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed').in('id', missing).then(function (r2) {
         if (r2.error || cloud.current !== cid) return;
         Promise.all(r2.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }))
           .then(function (list) {

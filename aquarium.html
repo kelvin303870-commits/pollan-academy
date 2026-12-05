@@ -23,7 +23,24 @@
     main{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 2.5rem}
     h1{font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.1;margin:0 0 .35rem}
     .lead{margin:0 0 1rem;color:var(--muted);max-width:46rem}
-    .tank-wrap{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(21,63,39,.55),0 0 0 1px rgba(21,63,39,.12);background:#0d5a63}
+    .tank-wrap{position:relative;border-radius:18px 22px 16px 24px;overflow:hidden;border:3px solid var(--forest);box-shadow:6px 7px 0 var(--forest);background:#FFFDF6}
+    .board{margin-top:1.5rem;background:#fff;border-radius:16px;padding:1rem 1.1rem;box-shadow:0 0 0 1px var(--mint)}
+    .board h2{margin:0 0 .4rem;font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:1.2rem}
+    .board ol{margin:0 0 .4rem;padding-left:1.4rem}
+    .board li{padding:.15rem 0}
+    .board li span{color:var(--muted);font-size:.875rem}
+    .pad-wrap{position:relative;border:2.5px solid var(--forest);border-radius:14px;overflow:hidden;background:#FFFDF6}
+    #pad{display:block;width:100%;height:auto;aspect-ratio:640/420;touch-action:none;cursor:crosshair}
+    .pad-hint{position:absolute;left:0;right:0;bottom:.5rem;text-align:center;color:#9AA89E;font-size:.875rem;pointer-events:none}
+    .swatches{display:flex;flex-wrap:wrap;gap:.45rem}
+    .swatches label{position:relative}
+    .swatches input{position:absolute;opacity:0;inset:0}
+    .swatches span{display:block;width:36px;height:36px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.15);cursor:pointer}
+    .swatches input:checked+span{box-shadow:0 0 0 3px #fff,0 0 0 5px var(--forest)}
+    .swatches input:focus-visible+span{outline:3px solid var(--sprout);outline-offset:4px}
+    .tools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+    .seg.seg-3{grid-template-columns:repeat(3,1fr);flex:1 1 100%}
+    .tools .btn{flex:1}
     #tank{display:block;width:100%;height:min(68vh,560px);min-height:340px;touch-action:manipulation;cursor:pointer}
     .count{position:absolute;top:.75rem;left:.75rem;padding:.3rem .7rem;border-radius:999px;background:rgba(255,255,255,.88);color:var(--forest);font-size:.8125rem;font-weight:600;pointer-events:none}
     .pop{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:14px;padding:.5rem .6rem .5rem .8rem;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);display:flex;align-items:center;gap:.5rem;white-space:nowrap;font-weight:600;color:var(--forest)}
@@ -100,7 +117,11 @@
     </div>
 
     <div class="actions">
-      <label class="btn btn-primary" for="photo">
+      <button class="btn btn-primary" id="draw-open" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg>
+        <span data-t="drawBtn">Vẽ cá</span>
+      </button>
+      <label class="btn btn-ghost" for="photo">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
         <span data-t="add">Thêm cá từ ảnh</span>
       </label>
@@ -114,6 +135,12 @@
         <span data-t="full">Toàn màn hình</span>
       </button>
     </div>
+
+    <section class="board" aria-labelledby="board-title">
+      <h2 id="board-title" data-t="boardTitle">Cá to nhất bể</h2>
+      <ol id="board"></ol>
+      <p class="note" data-t="boardNote">Chạm vào nước để thả mồi. Cá ăn càng nhiều càng lớn.</p>
+    </section>
 
     <div class="tips">
       <div class="tip"><b data-t="t1h">1. Vẽ</b><p data-t="t1">Vẽ con cá trên giấy trắng, đầu quay sang phải. Tô màu đậm cho đẹp.</p></div>
@@ -143,6 +170,31 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261205c"></script>
+  <dialog id="draw-dlg" aria-labelledby="draw-title">
+    <form class="dlg" method="dialog">
+      <h2 id="draw-title" data-t="drawTitle">Vẽ chú cá của bạn</h2>
+      <div class="pad-wrap"><canvas id="pad" width="640" height="420"></canvas><span class="pad-hint" id="pad-hint" data-t="padHint">Vẽ cá quay đầu sang phải →</span></div>
+      <div class="swatches" role="radiogroup" aria-label="Màu" id="swatches"></div>
+      <div class="tools">
+        <div class="seg seg-3" role="radiogroup" aria-label="Nét">
+          <label><input type="radio" name="brush" value="5"><span data-t="thin">Mảnh</span></label>
+          <label><input type="radio" name="brush" value="12" checked><span data-t="thick">Vừa</span></label>
+          <label><input type="radio" name="brush" value="26"><span data-t="fat">To</span></label>
+        </div>
+        <button class="btn btn-ghost btn-sm" type="button" id="pad-undo" data-t="undo">Hoàn tác</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="pad-clear" data-t="clear">Xoá hết</button>
+      </div>
+      <div class="field">
+        <label for="dname" data-t="name">Tên cá (không bắt buộc)</label>
+        <input id="dname" type="text" maxlength="20" autocomplete="off">
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" value="cancel" type="submit" formnovalidate data-t="cancel">Huỷ</button>
+        <button class="btn btn-primary" id="draw-drop" type="button" data-t="drop">Thả vào bể</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="aquarium.js?v=20261205d"></script>
 </body>
 </html>
