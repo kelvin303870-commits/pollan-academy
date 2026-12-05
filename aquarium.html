@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Bể cá Pollan | Pollan Academy</title>
+  <meta name="description" content="Chụp ảnh bức vẽ con cá của bé và thả vào bể cá Pollan.">
+  <meta name="theme-color" content="#153F27">
+  <link rel="icon" href="favicon.png" type="image/png">
+  <link rel="apple-touch-icon" href="favicon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600&family=Bricolage+Grotesque:opsz,wght@12..96,600..800&display=swap">
+  <style>
+    :root{--forest:#153F27;--leaf:#1A7D3D;--sprout:#5DAE72;--mint:#D7EEDD;--mist:#EAF4EC;--ink:#1D2B22;--muted:#4C5E52}
+    *{box-sizing:border-box}
+    html,body{margin:0}
+    body{font-family:"Be Vietnam Pro",system-ui,sans-serif;color:var(--ink);background:var(--mist);line-height:1.5;-webkit-text-size-adjust:100%}
+    .top{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.75rem max(1rem,env(safe-area-inset-left));background:#fff;border-bottom:1px solid var(--mint)}
+    .brand{display:flex;align-items:center;gap:.5rem;text-decoration:none;color:var(--forest);font-family:"Bricolage Grotesque",sans-serif;font-weight:700;font-size:1.125rem}
+    .brand img{width:36px;height:36px}
+    .back{display:inline-flex;align-items:center;min-height:44px;padding:0 .25rem;color:var(--leaf);font-weight:600;text-decoration:none}
+    main{max-width:1100px;margin:0 auto;padding:1.25rem 1rem 2.5rem}
+    h1{font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:clamp(1.6rem,5vw,2.4rem);line-height:1.1;margin:0 0 .35rem}
+    .lead{margin:0 0 1rem;color:var(--muted);max-width:46rem}
+    .tank-wrap{position:relative;border-radius:20px;overflow:hidden;box-shadow:0 18px 40px -18px rgba(21,63,39,.55),0 0 0 1px rgba(21,63,39,.12);background:#0d5a63}
+    #tank{display:block;width:100%;height:min(68vh,560px);min-height:340px;touch-action:manipulation;cursor:pointer}
+    .count{position:absolute;top:.75rem;left:.75rem;padding:.3rem .7rem;border-radius:999px;background:rgba(255,255,255,.88);color:var(--forest);font-size:.8125rem;font-weight:600;pointer-events:none}
+    .pop{position:absolute;transform:translate(-50%,-100%);background:#fff;border-radius:14px;padding:.5rem .6rem .5rem .8rem;box-shadow:0 10px 24px -10px rgba(0,0,0,.45);display:flex;align-items:center;gap:.5rem;white-space:nowrap;font-weight:600;color:var(--forest)}
+    .pop[hidden]{display:none}
+    .pop button{min-height:36px}
+    .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
+    .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.25rem;border-radius:999px;border:0;font:600 1rem "Be Vietnam Pro",sans-serif;cursor:pointer;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,background .15s}
+    .btn svg{width:20px;height:20px;flex:none}
+    .btn-primary{background:var(--leaf);color:#fff;box-shadow:0 8px 18px -10px rgba(26,125,61,.9)}
+    .btn-primary:hover{background:#156a33}
+    .btn-ghost{background:#fff;color:var(--forest);box-shadow:inset 0 0 0 1.5px var(--mint)}
+    .btn-sm{min-height:36px;padding:0 .8rem;font-size:.875rem}
+    .btn-danger{background:#FBEAEA;color:#A32020}
+    .btn:active{transform:scale(.97)}
+    .btn:focus-visible,.seg input:focus-visible+span,input[type=text]:focus-visible{outline:3px solid var(--sprout);outline-offset:2px}
+    .tips{display:grid;gap:.75rem;margin-top:1.5rem;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+    .tip{background:#fff;border-radius:16px;padding:1rem 1.1rem;box-shadow:0 0 0 1px var(--mint)}
+    .tip b{display:block;font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:1.05rem;margin-bottom:.2rem}
+    .tip p{margin:0;color:var(--muted);font-size:.9375rem}
+    dialog{border:0;border-radius:22px;padding:0;width:min(440px,calc(100vw - 1.5rem));max-height:calc(100dvh - 1.5rem);box-shadow:0 30px 60px -20px rgba(0,0,0,.5)}
+    dialog::backdrop{background:rgba(13,35,22,.55)}
+    .dlg{padding:1.1rem 1.1rem 1.2rem;display:grid;gap:.85rem}
+    .dlg h2{margin:0;font-family:"Bricolage Grotesque",sans-serif;color:var(--forest);font-size:1.35rem}
+    .preview{border-radius:16px;background:linear-gradient(180deg,#2FA3A6,#0E5E6A);display:grid;place-items:center;height:210px;position:relative;overflow:hidden}
+    .preview canvas{max-width:88%;max-height:180px}
+    .busy{position:absolute;inset:0;display:grid;place-items:center;color:#fff;font-weight:600;background:rgba(14,94,106,.6)}
+    .busy[hidden]{display:none}
+    .seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--mist);padding:4px;border-radius:14px}
+    .seg label{position:relative}
+    .seg input{position:absolute;opacity:0;inset:0}
+    .seg span{display:flex;align-items:center;justify-content:center;text-align:center;min-height:44px;padding:.25rem .5rem;border-radius:10px;font-weight:600;font-size:.875rem;color:var(--muted);cursor:pointer;line-height:1.2}
+    .seg input:checked+span{background:#fff;color:var(--forest);box-shadow:0 2px 6px rgba(0,0,0,.1)}
+    .field label{display:block;font-weight:600;font-size:.875rem;margin-bottom:.3rem;color:var(--forest)}
+    .field input{width:100%;min-height:48px;border-radius:12px;border:1.5px solid #C9DCCF;padding:0 .9rem;font:500 1rem "Be Vietnam Pro",sans-serif;color:var(--ink)}
+    .row{display:flex;gap:.6rem;flex-wrap:wrap}
+    .row .btn{flex:1}
+    .note{margin:0;font-size:.8125rem;color:var(--muted)}
+    .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    @media (max-width:520px){.actions .btn{flex:1 1 100%}#tank{height:62vh}}
+  </style>
+</head>
+<body>
+  <header class="top">
+    <a class="brand" href="./"><img src="img/logo-mark-128.png" width="36" height="36" alt="">Pollan</a>
+    <a class="back" href="./" data-t="back">← Trang chủ</a>
+  </header>
+
+  <main>
+    <h1 data-t="title">Bể cá Pollan</h1>
+    <p class="lead" data-t="lead">Vẽ một chú cá lên giấy, chụp ảnh, rồi thả nó vào bể. Chạm vào nước để cho cá ăn, chạm vào cá để xem tên.</p>
+
+    <div class="tank-wrap">
+      <canvas id="tank" aria-label="Bể cá" role="img"></canvas>
+      <span class="count" id="count"></span>
+      <div class="pop" id="pop" hidden>
+        <span id="pop-name"></span>
+        <button class="btn btn-danger btn-sm" id="pop-remove" type="button" data-t="release">Thả về biển</button>
+      </div>
+    </div>
+
+    <div class="actions">
+      <label class="btn btn-primary" for="photo">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>
+        <span data-t="add">Thêm cá từ ảnh</span>
+      </label>
+      <input class="visually-hidden" id="photo" type="file" accept="image/*">
+      <button class="btn btn-ghost" id="save" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
+        <span data-t="save">Lưu ảnh bể cá</span>
+      </button>
+    </div>
+
+    <div class="tips">
+      <div class="tip"><b data-t="t1h">1. Vẽ</b><p data-t="t1">Vẽ con cá trên giấy trắng, đầu quay sang phải. Tô màu đậm cho đẹp.</p></div>
+      <div class="tip"><b data-t="t2h">2. Chụp</b><p data-t="t2">Chụp thẳng từ trên xuống, đủ sáng, để giấy trắng bao quanh con cá.</p></div>
+      <div class="tip"><b data-t="t3h">3. Thả</b><p data-t="t3">Đặt tên cho cá và thả vào bể. Ảnh chỉ lưu trên máy của bạn, không gửi đi đâu.</p></div>
+    </div>
+  </main>
+
+  <dialog id="dlg" aria-labelledby="dlg-title">
+    <form class="dlg" method="dialog" id="dlg-form">
+      <h2 id="dlg-title" data-t="newFish">Cá mới của bạn</h2>
+      <div class="preview"><canvas id="pv"></canvas><div class="busy" id="busy" data-t="busy">Đang xử lý…</div></div>
+      <div class="seg" role="radiogroup" aria-label="Cách tạo cá">
+        <label><input type="radio" name="mode" value="cut" checked><span data-t="modeCut">Cắt nền giấy</span></label>
+        <label><input type="radio" name="mode" value="shape"><span data-t="modeShape">Khung hình cá</span></label>
+      </div>
+      <p class="note" data-t="modeNote">Ảnh bức vẽ: chọn "Cắt nền giấy". Ảnh bất kỳ: chọn "Khung hình cá".</p>
+      <button class="btn btn-ghost btn-sm" type="button" id="flip" data-t="flip">Lật hướng cá</button>
+      <div class="field">
+        <label for="fname" data-t="name">Tên cá (không bắt buộc)</label>
+        <input id="fname" type="text" maxlength="20" autocomplete="off">
+      </div>
+      <div class="row">
+        <button class="btn btn-ghost" value="cancel" type="submit" formnovalidate data-t="cancel">Huỷ</button>
+        <button class="btn btn-primary" id="drop" type="button" data-t="drop">Thả vào bể</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="aquarium.js?v=20261205b"></script>
+</body>
+</html>
