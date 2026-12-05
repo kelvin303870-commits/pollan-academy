@@ -22,16 +22,16 @@
   };
   var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.', upErr: 'Chưa thả được cá vào bể lớp. Kiểm tra mạng rồi thử lại.', meals: '{n} lần ăn', noMeals: 'Chưa có cá nào được cho ăn.', empty: 'Hãy vẽ một chú cá trước nhé!' };
   var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.', meals: '{n} meals', noMeals: 'No fish has been fed yet.', empty: 'Draw a fish first!' };
-  VI_TXT.grew = 'Tiến hoá:'; VI_TXT.stages = ['Bé sơ sinh', 'Bé con', 'Nhóc tì', 'Thiếu niên', 'Thanh niên', 'Trưởng thành', 'Dũng sĩ', 'Cao thủ', 'Huyền thoại', 'Vua đại dương'];
+  VI_TXT.grew = 'Lớn lên:'; VI_TXT.stages = ['Ấu trùng', 'Sơ sinh', 'Bé con', 'Nhóc', 'Thiếu niên', 'Trưởng thành', 'To lớn', 'Đầu đàn', 'Lão làng', 'Khổng lồ'];
   VI_TXT.prog = '{a}/{b} bữa'; VI_TXT.maxed = 'Cấp cao nhất!';
-  EN_TXT.grew = 'Evolved:'; EN_TXT.stages = ['Newborn', 'Baby', 'Kid', 'Teen', 'Young', 'Adult', 'Hero', 'Master', 'Legend', 'Ocean King'];
+  EN_TXT.grew = 'Grew up:'; EN_TXT.stages = ['Larva', 'Newborn', 'Baby', 'Juvenile', 'Teen', 'Adult', 'Big', 'Leader', 'Elder', 'Giant'];
   EN_TXT.prog = '{a}/{b} meals'; EN_TXT.maxed = 'Top level!';
   VI_TXT.pickName = 'Tên (không bắt buộc)'; EN_TXT.pickName = 'Name (optional)';
   VI_TXT.emptyA = 'Bể đang trống!'; VI_TXT.emptyB = 'Bấm “Thêm sinh vật biển” hoặc “Vẽ cá” bên dưới';
   EN_TXT.emptyA = 'The tank is empty!'; EN_TXT.emptyB = 'Tap “Add a sea creature” or “Draw a fish” below';
   var TXT = lang === 'en' ? EN_TXT : VI_TXT;
-  /* 10 growth stages: size jumps only at these meal counts. From stage 5 a fish glows,
-     from 8 it leaves sparkles, 9 wears a silver crown, 10 (Ocean King) a gold crown and rainbow glow. */
+  /* 10 natural growth stages: size jumps only at these meal counts. Larvae and babies are small,
+     pale and see-through; colour fills in as they grow, and grown-ups swim stronger. */
   var STAGE_AT = [0, 3, 8, 15, 25, 40, 60, 90, 130, 200], STAGE_SIZE = [1, 1.12, 1.25, 1.4, 1.55, 1.7, 1.85, 2, 2.2, 2.45];
   var MAX_FED = STAGE_AT[STAGE_AT.length - 1];
   function stageOf(fed) { var s = 0; for (var i = 1; i < STAGE_AT.length; i++) if ((fed || 0) >= STAGE_AT[i]) s = i; return s; }
@@ -68,6 +68,22 @@
     var ar = f.img.height / f.img.width;
     f.w = base; f.h = base * ar;
     if (f.h > base * .9) { f.h = base * .9; f.w = f.h / ar; }
+    growLook(f);
+  }
+  var PALE = [.55, .42, .3, .18, .08], SEE = [.62, .74, .86, .95, 1];
+  function growLook(f) {
+    var s = stageOf(f.fed);
+    if (f.cruise != null) { if (f.cruise0 == null) f.cruise0 = f.cruise; f.cruise = f.cruise0 * (.7 + s * .07); }
+    f.see = SEE[s] || 1;
+    if (f.lookStage === s) return;
+    if (!f.base) f.base = f.img;
+    f.lookStage = s;
+    var amt = PALE[s] || 0;
+    if (!amt) { f.img = f.base; return; }
+    var c = document.createElement('canvas'); c.width = f.base.width; c.height = f.base.height;
+    var g = c.getContext('2d'); g.drawImage(f.base, 0, 0);
+    g.globalCompositeOperation = 'source-atop'; g.fillStyle = 'rgba(235,248,255,' + amt + ')'; g.fillRect(0, 0, c.width, c.height);
+    f.img = c;
   }
   function makeFish(img, name, id, fed, kind) {
     var sprite = shade(sticker(img));
@@ -186,7 +202,7 @@
       P.push([X * p, yl * p, p]);
     }
     ctx.save();
-    ctx.globalAlpha = .55 + .45 * f.depth;
+    ctx.globalAlpha = (.55 + .45 * f.depth) * (f.see || 1);
     ctx.translate(f.x, f.y);
     if (f.kind === 'bottom') { ctx.translate(0, -Math.abs(Math.sin(f.ph * .9)) * 2.5); ctx.rotate(Math.sin(f.ph * .9) * .05); }
     ctx.scale((left ? -1 : 1) * ds * pul, ds * pul);
@@ -339,38 +355,6 @@
     scene.dots.forEach(function (d) { ctx.fillRect(d.x, d.y, 2, 2); });
   }
 
-  /* evolved looks: a soft glow from stage 5, crowns at the top two stages */
-  var GLOW = ['', '', '', '', '120,220,255', '140,255,200', '255,200,120', '255,140,220', '200,170,255'];
-  function drawGlow(f, t, st) {
-    var ds = f.ds || 1, r = Math.max(f.w, f.h) * ds * .85, a = .42 + .12 * Math.sin(t * 2 + (f.ph || 0) * .1);
-    var col = st >= 9 ? 'hsla(' + Math.round(t * 70 % 360) + ',95%,70%,' : 'rgba(' + GLOW[st] + ',';
-    var g = ctx.createRadialGradient(f.x, f.y, r * .15, f.x, f.y, r);
-    g.addColorStop(0, col + a + ')'); g.addColorStop(1, col + '0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.arc(f.x, f.y, r, 0, 7); ctx.fill();
-  }
-  /* fantasy evolution: fairy wings from stage 7 (Hero) that flap as it swims */
-  function drawWings(f, t, st) {
-    var ds = f.ds || 1, s = Math.cos(f.yaw) < 0 ? -1 : 1, wl = Math.max(22, f.w * ds * .55), flap = Math.sin(t * 7 + (f.ph || 0) * .2);
-    var bx = f.x - s * f.w * ds * .05, by = f.y - f.h * ds * .3;
-    var col = st >= 9 ? 'hsla(' + Math.round(t * 70 % 360) + ',95%,82%,.9)' : 'rgba(225,245,255,.9)';
-    ctx.save(); ctx.lineWidth = 2; ctx.strokeStyle = 'rgba(31,59,43,.55)'; ctx.fillStyle = col;
-    [[.95, 1], [.45, .78]].forEach(function (w) {
-      ctx.save(); ctx.translate(bx, by); ctx.scale(s, 1); ctx.rotate(w[0] + flap * .4);
-      ctx.beginPath(); ctx.ellipse(-wl * .5 * w[1], 0, wl * .55 * w[1], wl * .24 * w[1], 0, 0, 7); ctx.fill(); ctx.stroke();
-      ctx.beginPath(); ctx.moveTo(-wl * .12, 0); ctx.lineTo(-wl * .85 * w[1], 0); ctx.stroke();
-      ctx.restore();
-    });
-    ctx.restore();
-  }
-  function drawCrown(f, t, st) {
-    var ds = f.ds || 1, cw = Math.max(16, f.w * ds * .26), ch = cw * .62;
-    var x = f.x + Math.cos(f.yaw) * f.w * ds * .12, y = f.y - f.h * ds * .5 - ch * .5 + Math.sin(t * 2.4) * 2;
-    ctx.save(); ctx.translate(x, y); ctx.rotate(Math.sin(t * 1.7) * .08);
-    ctx.beginPath(); ctx.moveTo(-cw / 2, ch / 2); ctx.lineTo(-cw / 2, -ch / 4); ctx.lineTo(-cw / 4, ch / 8); ctx.lineTo(0, -ch / 2); ctx.lineTo(cw / 4, ch / 8); ctx.lineTo(cw / 2, -ch / 4); ctx.lineTo(cw / 2, ch / 2); ctx.closePath();
-    ctx.fillStyle = st >= 9 ? '#FFD447' : '#DDE5EC'; ctx.fill(); ctx.lineJoin = 'round'; ctx.lineWidth = 2.2; ctx.strokeStyle = '#1F3B2B'; ctx.stroke();
-    ctx.fillStyle = st >= 9 ? '#E8476A' : '#5AA9E6'; ctx.beginPath(); ctx.arc(0, ch * .2, cw * .09, 0, 7); ctx.fill();
-    ctx.restore();
-  }
   /* friendly hint while the tank has no creatures */
   function drawEmptyHint(t) {
     var a = TXT.emptyA, b = TXT.emptyB, fs = Math.max(13, Math.min(17, W / 30));
@@ -544,16 +528,7 @@
     step(dt, t);
     drawScene(t);
     drawShadows();
-    fish.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (f) {
-      var st = stageOf(f.fed);
-      if (st >= 4) drawGlow(f, t, st);
-      if (st >= 6) drawWings(f, t, st);
-      drawFish(f, t);
-      if (st >= 8) drawCrown(f, t, st);
-      if (st >= 7 && !reduce && Math.random() < dt * 5) {
-        fx.push({ type: 'spark', x: f.x - Math.cos(f.yaw) * f.w * (f.ds || 1) * .45, y: f.y + (Math.random() - .5) * f.h * .4, vx: (Math.random() - .5) * 20, vy: -10 - Math.random() * 15, life: .8, rot: 0 });
-      }
-    });
+    fish.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (f) { drawFish(f, t); });
     drawOverlay();
     if (!fish.length) drawEmptyHint(t);
     if (pop.fish) placePop();
