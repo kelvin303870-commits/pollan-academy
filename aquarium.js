@@ -11,13 +11,14 @@
     release: 'Release', add: 'Add a fish from a photo', save: 'Save tank picture',
     t1h: '1. Draw', t1: 'Draw a fish on white paper with its head facing right. Bold colours look best.',
     t2h: '2. Snap', t2: 'Shoot straight down in good light, with white paper all around the fish.',
-    t3h: '3. Drop', t3: 'Name your fish and drop it in. Photos stay on your device and are never uploaded.',
+    t3h: '3. Drop', t3: 'Name your fish and drop it in. A class tank is seen only by that class\'s teachers and parents. The on-device tank never uploads anything.',
+    classTank: 'Class tank', localNote: 'This tank lives only on this device.', loginLink: 'Log in to open your class tank →', full: 'Full screen',
     newFish: 'Your new fish', busy: 'Working…', modeCut: 'Cut out paper', modeShape: 'Fish frame',
     modeNote: 'Drawing on paper: choose "Cut out paper". Any other photo: choose "Fish frame".',
     flip: 'Flip direction', name: 'Fish name (optional)', cancel: 'Cancel', drop: 'Drop in tank'
   };
-  var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.' };
-  var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.' };
+  var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.', upErr: 'Chưa thả được cá vào bể lớp. Kiểm tra mạng rồi thử lại.' };
+  var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.' };
   var TXT = lang === 'en' ? EN_TXT : VI_TXT;
   if (lang === 'en') {
     document.documentElement.lang = 'en';
@@ -221,6 +222,7 @@
       var f = fish[i];
       if (Math.abs(x - f.x) < f.w / 2 + 6 && Math.abs(y - f.y) < f.h / 2 + 6) {
         pop.fish = f; popName.textContent = f.name || TXT.fish; pop.hidden = false; placePop();
+        document.getElementById('pop-remove').hidden = f.canDelete === false;
         f.pulse = 1; f.vx += f.dir * 140; return;
       }
     }
@@ -230,7 +232,8 @@
   document.getElementById('pop-remove').addEventListener('click', function () {
     var f = pop.fish; if (!f) return;
     fish.splice(fish.indexOf(f), 1);
-    if (f.id) writeSaved(loadSaved().filter(function (s) { return s.id !== f.id; }));
+    if (f.cloud) cloud.sb.from('aquarium_fish').delete().eq('id', f.id).then(function () {});
+    else if (f.id) writeSaved(loadSaved().filter(function (s) { return s.id !== f.id; }));
     hidePop();
     if (!fish.length) addStarters();
     updateCount();
@@ -370,8 +373,23 @@
   document.getElementById('flip').addEventListener('click', function () { flipped = !flipped; build(); });
   document.getElementById('drop').addEventListener('click', function () {
     if (!result) return;
-    var small = toCanvas(result, 260);
     var name = nameIn.value.trim().slice(0, 20), id = 'f' + Date.now();
+    if (cloud && cloud.current) {
+      var btn = this; btn.disabled = true;
+      var data = packImage(result);
+      cloud.sb.from('aquarium_fish').insert({ class_id: cloud.current, name: name, image: data }).select('id,name,image,created_by').single()
+        .then(function (r) {
+          btn.disabled = false;
+          if (r.error) { alert(TXT.upErr); return; }
+          return imgFromData(r.data.image).then(function (img) {
+            removeStarters();
+            var f = cloudFish(r.data, img); f.x = W / 2; f.y = 30; f.pulse = 1;
+            fish.push(f); updateCount(); dlg.close();
+          });
+        }, function () { btn.disabled = false; alert(TXT.upErr); });
+      return;
+    }
+    var small = toCanvas(result, 260);
     removeStarters();
     var f = makeFish(small, name, id);
     f.x = W / 2; f.y = 30; f.pulse = 1;
@@ -400,15 +418,110 @@
     }, 'image/png');
   });
 
+  /* ---------- full screen (classroom TV) ---------- */
+  var wrap = document.querySelector('.tank-wrap'), fullBtn = document.getElementById('full');
+  if (wrap.requestFullscreen) {
+    fullBtn.hidden = false;
+    fullBtn.addEventListener('click', function () { wrap.requestFullscreen().catch(function () {}); });
+    document.addEventListener('fullscreenchange', function () { setTimeout(resize, 50); });
+  }
+
+  /* ---------- class tanks (portal login) ---------- */
+  var SB_URL = 'https://tdnhmpcyfnhgbnfgengk.supabase.co';
+  var SB_KEY = 'sb_publishable__AwIQp-2I9ihm8pLJ3Lakg_e8Yplq0x'; // public key: the database rules decide what it can see
+  var cloud = null;
+  function packImage(c) {
+    var s = toCanvas(c, 240), url = s.toDataURL('image/webp', .85);
+    if (url.indexOf('data:image/webp') !== 0) url = s.toDataURL('image/png');
+    if (url.length > 150000) { s = toCanvas(c, 160); url = s.toDataURL('image/png'); }
+    return url;
+  }
+  function cloudFish(row, img) {
+    var f = makeFish(img, row.name, row.id);
+    f.cloud = true; f.canDelete = cloud.manage || row.created_by === cloud.uid;
+    return f;
+  }
+  function loadLocal() {
+    return Promise.all(loadSaved().map(function (s) { return imgFromData(s.img).then(function (i) { return i ? makeFish(i, s.name, s.id) : null; }); }))
+      .then(function (list) { return list.filter(Boolean); });
+  }
+  function loadClass(cid) {
+    return cloud.sb.from('aquarium_fish').select('id,name,image,created_by').eq('class_id', cid).order('created_at')
+      .then(function (r) {
+        if (r.error) return [];
+        return Promise.all(r.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }));
+      }).then(function (list) { return list.filter(Boolean); });
+  }
+  function show(list) {
+    hidePop();
+    fish = list;
+    if (!fish.length) addStarters();
+    updateCount();
+  }
+  function openClass(cid) {
+    cloud.current = cid;
+    var t = cloud.tanks.filter(function (x) { return x.id === cid; })[0];
+    cloud.manage = !!(t && t.can_manage);
+    try { localStorage.setItem('pollan-tank', cid); } catch (e) {}
+    return loadClass(cid).then(function (list) { if (cloud.current === cid) show(list); });
+  }
+  /* pick up fish added from other phones (e.g. parents at home while the tank is on the classroom screen) */
+  function poll() {
+    if (!cloud || !cloud.current || document.hidden) return;
+    var cid = cloud.current;
+    cloud.sb.from('aquarium_fish').select('id').eq('class_id', cid).then(function (r) {
+      if (r.error || cloud.current !== cid) return;
+      var ids = r.data.map(function (x) { return x.id; });
+      var have = {}; fish.forEach(function (f) { if (f.cloud) have[f.id] = 1; });
+      fish = fish.filter(function (f) { return !f.cloud || ids.indexOf(f.id) >= 0; });
+      var missing = ids.filter(function (id) { return !have[id]; });
+      if (!missing.length) { if (!fish.length) addStarters(); updateCount(); return; }
+      cloud.sb.from('aquarium_fish').select('id,name,image,created_by').in('id', missing).then(function (r2) {
+        if (r2.error || cloud.current !== cid) return;
+        Promise.all(r2.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }))
+          .then(function (list) {
+            list = list.filter(Boolean); if (!list.length) return;
+            removeStarters();
+            list.forEach(function (f) { f.x = W / 2; f.y = 30; f.pulse = 1; fish.push(f); });
+            updateCount();
+          });
+      });
+    });
+  }
+  function initCloud() {
+    var saved = null;
+    try { saved = JSON.parse(localStorage.getItem('sb-tdnhmpcyfnhgbnfgengk-auth-token') || 'null'); } catch (e) {}
+    if (!saved || !saved.refresh_token) return Promise.resolve(false);
+    return import('https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm').then(function (mod) {
+      var sb = mod.createClient(SB_URL, SB_KEY);
+      return sb.auth.getSession().then(function (s) {
+        var session = s.data && s.data.session;
+        if (!session) return false;
+        return sb.rpc('my_tanks').then(function (r) {
+          if (r.error || !r.data || !r.data.length) return false;
+          cloud = { sb: sb, uid: session.user.id, tanks: r.data, current: null, manage: false };
+          var sel = document.getElementById('tank-class');
+          r.data.forEach(function (t) { var o = document.createElement('option'); o.value = t.id; o.textContent = t.name; sel.appendChild(o); });
+          var want = new URLSearchParams(location.search).get('class');
+          try { want = want || localStorage.getItem('pollan-tank'); } catch (e) {}
+          if (!r.data.some(function (t) { return t.id === want; })) want = r.data[0].id;
+          sel.value = want;
+          sel.addEventListener('change', function () { openClass(sel.value); });
+          document.getElementById('tankbar').hidden = false;
+          setInterval(poll, 20000);
+          return openClass(want).then(function () { return true; });
+        });
+      });
+    }).catch(function () { return false; });
+  }
+
   /* ---------- start ---------- */
   resize();
   window.addEventListener('resize', resize);
-  var saved = loadSaved();
-  Promise.all(saved.map(function (s) { return imgFromData(s.img).then(function (i) { return i ? makeFish(i, s.name, s.id) : null; }); }))
-    .then(function (list) {
-      fish = list.filter(Boolean);
-      if (!fish.length) addStarters();
-      updateCount();
-      requestAnimationFrame(frame);
-    });
+  requestAnimationFrame(frame);
+  initCloud().then(function (ok) {
+    if (ok) return;
+    document.getElementById('login-note').hidden = false;
+    return loadLocal().then(show);
+  });
 })();

@@ -31,6 +31,7 @@
     .pop button{min-height:36px}
     .actions{display:flex;flex-wrap:wrap;gap:.75rem;margin-top:1rem}
     .btn{display:inline-flex;align-items:center;justify-content:center;gap:.5rem;min-height:48px;padding:0 1.25rem;border-radius:999px;border:0;font:600 1rem "Be Vietnam Pro",sans-serif;cursor:pointer;text-decoration:none;transition:transform .15s ease,box-shadow .15s ease,background .15s}
+    .btn[hidden]{display:none}
     .btn svg{width:20px;height:20px;flex:none}
     .btn-primary{background:var(--leaf);color:#fff;box-shadow:0 8px 18px -10px rgba(26,125,61,.9)}
     .btn-primary:hover{background:#156a33}
@@ -62,6 +63,14 @@
     .row .btn{flex:1}
     .note{margin:0;font-size:.8125rem;color:var(--muted)}
     .visually-hidden{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+    .tankbar{display:flex;align-items:center;gap:.6rem;flex-wrap:wrap;margin:0 0 .75rem}
+    .tankbar[hidden],.login-note[hidden]{display:none}
+    .tankbar label{font-weight:600;color:var(--forest)}
+    .tankbar select{min-height:44px;border-radius:12px;border:1.5px solid #C9DCCF;background:#fff;padding:0 .8rem;font:600 1rem "Be Vietnam Pro",sans-serif;color:var(--forest);max-width:100%}
+    .login-note{margin:0 0 .75rem;font-size:.9375rem;color:var(--muted)}
+    .login-note a{color:var(--leaf);font-weight:600;display:inline-flex;min-height:44px;align-items:center}
+    .tank-wrap:fullscreen{border-radius:0;display:grid}
+    .tank-wrap:fullscreen #tank{height:100vh}
     @media (max-width:520px){.actions .btn{flex:1 1 100%}#tank{height:62vh}}
   </style>
 </head>
@@ -74,6 +83,12 @@
   <main>
     <h1 data-t="title">Bể cá Pollan</h1>
     <p class="lead" data-t="lead">Vẽ một chú cá lên giấy, chụp ảnh, rồi thả nó vào bể. Chạm vào nước để cho cá ăn, chạm vào cá để xem tên.</p>
+
+    <div class="tankbar" id="tankbar" hidden>
+      <label for="tank-class" data-t="classTank">Bể cá của lớp</label>
+      <select id="tank-class"></select>
+    </div>
+    <p class="login-note" id="login-note" hidden><span data-t="localNote">Đây là bể riêng trên máy này.</span> <a href="portal.html" data-t="loginLink">Đăng nhập để vào bể cá của lớp →</a></p>
 
     <div class="tank-wrap">
       <canvas id="tank" aria-label="Bể cá" role="img"></canvas>
@@ -94,12 +109,16 @@
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14"/></svg>
         <span data-t="save">Lưu ảnh bể cá</span>
       </button>
+      <button class="btn btn-ghost" id="full" type="button" hidden>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+        <span data-t="full">Toàn màn hình</span>
+      </button>
     </div>
 
     <div class="tips">
       <div class="tip"><b data-t="t1h">1. Vẽ</b><p data-t="t1">Vẽ con cá trên giấy trắng, đầu quay sang phải. Tô màu đậm cho đẹp.</p></div>
       <div class="tip"><b data-t="t2h">2. Chụp</b><p data-t="t2">Chụp thẳng từ trên xuống, đủ sáng, để giấy trắng bao quanh con cá.</p></div>
-      <div class="tip"><b data-t="t3h">3. Thả</b><p data-t="t3">Đặt tên cho cá và thả vào bể. Ảnh chỉ lưu trên máy của bạn, không gửi đi đâu.</p></div>
+      <div class="tip"><b data-t="t3h">3. Thả</b><p data-t="t3">Đặt tên cho cá và thả vào bể. Bể của lớp chỉ thầy cô và phụ huynh trong lớp xem được. Bể trên máy thì không gửi ảnh đi đâu.</p></div>
     </div>
   </main>
 
@@ -124,6 +143,6 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261205b"></script>
+  <script src="aquarium.js?v=20261205c"></script>
 </body>
 </html>
