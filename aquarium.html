@@ -88,6 +88,13 @@
     .login-note a{color:var(--leaf);font-weight:600;display:inline-flex;min-height:44px;align-items:center}
     .tank-wrap:fullscreen{border-radius:0;display:grid}
     .tank-wrap:fullscreen #tank{height:100vh}
+    .picker{display:grid;grid-template-columns:repeat(auto-fill,minmax(92px,1fr));gap:.5rem;max-height:48vh;overflow:auto;padding:2px}
+    .pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.3rem;min-height:96px;padding:.6rem .35rem;border:0;border-radius:16px;background:var(--mist);font:600 .8125rem/1.2 "Be Vietnam Pro",sans-serif;color:var(--forest);cursor:pointer;text-align:center;transition:transform .12s ease,background .12s}
+    .pick:hover{background:var(--mint)}
+    .pick:active{transform:scale(.95)}
+    .pick:focus-visible{outline:3px solid var(--sprout);outline-offset:2px}
+    .pick .em{font-size:2.4rem;line-height:1;display:grid;place-items:center;min-height:2.6rem}
+    .pick:disabled{opacity:.5}
     @media (max-width:520px){.actions .btn{flex:1 1 100%}#tank{height:62vh}}
   </style>
 </head>
@@ -119,7 +126,7 @@
     <div class="actions">
       <button class="btn btn-primary" id="spawn" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 12c3-5 9-6 13-2l5-3v10l-5-3c-4 4-10 3-13-2z"/><circle cx="8" cy="11" r=".8" fill="currentColor"/></svg>
-        <span data-t="spawnBtn">Thả cá mới</span>
+        <span data-t="spawnBtn">Thêm sinh vật biển</span>
       </button>
       <button class="btn btn-ghost" id="draw-open" type="button">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-5L16 4l4 4L9 19z"/><path d="M14 6l4 4"/></svg>
@@ -199,6 +206,18 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261205g"></script>
+  <dialog id="pick-dlg" aria-labelledby="pick-title">
+    <form class="dlg" method="dialog">
+      <h2 id="pick-title" data-t="pickTitle">Chọn sinh vật biển</h2>
+      <div class="field">
+        <label for="pname" data-t="pickName">Tên (không bắt buộc)</label>
+        <input id="pname" type="text" maxlength="20" autocomplete="off">
+      </div>
+      <div class="picker" id="picker"></div>
+      <button class="btn btn-ghost" value="cancel" type="submit" formnovalidate data-t="cancel">Huỷ</button>
+    </form>
+  </dialog>
+
+  <script src="aquarium.js?v=20261205h"></script>
 </body>
 </html>

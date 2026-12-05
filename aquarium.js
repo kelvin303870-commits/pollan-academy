@@ -12,7 +12,7 @@
     t1h: '1. Draw', t1: 'Draw a fish on white paper with its head facing right. Bold colours look best.',
     t2h: '2. Snap', t2: 'Shoot straight down in good light, with white paper all around the fish.',
     t3h: '3. Drop', t3: 'Name your fish and drop it in. A class tank is seen only by that class\'s teachers and parents. The on-device tank never uploads anything.',
-    spawnBtn: 'Release a new fish', drawBtn: 'Draw a fish', boardTitle: 'Biggest fish in the tank', boardNote: 'Tap the water to drop food. The more a fish eats, the bigger it grows.',
+    spawnBtn: 'Add a sea creature', pickTitle: 'Choose a sea creature', pickName: 'Name (optional)', drawBtn: 'Draw a fish', boardTitle: 'Biggest fish in the tank', boardNote: 'Tap the water to drop food. The more a fish eats, the bigger it grows.',
     drawTitle: 'Draw your fish', padHint: 'Draw the fish facing right →', thin: 'Thin', thick: 'Medium', fat: 'Thick', undo: 'Undo', clear: 'Clear',
     classTank: 'Class tank', localNote: 'This tank lives only on this device.', loginLink: 'Log in to open your class tank →', full: 'Full screen',
     newFish: 'Your new fish', busy: 'Working…', modeCut: 'Cut out paper', modeShape: 'Fish frame',
@@ -21,7 +21,13 @@
   };
   var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.', upErr: 'Chưa thả được cá vào bể lớp. Kiểm tra mạng rồi thử lại.', meals: '{n} lần ăn', noMeals: 'Chưa có cá nào được cho ăn.', empty: 'Hãy vẽ một chú cá trước nhé!' };
   var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.', meals: '{n} meals', noMeals: 'No fish has been fed yet.', empty: 'Draw a fish first!' };
+  VI_TXT.grew = 'Lớn lên:'; VI_TXT.stages = ['Bé', 'Thiếu niên', 'Trưởng thành', 'Khổng lồ'];
+  EN_TXT.grew = 'Grew up:'; EN_TXT.stages = ['Baby', 'Young', 'Adult', 'Giant'];
+  VI_TXT.pickName = 'Tên (không bắt buộc)'; EN_TXT.pickName = 'Name (optional)';
   var TXT = lang === 'en' ? EN_TXT : VI_TXT;
+  /* growth stages: size jumps only when a fish reaches 5, 15 and 30 meals */
+  var STAGE_AT = [0, 5, 15, 30], STAGE_SIZE = [1, 1.45, 1.95, 2.5];
+  function stageOf(fed) { var s = 0; for (var i = 1; i < STAGE_AT.length; i++) if ((fed || 0) >= STAGE_AT[i]) s = i; return s; }
   if (lang === 'en') {
     document.documentElement.lang = 'en';
     document.title = 'Pollan Aquarium | Pollan Academy';
@@ -50,8 +56,8 @@
   /* ---------- fish ---------- */
   var SAND = function () { return H - Math.max(26, H * .07); };
   function sizeFish(f) {
-    /* every fish starts small and only grows by eating (up to 2.5x after 30 meals) */
-    var base = Math.max(46, Math.min(72, W * .12)) * (1 + Math.min(30, f.fed || 0) * .05);
+    /* every fish starts small and grows in stages: 5, 15 and 30 meals */
+    var base = Math.max(46, Math.min(72, W * .12)) * STAGE_SIZE[stageOf(f.fed)];
     var ar = f.img.height / f.img.width;
     f.w = base; f.h = base * ar;
     if (f.h > base * .9) { f.h = base * .9; f.w = f.h / ar; }
@@ -232,6 +238,10 @@
         ctx.beginPath();
         for (var k = 0; k < 8; k++) { var rr = k % 2 ? 1.6 : 5; ctx.lineTo(Math.cos(k * Math.PI / 4) * rr * (.6 + a * .6), Math.sin(k * Math.PI / 4) * rr * (.6 + a * .6)); }
         ctx.fill(); ctx.restore();
+      } else if (e.type === 'grew') {
+        ctx.font = '800 18px "Bricolage Grotesque", sans-serif'; ctx.textAlign = 'center';
+        ctx.lineWidth = 4; ctx.strokeStyle = 'rgba(21,63,39,' + Math.min(1, a) + ')'; ctx.strokeText(e.text, e.x, e.y);
+        ctx.fillStyle = 'rgba(255,230,120,' + Math.min(1, a) + ')'; ctx.fillText(e.text, e.x, e.y);
       } else if (e.type === 'plus') {
         ctx.fillStyle = 'rgba(255,255,255,' + a + ')';
         ctx.font = '700 16px "Bricolage Grotesque", sans-serif'; ctx.textAlign = 'center';
@@ -261,7 +271,13 @@
   /* ---------- feeding makes fish grow ---------- */
   function feed(f) {
     if (f.fed >= 30) return;
+    var before = stageOf(f.fed);
     f.fed++; sizeFish(f); updateBoard();
+    if (stageOf(f.fed) > before) {
+      f.pulse = 1;
+      for (var k = 0; k < 3; k++) burst(f.x + (Math.random() - .5) * f.w, f.y + (Math.random() - .5) * f.h);
+      fx.push({ type: 'grew', x: f.x, y: f.y - f.h / 2 - 10, vy: -26, life: 1.6, text: TXT.grew + ' ' + TXT.stages[stageOf(f.fed)] });
+    }
     if (f.cloud) cloud.sb.rpc('feed_fish', { f: f.id }).then(function () {});
     else if (f.id) {
       var list = loadSaved();
@@ -277,7 +293,7 @@
     top.forEach(function (f) {
       var li = document.createElement('li'), sp = document.createElement('span');
       li.textContent = (f.name || TXT.fish) + ' ';
-      sp.textContent = '· ' + TXT.meals.replace('{n}', f.fed);
+      sp.textContent = '· ' + TXT.stages[stageOf(f.fed)] + ' · ' + TXT.meals.replace('{n}', f.fed);
       li.appendChild(sp); ol.appendChild(li);
     });
   }
@@ -626,10 +642,64 @@
     g.strokeStyle = '#1F3B2B'; g.lineWidth = 3; g.beginPath(); g.arc(cx + rx * .82, cy + ry * .2, 7, .2, 1.6); g.stroke();
     return c;
   }
-  var noDialog = { close: function () {} };
+  /* ---------- sea creature picker ---------- */
+  var CREATURES = [
+    ['random', 'Cá ngẫu nhiên', 'Random fish', 0],
+    ['🐟', 'Cá xanh', 'Blue fish', 1], ['🐠', 'Cá nhiệt đới', 'Tropical fish', 1], ['🐡', 'Cá nóc', 'Pufferfish', 1],
+    ['🦈', 'Cá mập', 'Shark', 1], ['🐬', 'Cá heo', 'Dolphin', 1], ['🐳', 'Cá voi phun nước', 'Spouting whale', 1],
+    ['🐋', 'Cá voi xanh', 'Blue whale', 1], ['🐢', 'Rùa biển', 'Sea turtle', 1], ['🐙', 'Bạch tuộc', 'Octopus', 0],
+    ['🦑', 'Mực', 'Squid', 0], ['🦀', 'Cua', 'Crab', 0], ['🦞', 'Tôm hùm', 'Lobster', 0], ['🦐', 'Tôm', 'Shrimp', 1],
+    ['🪼', 'Sứa', 'Jellyfish', 0], ['🦭', 'Hải cẩu', 'Seal', 1], ['🦦', 'Rái cá', 'Otter', 1], ['🐧', 'Chim cánh cụt', 'Penguin', 0],
+    ['🐊', 'Cá sấu', 'Crocodile', 1], ['🐸', 'Ếch', 'Frog', 0], ['🐚', 'Ốc biển', 'Sea shell', 0], ['🦆', 'Vịt', 'Duck', 1]
+  ];
+  var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
+  function emojiCanvas(ch, faceLeft) {
+    var c = document.createElement('canvas'); c.width = 230; c.height = 230;
+    var g = c.getContext('2d');
+    g.font = '180px ' + EMOJI_FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
+    g.fillText(ch, 115, 125);
+    var d = g.getImageData(0, 0, 230, 230).data, x0 = 230, y0 = 230, x1 = -1, y1 = -1;
+    for (var y = 0; y < 230; y++) for (var x = 0; x < 230; x++) if (d[(y * 230 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return null;
+    var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
+    var og = o.getContext('2d');
+    if (faceLeft) { og.translate(o.width, 0); og.scale(-1, 1); }     /* our creatures swim facing right */
+    og.drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+    return o;
+  }
+  /* hide creatures this phone cannot draw (older phones lack the newest emoji) */
+  function supported(ch) {
+    var a = emojiCanvas(ch, 0), b = emojiCanvas('􏿽', 0);
+    if (!a) return false;
+    if (!b) return true;
+    return a.width !== b.width || a.height !== b.height;
+  }
+  var pickDlg = document.getElementById('pick-dlg'), picker = document.getElementById('picker'), built = false;
+  function buildPicker() {
+    if (built) return; built = true;
+    CREATURES.forEach(function (cr) {
+      if (cr[0] !== 'random' && !supported(cr[0])) return;
+      var b = document.createElement('button'), em = document.createElement('span'), nm = document.createElement('span');
+      b.type = 'button'; b.className = 'pick';
+      em.className = 'em'; em.setAttribute('aria-hidden', 'true');
+      if (cr[0] === 'random') { var mini = randomFish(); mini.style.width = '46px'; mini.style.height = 'auto'; em.appendChild(mini); }
+      else em.textContent = cr[0];
+      nm.textContent = lang === 'en' ? cr[2] : cr[1];
+      b.appendChild(em); b.appendChild(nm);
+      b.addEventListener('click', function () {
+        var art = cr[0] === 'random' ? randomFish() : emojiCanvas(cr[0], cr[3]);
+        if (!art) return;
+        var typed = document.getElementById('pname').value.trim();
+        var name = typed || (cr[0] === 'random' ? FISH_NAMES[Math.floor(Math.random() * FISH_NAMES.length)] : nm.textContent);
+        dropFish(art, name, b, pickDlg);
+      });
+      picker.appendChild(b);
+    });
+  }
   document.getElementById('spawn').addEventListener('click', function () {
-    var name = FISH_NAMES[Math.floor(Math.random() * FISH_NAMES.length)];
-    dropFish(randomFish(), name, this, noDialog);
+    buildPicker();
+    document.getElementById('pname').value = '';
+    if (typeof pickDlg.showModal === 'function') pickDlg.showModal(); else pickDlg.setAttribute('open', '');
   });
 
   /* ---------- save picture ---------- */
