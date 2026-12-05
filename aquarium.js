@@ -62,22 +62,58 @@
     f.w = base; f.h = base * ar;
     if (f.h > base * .9) { f.h = base * .9; f.w = f.h / ar; }
   }
-  function makeFish(img, name, id, fed) {
-    var f = { img: shade(sticker(img)), name: name || '', id: id || null, scale: .92 + Math.random() * .16, fed: fed || 0,
+  function makeFish(img, name, id, fed, kind) {
+    var sprite = shade(sticker(img));
+    var f = { img: sprite, rig: rig(sprite), kind: kind || 'swim', name: name || '', id: id || null, fed: fed || 0,
       x: Math.random() * (W || 300), y: 60 + Math.random() * ((H || 300) * .6),
-      vx: 0, vy: 0, dir: Math.random() < .5 ? 1 : -1, face: 1, ph: Math.random() * 6,
-      tx: 0, ty: 0, t: 0, speed: 38 + Math.random() * 30, pulse: 0 };
-    f.face = f.dir; f.yaw = f.dir > 0 ? 0 : Math.PI; f.depth = Math.random(); f.tdepth = f.depth; f.ds = 1;
+      vx: 0, vy: 0, dir: Math.random() < .5 ? 1 : -1, ph: Math.random() * 6, finPh: Math.random() * 6,
+      tx: 0, ty: 0, t: 0, pulse: 0, beat: .3,
+      /* personality: every creature swims a little differently */
+      cruise: 24 + Math.random() * 36, agility: .7 + Math.random() * .8, kickEvery: 1 + Math.random() * 2.4,
+      kick: 0, kickT: Math.random() * 2, jp: Math.random() * 6 };
+    f.yaw = f.dir > 0 ? 0 : Math.PI; f.depth = Math.random(); f.tdepth = f.depth; f.ds = 1;
     sizeFish(f); pickTarget(f);
     return f;
   }
   function pickTarget(f) {
-    f.tx = 40 + Math.random() * Math.max(40, W - 80);
-    f.ty = 40 + Math.random() * Math.max(40, SAND() - 80 - f.h);
+    var hover = Math.random() < .2;          /* sometimes just hang around nearby */
+    f.tx = hover ? f.x + (Math.random() - .5) * 80 : 40 + Math.random() * Math.max(40, W - 80);
+    f.ty = hover ? f.y + (Math.random() - .5) * 40 : 40 + Math.random() * Math.max(40, SAND() - 80 - f.h);
     f.t = 3 + Math.random() * 5;
     f.tdepth = Math.random();
   }
 
+  /* Rig a drawing automatically: cut it into vertical slices, find the body outline,
+     the tail (behind the narrowest point of the back half) and fins (bits sticking out
+     above or below the smoothed body). Head is on the right. */
+  var NS = 14;
+  function rig(c) {
+    var w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
+    var top = [], bot = [], i, x, y;
+    for (i = 0; i < NS; i++) {
+      var x0 = Math.floor(i * w / NS), x1 = Math.max(x0 + 1, Math.floor((i + 1) * w / NS)), t = h, b = -1;
+      for (x = x0; x < x1; x++) {
+        for (y = 0; y < t; y++) if (d[(y * w + x) * 4 + 3] > 60) { t = y; break; }
+        for (y = h - 1; y > b; y--) if (d[(y * w + x) * 4 + 3] > 60) { b = y; break; }
+      }
+      if (b < t) { t = h / 2; b = h / 2; }
+      top.push(t); bot.push(b);
+    }
+    function med(a, i) { var s = a.slice(Math.max(0, i - 3), i + 4).sort(function (p, q) { return p - q; }); return s[s.length >> 1]; }
+    var cTop = [], cBot = [], hgt = [];
+    for (i = 0; i < NS; i++) {
+      var ct = Math.max(top[i], med(top, i)), cb = Math.min(bot[i], med(bot, i));
+      if (ct - top[i] < h * .06) ct = top[i];
+      if (bot[i] - cb < h * .06) cb = bot[i];
+      if (cb < ct) { ct = top[i]; cb = bot[i]; }
+      cTop.push(ct); cBot.push(cb); hgt.push(cb - ct);
+    }
+    var maxH = Math.max.apply(null, hgt), tail = Math.round(NS * .3), minH = 1e9;
+    for (i = 1; i < Math.floor(NS * .55); i++) if (hgt[i] < minH) { minH = hgt[i]; tail = i; }
+    if (minH > maxH * .62) tail = Math.round(NS * .3);
+    for (i = 0; i < tail; i++) { cTop[i] = top[i]; cBot[i] = bot[i]; }   /* the tail fin swings as one piece */
+    return { cTop: cTop, cBot: cBot, tail: tail, sw: w / NS };
+  }
   /* starter fish, drawn in code so the tank is never empty */
   function starter(body, belly, fin) {
     var c = document.createElement('canvas'); c.width = 240; c.height = 150;
@@ -116,35 +152,53 @@
   function removeStarters() { fish = fish.filter(function (f) { return !f.starter; }); }
 
   /* ---------- drawing ---------- */
-  /* 2.5D swimming: the body is cut into vertical slices placed in 3D.
-     The tail sweeps toward/away from the viewer, turns rotate the body in perspective,
-     and depth (near/far in the tank) changes size and haze. */
+  /* Living animation: the body follows a bending spine. A travelling wave runs from head to tail
+     in the picture plane, the tail also sweeps toward/away from the viewer (perspective), the tail
+     fin swings harder behind its joint, and fins above/below the body flap on their own rhythm. */
   function drawFish(f, time) {
-    var img = f.img, w = f.w, h = f.h;
+    var img = f.img, R = f.rig, w = f.w, h = f.h, sy = h / img.height, IH = img.height;
     var ds = .6 + .5 * f.depth; f.ds = ds;
     var pul = 1 + f.pulse * .15;
-    var left = Math.cos(f.yaw) < 0, yaw = left ? Math.PI - f.yaw : f.yaw;
-    var cy = Math.cos(yaw), sy = Math.sin(yaw);
-    var speed = Math.min(1.6, Math.hypot(f.vx, f.vy) / 60);
-    var bend = w * (.08 + .07 * speed);
-    var N = 16, F = w * 3.2, sw = img.width / N, xs = [], ps = [], i;
-    for (i = 0; i <= N; i++) {
-      var u = i / N, k = Math.max(0, .65 - u) / .65;         /* 1 at the tail tip, 0 for the front third */
-      var xl = (u - .5) * w;
-      var zl = Math.sin(f.ph - i * .42) * bend * k * k;      /* sideways sweep, toward/away from us */
-      var X = xl * cy - zl * sy, Z = xl * sy + zl * cy;
-      var p = F / (F - Z);
-      xs.push(X * p); ps.push(p);
+    var left = Math.cos(f.yaw) < 0, yaw = left ? Math.PI - f.yaw : f.yaw, cyw = Math.cos(yaw), syw = Math.sin(yaw);
+    var swim = f.kind === 'swim' || f.kind === 'float';
+    var amp = swim ? h * (.035 + .085 * f.beat) * (f.kind === 'float' ? .4 : 1) : h * .015;
+    var lat = swim ? w * (.04 + .07 * f.beat) : 0;
+    var F = w * 3.2, LAM = 5.2, i, j, P = [];
+    for (j = 0; j <= NS; j++) {
+      var u = j / NS, k = Math.pow(Math.max(0, (.7 - u) / .7), 1.5);
+      if (j <= R.tail) k = Math.min(1.5, k * 1.3 + .12);
+      var wave = f.ph - u * LAM;
+      var xl = (u - .5) * w, yl = Math.sin(wave) * amp * k, zl = Math.cos(wave) * lat * k;
+      var X = xl * cyw - zl * syw, Z = xl * syw + zl * cyw, p = F / (F - Z);
+      P.push([X * p, yl * p, p]);
     }
     ctx.save();
     ctx.globalAlpha = .55 + .45 * f.depth;
     ctx.translate(f.x, f.y);
+    if (f.kind === 'bottom') { ctx.translate(0, -Math.abs(Math.sin(f.ph * .9)) * 2.5); ctx.rotate(Math.sin(f.ph * .9) * .05); }
     ctx.scale((left ? -1 : 1) * ds * pul, ds * pul);
-    ctx.rotate(Math.max(-.35, Math.min(.35, f.vy / 140)));
-    for (i = 0; i < N; i++) {
-      var x0 = xs[i], x1 = Math.max(xs[i + 1], x0 + .3), hh = h * (ps[i] + ps[i + 1]) / 2;
-      var bob = Math.sin(f.ph - i * .42) * h * .012;
-      ctx.drawImage(img, i * sw, 0, sw + .5, img.height, x0, -hh / 2 + bob, x1 - x0 + .6, hh);
+    if (f.kind === 'jelly') { var sq = Math.sin(f.jp); ctx.scale(1 + sq * .07, 1 - sq * .1); }
+    else ctx.rotate(Math.max(-.35, Math.min(.35, Math.atan2(f.vy, Math.abs(f.vx) + 20) * .8)));
+    var finA = f.kind === 'jelly' ? .3 : .22;
+    for (i = 0; i < NS; i++) {
+      var a = P[i], b = P[i + 1], len = Math.hypot(b[0] - a[0], b[1] - a[1]), pm = (a[2] + b[2]) / 2;
+      var th = Math.atan2(b[1] - a[1], b[0] - a[0]), sx0 = i * R.sw;
+      var ct = R.cTop[i], cb = R.cBot[i];
+      ctx.save();
+      ctx.translate((a[0] + b[0]) / 2, (a[1] + b[1]) / 2); ctx.rotate(th);
+      var dw = Math.max(.4, len) + 1.4, hx = -dw / 2, k2 = sy * pm, y0 = (ct - IH / 2) * k2, y1 = (cb - IH / 2) * k2;
+      if (cb > ct) ctx.drawImage(img, sx0, ct, R.sw + .5, cb - ct, hx, y0, dw, y1 - y0);
+      if (ct > 0.5) {                                   /* fin above the body */
+        var fs = 1 + finA * Math.sin(f.finPh + i * .7), sk = .22 * Math.sin(f.finPh + i * .5);
+        ctx.save(); ctx.translate(0, y0); ctx.transform(1, 0, -sk, 1, 0, 0); ctx.scale(1, fs);
+        ctx.drawImage(img, sx0, 0, R.sw + .5, ct, hx, -ct * k2, dw, ct * k2 + .8); ctx.restore();
+      }
+      if (cb < IH - .5) {                               /* fin / legs / tentacles below */
+        var fs2 = 1 + finA * Math.sin(f.finPh + i * .7 + Math.PI), sk2 = .22 * Math.sin(f.finPh + i * .5 + 1.5);
+        ctx.save(); ctx.translate(0, y1); ctx.transform(1, 0, sk2, 1, 0, 0); ctx.scale(1, fs2);
+        ctx.drawImage(img, sx0, cb, R.sw + .5, IH - cb, hx, -.8, dw, (IH - cb) * k2 + .8); ctx.restore();
+      }
+      ctx.restore();
     }
     ctx.restore();
   }
@@ -349,25 +403,59 @@
     pellets = pellets.filter(function (p) { return p.age < 14; });
     stepFx(dt);
 
+    var sight = Math.max(W, H) * .75;
     fish.forEach(function (f) {
-      var target = null, best = 1e9;
-      pellets.forEach(function (p) { var d = Math.hypot(p.x - f.x, p.y - f.y); if (d < best) { best = d; target = p; } });
-      var tx = f.tx, ty = f.ty, sp = f.speed;
-      if (target && best < Math.max(W, H)) { tx = target.x; ty = target.y; sp = f.speed * 2.4; f.tdepth = .85; }
-      else { f.t -= dt; if (f.t <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 20) pickTarget(f); }
-      var dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1;
-      var ax = dx / d * sp, ay = dy / d * sp * .6;
-      f.vx += (ax - f.vx) * Math.min(1, dt * 1.4);
-      f.vy += (ay - f.vy) * Math.min(1, dt * 1.4);
+      var target = null, best = 1e9, excited = false, tx, ty;
+      if (f.kind !== 'float') pellets.forEach(function (p) { var d = Math.hypot(p.x - f.x, p.y - f.y); if (d < best && d < sight) { best = d; target = p; } });
+      if (target) { tx = target.x; ty = target.y; excited = true; f.tdepth = .85; }
+      else { f.t -= dt; if (f.t <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 24) pickTarget(f); tx = f.tx; ty = f.ty; }
+      var hh = f.h * (f.ds || 1);
+      if (f.kind === 'bottom') ty = floor - hh * .4;
+      if (f.kind === 'float') ty = 26 + hh * .3;
+      var dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1, ux = dx / d, uy = dy / d;
+      /* keep a little personal space */
+      fish.forEach(function (o) {
+        if (o === f || Math.abs(f.depth - o.depth) > .35) return;
+        var ox = f.x - o.x, oy = f.y - o.y, od = Math.hypot(ox, oy) || 1, rr = (f.w * (f.ds || 1) + o.w * (o.ds || 1)) * .42;
+        if (od < rr) { var push = (rr - od) / rr * 1.5; ux += ox / od * push; uy += oy / od * push; }
+      });
+      if (f.x < 30) ux += .8; if (f.x > W - 30) ux -= .8;
+      var n = Math.hypot(ux, uy) || 1; ux /= n; uy /= n;
+      /* burst-and-glide: short kicks of the tail, then coasting */
+      f.kickT -= dt;
+      if (f.kickT <= 0) { f.kick = .3 + Math.random() * .35; f.kickT = (excited ? .45 : f.kickEvery) * (.7 + Math.random() * .6); }
+      f.kick = Math.max(0, f.kick - dt);
+      var thrust = f.kick > 0 ? 1 : 0;
+      var maxS = f.cruise * (excited ? 2.3 : 1) * (f.kind === 'bottom' ? .45 : f.kind === 'jelly' ? .35 : f.kind === 'float' ? .6 : 1);
+      var want = maxS * (.45 + .75 * thrust) * (excited ? 1 : .35 + .65 * Math.min(1, d / 80));
+      var acc = (thrust ? 2.2 : .7) * f.agility;
+      var vyScale = f.kind === 'swim' ? .7 : f.kind === 'jelly' ? .5 : 0;
+      f.vx += (ux * want - f.vx) * Math.min(1, dt * acc);
+      f.vy += (uy * want * vyScale - f.vy) * Math.min(1, dt * acc);
+      if (f.kind === 'jelly') {                         /* pulse upward, then drift down */
+        f.jp += dt * 2.2;
+        if (Math.sin(f.jp) > .95 && !f.jUp) { f.vy -= excited ? 30 : 20; f.jUp = true; }
+        if (Math.sin(f.jp) < 0) f.jUp = false;
+        f.vy += 7 * dt;
+      }
       f.x += f.vx * dt; f.y += f.vy * dt;
-      f.y = Math.max(f.h / 2 + 12, Math.min(floor - f.h / 2, f.y));
-      if (Math.abs(f.vx) > 6) f.dir = f.vx > 0 ? 1 : -1;
-      f.yaw += ((f.dir > 0 ? 0 : Math.PI) - f.yaw) * Math.min(1, dt * 3.2);
+      if (f.kind === 'bottom' || f.kind === 'float') f.y += (ty - f.y) * Math.min(1, dt * 3);
+      f.y = Math.max(hh / 2 + 12, Math.min(floor - hh * .35, f.y));
+      f.x = Math.max(-20, Math.min(W + 20, f.x));
+      /* smooth turns: the body rotates through the turn, slowing down while it does */
+      if (Math.abs(f.vx) > 8 && f.kind !== 'jelly') f.dir = f.vx > 0 ? 1 : -1;
+      f.yaw += ((f.dir > 0 ? 0 : Math.PI) - f.yaw) * Math.min(1, dt * 2.4 * f.agility);
+      var mid = Math.abs(Math.sin(f.yaw));
+      f.vx *= 1 - mid * dt * 2;
+      /* tail beat follows effort: faster when kicking, turning or chasing food, slow idle wave otherwise */
+      var spd = Math.hypot(f.vx, f.vy) / Math.max(1, f.cruise);
+      f.beat += ((thrust ? 1 : .25) * Math.min(1.4, .4 + spd) + mid * .6 - f.beat) * Math.min(1, dt * 4);
+      f.ph += dt * (2.2 + 7 * f.beat);
+      f.finPh += dt * (3 + 2.5 * f.beat);
       f.depth += (f.tdepth - f.depth) * Math.min(1, dt * .35);
-      f.ph += dt * (4 + Math.abs(f.vx) / 12);
       f.pulse = Math.max(0, f.pulse - dt * 2);
-      if (target && Math.hypot(target.x - f.x - f.dir * f.w * .35, target.y - f.y) < f.h * .55 + 6) {
-        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; burst(f.x + f.dir * f.w * .4, f.y); feed(f);
+      if (target && Math.hypot(target.x - f.x - f.dir * f.w * f.ds * .35, target.y - f.y) < hh * .55 + 8) {
+        pellets.splice(pellets.indexOf(target), 1); f.pulse = 1; burst(f.x + f.dir * f.w * f.ds * .4, f.y); feed(f);
       }
     });
   }
@@ -553,12 +641,13 @@
   dlg.querySelectorAll('input[name=mode]').forEach(function (r) { r.addEventListener('change', build); });
   document.getElementById('flip').addEventListener('click', function () { flipped = !flipped; build(); });
   document.getElementById('drop').addEventListener('click', function () { if (result) dropFish(result, nameIn.value, this, dlg); });
-  function dropFish(result, rawName, btnEl, dlg) {
+  function dropFish(result, rawName, btnEl, dlg, kind) {
+    kind = kind || 'swim';
     var name = rawName.trim().slice(0, 20), id = 'f' + Date.now();
     if (cloud && cloud.current) {
       var btn = btnEl; btn.disabled = true;
       var data = packImage(result);
-      cloud.sb.from('aquarium_fish').insert({ class_id: cloud.current, name: name, image: data }).select('id,name,image,created_by,fed').single()
+      cloud.sb.from('aquarium_fish').insert({ class_id: cloud.current, name: name, image: data, kind: kind }).select('id,name,image,created_by,fed,kind').single()
         .then(function (r) {
           btn.disabled = false;
           if (r.error) { alert(TXT.upErr); return; }
@@ -572,11 +661,11 @@
     }
     var small = toCanvas(result, 260);
     removeStarters();
-    var f = makeFish(small, name, id);
+    var f = makeFish(small, name, id, 0, kind);
     f.x = 40 + Math.random() * Math.max(10, W - 80); f.y = 44; f.pulse = 1;
     fish.push(f);
     var list = loadSaved();
-    list.push({ id: id, name: name, img: small.toDataURL('image/png') });
+    list.push({ id: id, name: name, kind: kind, img: small.toDataURL('image/png') });
     if (list.length > 24) list = list.slice(-24);
     writeSaved(list);
     if (fish.length > 24) fish.shift();
@@ -689,10 +778,10 @@
     ['random', 'Cá ngẫu nhiên', 'Random fish', 0],
     ['🐟', 'Cá xanh', 'Blue fish', 1], ['🐠', 'Cá nhiệt đới', 'Tropical fish', 1], ['🐡', 'Cá nóc', 'Pufferfish', 1],
     ['🦈', 'Cá mập', 'Shark', 1], ['🐬', 'Cá heo', 'Dolphin', 1], ['🐳', 'Cá voi phun nước', 'Spouting whale', 1],
-    ['🐋', 'Cá voi xanh', 'Blue whale', 1], ['🐢', 'Rùa biển', 'Sea turtle', 1], ['🐙', 'Bạch tuộc', 'Octopus', 0],
-    ['🦑', 'Mực', 'Squid', 0], ['🦀', 'Cua', 'Crab', 0], ['🦞', 'Tôm hùm', 'Lobster', 0], ['🦐', 'Tôm', 'Shrimp', 1],
-    ['🪼', 'Sứa', 'Jellyfish', 0], ['🦭', 'Hải cẩu', 'Seal', 1], ['🦦', 'Rái cá', 'Otter', 1], ['🐧', 'Chim cánh cụt', 'Penguin', 0],
-    ['🐊', 'Cá sấu', 'Crocodile', 1], ['🐸', 'Ếch', 'Frog', 0], ['🐚', 'Ốc biển', 'Sea shell', 0], ['🦆', 'Vịt', 'Duck', 1]
+    ['🐋', 'Cá voi xanh', 'Blue whale', 1], ['🐢', 'Rùa biển', 'Sea turtle', 1], ['🐙', 'Bạch tuộc', 'Octopus', 0, 'jelly'],
+    ['🦑', 'Mực', 'Squid', 0], ['🦀', 'Cua', 'Crab', 0, 'bottom'], ['🦞', 'Tôm hùm', 'Lobster', 0, 'bottom'], ['🦐', 'Tôm', 'Shrimp', 1],
+    ['🪼', 'Sứa', 'Jellyfish', 0, 'jelly'], ['🦭', 'Hải cẩu', 'Seal', 1], ['🦦', 'Rái cá', 'Otter', 1], ['🐧', 'Chim cánh cụt', 'Penguin', 0],
+    ['🐊', 'Cá sấu', 'Crocodile', 1], ['🐸', 'Ếch', 'Frog', 0], ['🐚', 'Ốc biển', 'Sea shell', 0, 'bottom'], ['🦆', 'Vịt', 'Duck', 1, 'float']
   ];
   var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
   function emojiCanvas(ch, faceLeft) {
@@ -733,7 +822,7 @@
         if (!art) return;
         var typed = document.getElementById('pname').value.trim();
         var name = typed || (cr[0] === 'random' ? FISH_NAMES[Math.floor(Math.random() * FISH_NAMES.length)] : nm.textContent);
-        dropFish(art, name, b, pickDlg);
+        dropFish(art, name, b, pickDlg, cr[4] || 'swim');
       });
       picker.appendChild(b);
     });
@@ -778,16 +867,16 @@
     return url;
   }
   function cloudFish(row, img) {
-    var f = makeFish(img, row.name, row.id, row.fed);
+    var f = makeFish(img, row.name, row.id, row.fed, row.kind);
     f.cloud = true; f.canDelete = cloud.manage || row.created_by === cloud.uid;
     return f;
   }
   function loadLocal() {
-    return Promise.all(loadSaved().map(function (s) { return imgFromData(s.img).then(function (i) { return i ? makeFish(i, s.name, s.id, s.fed) : null; }); }))
+    return Promise.all(loadSaved().map(function (s) { return imgFromData(s.img).then(function (i) { return i ? makeFish(i, s.name, s.id, s.fed, s.kind) : null; }); }))
       .then(function (list) { return list.filter(Boolean); });
   }
   function loadClass(cid) {
-    return cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed').eq('class_id', cid).order('created_at')
+    return cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind').eq('class_id', cid).order('created_at')
       .then(function (r) {
         if (r.error) return [];
         return Promise.all(r.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }));
@@ -819,7 +908,7 @@
       fish = fish.filter(function (f) { return !f.cloud || ids.indexOf(f.id) >= 0; });
       var missing = ids.filter(function (id) { return !have[id]; });
       if (!missing.length) { if (!fish.length) addStarters(); updateCount(); return; }
-      cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed').in('id', missing).then(function (r2) {
+      cloud.sb.from('aquarium_fish').select('id,name,image,created_by,fed,kind').in('id', missing).then(function (r2) {
         if (r2.error || cloud.current !== cid) return;
         Promise.all(r2.data.map(function (row) { return imgFromData(row.image).then(function (i) { return i ? cloudFish(row, i) : null; }); }))
           .then(function (list) {
