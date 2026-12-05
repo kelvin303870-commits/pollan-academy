@@ -63,17 +63,19 @@
     if (f.h > base * .9) { f.h = base * .9; f.w = f.h / ar; }
   }
   function makeFish(img, name, id, fed) {
-    var f = { img: sticker(img), name: name || '', id: id || null, scale: .92 + Math.random() * .16, fed: fed || 0,
+    var f = { img: shade(sticker(img)), name: name || '', id: id || null, scale: .92 + Math.random() * .16, fed: fed || 0,
       x: Math.random() * (W || 300), y: 60 + Math.random() * ((H || 300) * .6),
       vx: 0, vy: 0, dir: Math.random() < .5 ? 1 : -1, face: 1, ph: Math.random() * 6,
       tx: 0, ty: 0, t: 0, speed: 38 + Math.random() * 30, pulse: 0 };
-    f.face = f.dir; sizeFish(f); pickTarget(f);
+    f.face = f.dir; f.yaw = f.dir > 0 ? 0 : Math.PI; f.depth = Math.random(); f.tdepth = f.depth; f.ds = 1;
+    sizeFish(f); pickTarget(f);
     return f;
   }
   function pickTarget(f) {
     f.tx = 40 + Math.random() * Math.max(40, W - 80);
     f.ty = 40 + Math.random() * Math.max(40, SAND() - 80 - f.h);
     f.t = 3 + Math.random() * 5;
+    f.tdepth = Math.random();
   }
 
   /* starter fish, drawn in code so the tank is never empty */
@@ -114,22 +116,60 @@
   function removeStarters() { fish = fish.filter(function (f) { return !f.starter; }); }
 
   /* ---------- drawing ---------- */
+  /* 2.5D swimming: the body is cut into vertical slices placed in 3D.
+     The tail sweeps toward/away from the viewer, turns rotate the body in perspective,
+     and depth (near/far in the tank) changes size and haze. */
   function drawFish(f, time) {
     var img = f.img, w = f.w, h = f.h;
-    var amp = h * .07 * (1 + Math.min(1.5, Math.abs(f.vx) / 60));
-    var strips = 14, sw = img.width / strips, dw = w / strips;
-    var s = 1 + f.pulse * .18;
+    var ds = .6 + .5 * f.depth; f.ds = ds;
+    var pul = 1 + f.pulse * .15;
+    var left = Math.cos(f.yaw) < 0, yaw = left ? Math.PI - f.yaw : f.yaw;
+    var cy = Math.cos(yaw), sy = Math.sin(yaw);
+    var speed = Math.min(1.6, Math.hypot(f.vx, f.vy) / 60);
+    var bend = w * (.08 + .07 * speed);
+    var N = 16, F = w * 3.2, sw = img.width / N, xs = [], ps = [], i;
+    for (i = 0; i <= N; i++) {
+      var u = i / N, k = Math.max(0, .65 - u) / .65;         /* 1 at the tail tip, 0 for the front third */
+      var xl = (u - .5) * w;
+      var zl = Math.sin(f.ph - i * .42) * bend * k * k;      /* sideways sweep, toward/away from us */
+      var X = xl * cy - zl * sy, Z = xl * sy + zl * cy;
+      var p = F / (F - Z);
+      xs.push(X * p); ps.push(p);
+    }
     ctx.save();
+    ctx.globalAlpha = .55 + .45 * f.depth;
     ctx.translate(f.x, f.y);
-    ctx.scale(f.face * s, s);
-    ctx.rotate(Math.max(-.35, Math.min(.35, f.vy / 140)) * f.face);
-    ctx.translate(-w / 2, -h / 2);
-    for (var i = 0; i < strips; i++) {
-      var k = 1 - (i + .5) / strips;          // 1 at tail (left), 0 at head (right)
-      var off = Math.sin(f.ph - i * .45) * amp * k * k;
-      ctx.drawImage(img, i * sw, 0, sw + .6, img.height, i * dw, off, dw + .6, h);
+    ctx.scale((left ? -1 : 1) * ds * pul, ds * pul);
+    ctx.rotate(Math.max(-.35, Math.min(.35, f.vy / 140)));
+    for (i = 0; i < N; i++) {
+      var x0 = xs[i], x1 = Math.max(xs[i + 1], x0 + .3), hh = h * (ps[i] + ps[i + 1]) / 2;
+      var bob = Math.sin(f.ph - i * .42) * h * .012;
+      ctx.drawImage(img, i * sw, 0, sw + .5, img.height, x0, -hh / 2 + bob, x1 - x0 + .6, hh);
     }
     ctx.restore();
+  }
+  function drawShadows() {
+    var sy = SAND();
+    fish.forEach(function (f) {
+      var ds = f.ds || 1, up = Math.max(0, Math.min(1, (sy - f.y) / (sy * .9)));
+      var r = f.w * ds * (.48 - .22 * up);
+      ctx.fillStyle = 'rgba(15,45,70,' + (.26 * (1 - up * .65) * (.45 + .55 * f.depth)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.ellipse(f.x, sy + 10 - (1 - f.depth) * 6, r, r * .16, 0, 0, 7); ctx.fill();
+    });
+  }
+  /* rounded look: light from above, darker belly, soft highlight */
+  function shade(c) {
+    var g = c.getContext('2d'), W2 = c.width, H2 = c.height;
+    g.globalCompositeOperation = 'source-atop';
+    var gr = g.createLinearGradient(0, 0, 0, H2);
+    gr.addColorStop(0, 'rgba(255,255,255,.30)'); gr.addColorStop(.4, 'rgba(255,255,255,0)');
+    gr.addColorStop(.6, 'rgba(0,25,55,0)'); gr.addColorStop(1, 'rgba(0,25,55,.34)');
+    g.fillStyle = gr; g.fillRect(0, 0, W2, H2);
+    var rg = g.createRadialGradient(W2 * .62, H2 * .32, 1, W2 * .62, H2 * .32, Math.max(W2, H2) * .35);
+    rg.addColorStop(0, 'rgba(255,255,255,.25)'); rg.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = rg; g.fillRect(0, 0, W2, H2);
+    g.globalCompositeOperation = 'source-over';
+    return c;
   }
 
   /* Pollan Lagoon: sunny water, shimmering light, kelp, coral, plankton */
@@ -313,7 +353,7 @@
       var target = null, best = 1e9;
       pellets.forEach(function (p) { var d = Math.hypot(p.x - f.x, p.y - f.y); if (d < best) { best = d; target = p; } });
       var tx = f.tx, ty = f.ty, sp = f.speed;
-      if (target && best < Math.max(W, H)) { tx = target.x; ty = target.y; sp = f.speed * 2.4; }
+      if (target && best < Math.max(W, H)) { tx = target.x; ty = target.y; sp = f.speed * 2.4; f.tdepth = .85; }
       else { f.t -= dt; if (f.t <= 0 || Math.hypot(f.tx - f.x, f.ty - f.y) < 20) pickTarget(f); }
       var dx = tx - f.x, dy = ty - f.y, d = Math.hypot(dx, dy) || 1;
       var ax = dx / d * sp, ay = dy / d * sp * .6;
@@ -322,7 +362,8 @@
       f.x += f.vx * dt; f.y += f.vy * dt;
       f.y = Math.max(f.h / 2 + 12, Math.min(floor - f.h / 2, f.y));
       if (Math.abs(f.vx) > 6) f.dir = f.vx > 0 ? 1 : -1;
-      f.face += (f.dir - f.face) * Math.min(1, dt * 6);
+      f.yaw += ((f.dir > 0 ? 0 : Math.PI) - f.yaw) * Math.min(1, dt * 3.2);
+      f.depth += (f.tdepth - f.depth) * Math.min(1, dt * .35);
       f.ph += dt * (4 + Math.abs(f.vx) / 12);
       f.pulse = Math.max(0, f.pulse - dt * 2);
       if (target && Math.hypot(target.x - f.x - f.dir * f.w * .35, target.y - f.y) < f.h * .55 + 6) {
@@ -335,7 +376,8 @@
     var t = ts / 1000, dt = Math.min(.05, last ? t - last : 0); last = t;
     step(dt, t);
     drawScene(t);
-    fish.forEach(function (f) { drawFish(f, t); });
+    drawShadows();
+    fish.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (f) { drawFish(f, t); });
     drawOverlay();
     if (pop.fish) placePop();
     requestAnimationFrame(frame);
@@ -358,7 +400,7 @@
     var r = cv.getBoundingClientRect(), x = e.clientX - r.left, y = e.clientY - r.top;
     for (var i = fish.length - 1; i >= 0; i--) {
       var f = fish[i];
-      if (Math.abs(x - f.x) < f.w / 2 + 6 && Math.abs(y - f.y) < f.h / 2 + 6) {
+      if (Math.abs(x - f.x) < f.w * (f.ds || 1) / 2 + 8 && Math.abs(y - f.y) < f.h * (f.ds || 1) / 2 + 8) {
         pop.fish = f; popName.textContent = f.name || TXT.fish; pop.hidden = false; placePop();
         document.getElementById('pop-remove').hidden = f.canDelete === false;
         f.pulse = 1; f.vx += f.dir * 140; return;
