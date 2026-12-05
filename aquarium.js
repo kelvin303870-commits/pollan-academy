@@ -25,6 +25,8 @@
   VI_TXT.grew = 'Lớn lên:'; VI_TXT.stages = ['Bé', 'Thiếu niên', 'Trưởng thành', 'Khổng lồ'];
   EN_TXT.grew = 'Grew up:'; EN_TXT.stages = ['Baby', 'Young', 'Adult', 'Giant'];
   VI_TXT.pickName = 'Tên (không bắt buộc)'; EN_TXT.pickName = 'Name (optional)';
+  VI_TXT.emptyA = 'Bể đang trống!'; VI_TXT.emptyB = 'Bấm “Thêm sinh vật biển” hoặc “Vẽ cá” bên dưới';
+  EN_TXT.emptyA = 'The tank is empty!'; EN_TXT.emptyB = 'Tap “Add a sea creature” or “Draw a fish” below';
   var TXT = lang === 'en' ? EN_TXT : VI_TXT;
   /* growth stages: size jumps only when a fish reaches 5, 15 and 30 meals */
   var STAGE_AT = [0, 5, 15, 30], STAGE_SIZE = [1, 1.45, 1.95, 2.5];
@@ -150,7 +152,8 @@
   function imgFromData(url) { return new Promise(function (res) { var i = new Image(); i.onload = function () { res(i); }; i.onerror = function () { res(null); }; i.src = url; }); }
 
   var starters = [];
-  function addStarters() {
+  function addStarters() { /* the tank now starts empty and shows a hint instead */ }
+  function oldStarters() {
     starters = [starter('#5DAE72', '#D7EEDD', '#1A7D3D'), starter('#F4A340', '#FFE2A8', '#E0662E'), starter('#5AA9E6', '#D6ECFF', '#2F6FB2')]
       .map(function (c, i) { var f = makeFish(c, ['Pollan', 'Cam', 'Bơ'][i]); f.starter = true; return f; });
     fish = fish.concat(starters);
@@ -332,6 +335,24 @@
     scene.dots.forEach(function (d) { ctx.fillRect(d.x, d.y, 2, 2); });
   }
 
+  /* friendly hint while the tank has no creatures */
+  function drawEmptyHint(t) {
+    var a = TXT.emptyA, b = TXT.emptyB, fs = Math.max(13, Math.min(17, W / 30));
+    ctx.save();
+    ctx.font = '700 ' + Math.round(fs * 1.35) + 'px "Bricolage Grotesque","Be Vietnam Pro",sans-serif';
+    var wa = ctx.measureText(a).width;
+    ctx.font = '500 ' + Math.round(fs) + 'px "Be Vietnam Pro",sans-serif';
+    var wb = Math.min(ctx.measureText(b).width, W - 64);
+    var bw = Math.max(wa, wb) + 40, bh = fs * 4.2, x = W / 2 - bw / 2, y = H * .4 - bh / 2 + Math.sin(t * 1.6) * 4, r = 18;
+    ctx.fillStyle = 'rgba(255,255,255,.9)'; ctx.shadowColor = 'rgba(10,50,80,.25)'; ctx.shadowBlur = 16; ctx.shadowOffsetY = 4;
+    ctx.beginPath(); ctx.moveTo(x + r, y); ctx.arcTo(x + bw, y, x + bw, y + bh, r); ctx.arcTo(x + bw, y + bh, x, y + bh, r); ctx.arcTo(x, y + bh, x, y, r); ctx.arcTo(x, y, x + bw, y, r); ctx.closePath(); ctx.fill();
+    ctx.shadowColor = 'transparent'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillStyle = '#153F27';
+    ctx.font = '700 ' + Math.round(fs * 1.35) + 'px "Bricolage Grotesque","Be Vietnam Pro",sans-serif';
+    ctx.fillText(a, W / 2, y + bh * .36);
+    ctx.font = '500 ' + Math.round(fs) + 'px "Be Vietnam Pro",sans-serif'; ctx.fillStyle = '#1A7D3D';
+    ctx.fillText(b, W / 2, y + bh * .7, W - 64);
+    ctx.restore();
+  }
   function drawOverlay() {
     bubbles.forEach(function (b) {
       ctx.strokeStyle = 'rgba(255,255,255,.75)'; ctx.lineWidth = 1.5;
@@ -489,6 +510,7 @@
     drawShadows();
     fish.slice().sort(function (a, b) { return a.depth - b.depth; }).forEach(function (f) { drawFish(f, t); });
     drawOverlay();
+    if (!fish.length) drawEmptyHint(t);
     if (pop.fish) placePop();
     requestAnimationFrame(frame);
   }
