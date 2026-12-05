@@ -12,7 +12,7 @@
     t1h: '1. Draw', t1: 'Draw a fish on white paper with its head facing right. Bold colours look best.',
     t2h: '2. Snap', t2: 'Shoot straight down in good light, with white paper all around the fish.',
     t3h: '3. Drop', t3: 'Name your fish and drop it in. A class tank is seen only by that class\'s teachers and parents. The on-device tank never uploads anything.',
-    drawBtn: 'Draw a fish', boardTitle: 'Biggest fish in the tank', boardNote: 'Tap the water to drop food. The more a fish eats, the bigger it grows.',
+    spawnBtn: 'Release a new fish', drawBtn: 'Draw a fish', boardTitle: 'Biggest fish in the tank', boardNote: 'Tap the water to drop food. The more a fish eats, the bigger it grows.',
     drawTitle: 'Draw your fish', padHint: 'Draw the fish facing right →', thin: 'Thin', thick: 'Medium', fat: 'Thick', undo: 'Undo', clear: 'Clear',
     classTank: 'Class tank', localNote: 'This tank lives only on this device.', loginLink: 'Log in to open your class tank →', full: 'Full screen',
     newFish: 'Your new fish', busy: 'Working…', modeCut: 'Cut out paper', modeShape: 'Fish frame',
@@ -50,7 +50,8 @@
   /* ---------- fish ---------- */
   var SAND = function () { return H - Math.max(26, H * .07); };
   function sizeFish(f) {
-    var base = Math.max(80, Math.min(140, W * .24)) * f.scale * (1 + Math.min(30, f.fed || 0) * .035);
+    /* every fish starts small and only grows by eating (up to 2.5x after 30 meals) */
+    var base = Math.max(46, Math.min(72, W * .12)) * (1 + Math.min(30, f.fed || 0) * .05);
     var ar = f.img.height / f.img.width;
     f.w = base; f.h = base * ar;
     if (f.h > base * .9) { f.h = base * .9; f.w = f.h / ar; }
@@ -505,7 +506,7 @@
           if (r.error) { alert(TXT.upErr); return; }
           return imgFromData(r.data.image).then(function (img) {
             removeStarters();
-            var f = cloudFish(r.data, img); f.x = W / 2; f.y = 30; f.pulse = 1;
+            var f = cloudFish(r.data, img); f.x = 40 + Math.random() * Math.max(10, W - 80); f.y = 44; f.pulse = 1;
             fish.push(f); updateCount(); dlg.close();
           });
         }, function () { btn.disabled = false; alert(TXT.upErr); });
@@ -514,7 +515,7 @@
     var small = toCanvas(result, 260);
     removeStarters();
     var f = makeFish(small, name, id);
-    f.x = W / 2; f.y = 30; f.pulse = 1;
+    f.x = 40 + Math.random() * Math.max(10, W - 80); f.y = 44; f.pulse = 1;
     fish.push(f);
     var list = loadSaved();
     list.push({ id: id, name: name, img: small.toDataURL('image/png') });
@@ -584,6 +585,51 @@
     var out = document.createElement('canvas'); out.width = Math.max(20, x1 - x0); out.height = Math.max(12, y1 - y0);
     out.getContext('2d').drawImage(pad, x0, y0, out.width, out.height, 0, 0, out.width, out.height);
     dropFish(out, document.getElementById('dname').value, this, drawDlg);
+  });
+
+  /* ---------- release a ready-made fish (random colours, shape and pattern) ---------- */
+  var FISH_NAMES = lang === 'en'
+    ? ['Mango', 'Kiwi', 'Peach', 'Berry', 'Lemon', 'Plum', 'Coco', 'Pepper', 'Mint', 'Bean', 'Pip', 'Sunny']
+    : ['Xoài', 'Mít', 'Cam', 'Bơ', 'Ổi', 'Na', 'Mận', 'Dừa', 'Chanh', 'Nho', 'Đào', 'Kiwi'];
+  function rnd(a, b) { return a + Math.random() * (b - a); }
+  function randomFish() {
+    var c = document.createElement('canvas'); c.width = 240; c.height = 150;
+    var g = c.getContext('2d'), hue = Math.floor(rnd(0, 360)), hue2 = (hue + rnd(30, 180)) % 360;
+    var body = 'hsl(' + hue + ',75%,58%)', belly = 'hsl(' + hue + ',85%,86%)', fin = 'hsl(' + hue2 + ',70%,55%)';
+    var rx = rnd(72, 96), ry = rnd(36, 54), cx = 142, cy = 75;
+    g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#1F3B2B';
+    /* tail: forked or round */
+    g.fillStyle = fin; g.beginPath();
+    var tx = cx - rx + 8;
+    if (Math.random() < .5) { g.moveTo(tx, cy); g.lineTo(10, cy - ry * .95); g.lineTo(36, cy); g.lineTo(10, cy + ry * .95); }
+    else { g.moveTo(tx, cy); g.quadraticCurveTo(0, cy - ry * 1.3, 14, cy); g.quadraticCurveTo(0, cy + ry * 1.3, tx, cy); }
+    g.closePath(); g.fill(); g.stroke();
+    /* top fin */
+    g.beginPath(); g.moveTo(cx - 30, cy - ry + 6); g.quadraticCurveTo(cx - 5, cy - ry - rnd(18, 32), cx + 30, cy - ry + 8); g.fill(); g.stroke();
+    /* body */
+    var gr = g.createLinearGradient(0, cy - ry, 0, cy + ry); gr.addColorStop(0, body); gr.addColorStop(1, belly);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill();
+    /* pattern, clipped to the body */
+    g.save(); g.clip();
+    var pat = Math.floor(rnd(0, 3)); g.fillStyle = fin; g.strokeStyle = fin;
+    if (pat === 0) { g.lineWidth = 9; for (var s = -1; s <= 1; s++) { g.beginPath(); g.moveTo(cx + s * 34, cy - ry); g.quadraticCurveTo(cx + s * 34 + 10, cy, cx + s * 34, cy + ry); g.stroke(); } }
+    else if (pat === 1) { for (var d = 0; d < 7; d++) { g.beginPath(); g.arc(rnd(cx - rx * .6, cx + rx * .5), rnd(cy - ry * .7, cy + ry * .3), rnd(5, 10), 0, 7); g.fill(); } }
+    g.restore();
+    g.lineWidth = 5; g.strokeStyle = '#1F3B2B'; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.stroke();
+    /* gill, eye, smile */
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.45)'; g.beginPath(); g.arc(cx + rx * .35, cy, ry * .55, -1.1, 1.1); g.stroke();
+    var ex = cx + rx * .62, ey = cy - ry * .25;
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex, ey, 11, 0, 7); g.fill();
+    g.lineWidth = 2.5; g.strokeStyle = '#1F3B2B'; g.stroke();
+    g.fillStyle = '#1F3B2B'; g.beginPath(); g.arc(ex + 3, ey, 5.5, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(ex + 5, ey - 2.5, 1.8, 0, 7); g.fill();
+    g.strokeStyle = '#1F3B2B'; g.lineWidth = 3; g.beginPath(); g.arc(cx + rx * .82, cy + ry * .2, 7, .2, 1.6); g.stroke();
+    return c;
+  }
+  var noDialog = { close: function () {} };
+  document.getElementById('spawn').addEventListener('click', function () {
+    var name = FISH_NAMES[Math.floor(Math.random() * FISH_NAMES.length)];
+    dropFish(randomFish(), name, this, noDialog);
   });
 
   /* ---------- save picture ---------- */
@@ -667,7 +713,7 @@
           .then(function (list) {
             list = list.filter(Boolean); if (!list.length) return;
             removeStarters();
-            list.forEach(function (f) { f.x = W / 2; f.y = 30; f.pulse = 1; fish.push(f); });
+            list.forEach(function (f) { f.x = 40 + Math.random() * Math.max(10, W - 80); f.y = 44; f.pulse = 1; fish.push(f); });
             updateCount();
           });
       });
