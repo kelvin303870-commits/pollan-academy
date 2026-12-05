@@ -40,6 +40,13 @@
     .swatches input:focus-visible+span{outline:3px solid var(--sprout);outline-offset:4px}
     .tools{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
     .seg.seg-3{grid-template-columns:repeat(3,1fr);flex:1 1 100%}
+    #pad-erase[aria-pressed=true]{background:var(--mint,#D7EEDD);border-color:#1A7D3D;color:#153F27}
+    .themes{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:4px 0 18px}
+    .themes .lbl{font-weight:600;font-size:.95rem;margin-right:4px}
+    .themes button{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:6px 14px 6px 8px;border-radius:999px;border:2px solid #CFE3D4;background:#fff;font:inherit;font-size:.92rem;cursor:pointer}
+    .themes button .sw{width:26px;height:26px;border-radius:50%;box-shadow:inset 0 0 0 2px rgba(0,0,0,.08)}
+    .themes button[aria-checked=true]{border-color:#1A7D3D;background:#EAF4EC;font-weight:700}
+    .themes button:focus-visible{outline:3px solid #5DAE72;outline-offset:2px}
     .tools .btn{flex:1}
     #tank{display:block;width:100%;height:min(68vh,560px);min-height:340px;touch-action:manipulation;cursor:pointer}
     .count{position:absolute;top:.75rem;left:.75rem;padding:.3rem .7rem;border-radius:999px;background:rgba(255,255,255,.88);color:var(--forest);font-size:.8125rem;font-weight:600;pointer-events:none}
@@ -146,6 +153,13 @@
         <span data-t="full">Toàn màn hình</span>
       </button>
     </div>
+    <div class="themes" role="radiogroup" aria-labelledby="themes-lbl">
+      <span class="lbl" id="themes-lbl" data-t="water">Màu nước:</span>
+      <button type="button" role="radio" data-theme="day"><span class="sw" style="background:linear-gradient(#9BE7EF,#1E78A6)"></span><span data-t="thDay">Ban ngày</span></button>
+      <button type="button" role="radio" data-theme="sunset"><span class="sw" style="background:linear-gradient(#FFD6A0,#9B5FA8)"></span><span data-t="thSunset">Hoàng hôn</span></button>
+      <button type="button" role="radio" data-theme="night"><span class="sw" style="background:linear-gradient(#3A6FB0,#0C2148)"></span><span data-t="thNight">Ban đêm</span></button>
+      <button type="button" role="radio" data-theme="mint"><span class="sw" style="background:linear-gradient(#C8F5DC,#2F9E86)"></span><span data-t="thMint">Bạc hà</span></button>
+    </div>
 
     <section class="board" aria-labelledby="board-title">
       <h2 id="board-title" data-t="boardTitle">Cá to nhất bể</h2>
@@ -193,6 +207,7 @@
           <label><input type="radio" name="brush" value="26"><span data-t="fat">To</span></label>
         </div>
         <button class="btn btn-ghost btn-sm" type="button" id="pad-undo" data-t="undo">Hoàn tác</button>
+        <button class="btn btn-ghost btn-sm" type="button" id="pad-erase" aria-pressed="false" data-t="erase">Tẩy</button>
         <button class="btn btn-ghost btn-sm" type="button" id="pad-clear" data-t="clear">Xoá hết</button>
       </div>
       <div class="field">
@@ -218,6 +233,6 @@
     </form>
   </dialog>
 
-  <script src="aquarium.js?v=20261205j"></script>
+  <script src="aquarium.js?v=20261205k"></script>
 </body>
 </html>

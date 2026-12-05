@@ -17,7 +17,8 @@
     classTank: 'Class tank', localNote: 'This tank lives only on this device.', loginLink: 'Log in to open your class tank →', full: 'Full screen',
     newFish: 'Your new fish', busy: 'Working…', modeCut: 'Cut out paper', modeShape: 'Fish frame',
     modeNote: 'Drawing on paper: choose "Cut out paper". Any other photo: choose "Fish frame".',
-    flip: 'Flip direction', name: 'Fish name (optional)', cancel: 'Cancel', drop: 'Drop in tank'
+    flip: 'Flip direction', name: 'Fish name (optional)', cancel: 'Cancel', drop: 'Drop in tank',
+    erase: 'Erase', water: 'Water colour:', thDay: 'Day', thSunset: 'Sunset', thNight: 'Night', thMint: 'Mint'
   };
   var VI_TXT = { count: '{n} chú cá', tank: 'Bể cá', fish: 'Cá', saved: 'bo-ca-pollan.png', err: 'Không đọc được ảnh này. Hãy thử ảnh khác.', upErr: 'Chưa thả được cá vào bể lớp. Kiểm tra mạng rồi thử lại.', meals: '{n} lần ăn', noMeals: 'Chưa có cá nào được cho ăn.', empty: 'Hãy vẽ một chú cá trước nhé!' };
   var EN_TXT = { count: '{n} fish', tank: 'Fish tank', fish: 'Fish', saved: 'pollan-aquarium.png', err: 'Could not read this photo. Please try another.', upErr: 'Could not add the fish to the class tank. Check your connection and try again.', meals: '{n} meals', noMeals: 'No fish has been fed yet.', empty: 'Draw a fish first!' };
@@ -70,15 +71,17 @@
       tx: 0, ty: 0, t: 0, pulse: 0, beat: .3,
       /* personality: every creature swims a little differently */
       cruise: 24 + Math.random() * 36, agility: .7 + Math.random() * .8, kickEvery: 1 + Math.random() * 2.4,
-      kick: 0, kickT: Math.random() * 2, jp: Math.random() * 6 };
+      kick: 0, kickT: Math.random() * 2, jp: Math.random() * 6, zone: Math.random() };
     f.yaw = f.dir > 0 ? 0 : Math.PI; f.depth = Math.random(); f.tdepth = f.depth; f.ds = 1;
+    if (f.kind === 'fast') { f.agility *= 1.4; f.kickEvery *= .7; }
+    if (f.kind === 'slow' || f.kind === 'upright') { f.kickEvery *= 1.8; f.agility *= .7; }
     sizeFish(f); pickTarget(f);
     return f;
   }
   function pickTarget(f) {
     var hover = Math.random() < .2;          /* sometimes just hang around nearby */
     f.tx = hover ? f.x + (Math.random() - .5) * 80 : 40 + Math.random() * Math.max(40, W - 80);
-    f.ty = hover ? f.y + (Math.random() - .5) * 40 : 40 + Math.random() * Math.max(40, SAND() - 80 - f.h);
+    f.ty = hover ? f.y + (Math.random() - .5) * 40 : 40 + ((f.zone != null ? f.zone : .5) * .65 + Math.random() * .35) * Math.max(40, SAND() - 80 - f.h);
     f.t = 3 + Math.random() * 5;
     f.tdepth = Math.random();
   }
@@ -87,6 +90,9 @@
      the tail (behind the narrowest point of the back half) and fins (bits sticking out
      above or below the smoothed body). Head is on the right. */
   var NS = 14;
+  /* swimming styles: fast hunters, slow cruisers, bottom walkers, pulsing jellies, surface floaters, upright drifters */
+  var KIND_SPEED = { fast: 1.7, slow: .55, bottom: .45, jelly: .35, float: .6, upright: .3 };
+  var KIND_VY = { bottom: 0, float: 0, jelly: .5, upright: .9, slow: .6 };
   function rig(c) {
     var w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data;
     var top = [], bot = [], i, x, y;
@@ -160,7 +166,7 @@
     var ds = .6 + .5 * f.depth; f.ds = ds;
     var pul = 1 + f.pulse * .15;
     var left = Math.cos(f.yaw) < 0, yaw = left ? Math.PI - f.yaw : f.yaw, cyw = Math.cos(yaw), syw = Math.sin(yaw);
-    var swim = f.kind === 'swim' || f.kind === 'float';
+    var swim = f.kind !== 'bottom' && f.kind !== 'jelly' && f.kind !== 'upright';
     var amp = swim ? h * (.035 + .085 * f.beat) * (f.kind === 'float' ? .4 : 1) : h * .015;
     var lat = swim ? w * (.04 + .07 * f.beat) : 0;
     var F = w * 3.2, LAM = 5.2, i, j, P = [];
@@ -178,6 +184,7 @@
     if (f.kind === 'bottom') { ctx.translate(0, -Math.abs(Math.sin(f.ph * .9)) * 2.5); ctx.rotate(Math.sin(f.ph * .9) * .05); }
     ctx.scale((left ? -1 : 1) * ds * pul, ds * pul);
     if (f.kind === 'jelly') { var sq = Math.sin(f.jp); ctx.scale(1 + sq * .07, 1 - sq * .1); }
+    else if (f.kind === 'upright') ctx.rotate(Math.sin(f.ph * .35) * .1);
     else ctx.rotate(Math.max(-.35, Math.min(.35, Math.atan2(f.vy, Math.abs(f.vx) + 20) * .8)));
     var finA = f.kind === 'jelly' ? .3 : .22;
     for (i = 0; i < NS; i++) {
@@ -228,6 +235,20 @@
 
   /* Pollan Lagoon: sunny water, shimmering light, kelp, coral, plankton */
   var scene = null, fx = [];
+  /* water colour themes the player can pick */
+  var THEMES = {
+    day: ['#9BE7EF', '#45B8D2', '#1E78A6', '#155B85', '#F6E3B0', '#E2C688'],
+    sunset: ['#FFD6A0', '#F59E8B', '#9B5FA8', '#4B3A80', '#F7D9B5', '#D9A982'],
+    night: ['#3A6FB0', '#24508F', '#163A70', '#0C2148', '#C9C2A8', '#9C947A'],
+    mint: ['#C8F5DC', '#7FD6B0', '#2F9E86', '#1B6B66', '#F3EBC8', '#D8C99A']
+  };
+  var theme = 'day';
+  try { theme = localStorage.getItem('pollan-tank-theme') || 'day'; } catch (e) {}
+  if (!THEMES[theme]) theme = 'day';
+  var themeBtns = document.querySelectorAll('[data-theme]');
+  function showTheme() { themeBtns.forEach(function (b) { b.setAttribute('aria-checked', b.getAttribute('data-theme') === theme ? 'true' : 'false'); }); }
+  themeBtns.forEach(function (b) { b.addEventListener('click', function () { theme = b.getAttribute('data-theme'); showTheme(); try { localStorage.setItem('pollan-tank-theme', theme); } catch (e) {} }); });
+  showTheme();
   function buildScene() {
     var sy = SAND(), i;
     scene = { kelp: [], coral: [], plankton: [], dots: [], hills: [] };
@@ -243,7 +264,8 @@
     if (!scene) buildScene();
     var sy = SAND(), i;
     var g = ctx.createLinearGradient(0, 0, 0, H);
-    g.addColorStop(0, '#9BE7EF'); g.addColorStop(.3, '#45B8D2'); g.addColorStop(.75, '#1E78A6'); g.addColorStop(1, '#155B85');
+    var TH = THEMES[theme] || THEMES.day;
+    g.addColorStop(0, TH[0]); g.addColorStop(.3, TH[1]); g.addColorStop(.75, TH[2]); g.addColorStop(1, TH[3]);
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
     /* sun beams */
     ctx.save(); ctx.globalCompositeOperation = 'lighter';
@@ -301,7 +323,7 @@
     });
     /* sand */
     var sg = ctx.createLinearGradient(0, sy, 0, H);
-    sg.addColorStop(0, '#F6E3B0'); sg.addColorStop(1, '#E2C688');
+    sg.addColorStop(0, TH[4]); sg.addColorStop(1, TH[5]);
     ctx.fillStyle = sg;
     ctx.beginPath(); ctx.moveTo(0, H);
     for (i = 0; i <= 24; i++) ctx.lineTo(W * i / 24, sy + Math.sin(i * 1.3) * 4 + Math.sin(i * .5) * 3);
@@ -426,10 +448,10 @@
       if (f.kickT <= 0) { f.kick = .3 + Math.random() * .35; f.kickT = (excited ? .45 : f.kickEvery) * (.7 + Math.random() * .6); }
       f.kick = Math.max(0, f.kick - dt);
       var thrust = f.kick > 0 ? 1 : 0;
-      var maxS = f.cruise * (excited ? 2.3 : 1) * (f.kind === 'bottom' ? .45 : f.kind === 'jelly' ? .35 : f.kind === 'float' ? .6 : 1);
+      var maxS = f.cruise * (excited ? 2.3 : 1) * (KIND_SPEED[f.kind] || 1);
       var want = maxS * (.45 + .75 * thrust) * (excited ? 1 : .35 + .65 * Math.min(1, d / 80));
       var acc = (thrust ? 2.2 : .7) * f.agility;
-      var vyScale = f.kind === 'swim' ? .7 : f.kind === 'jelly' ? .5 : 0;
+      var vyScale = KIND_VY[f.kind] != null ? KIND_VY[f.kind] : .7;
       f.vx += (ux * want - f.vx) * Math.min(1, dt * acc);
       f.vy += (uy * want * vyScale - f.vy) * Math.min(1, dt * acc);
       if (f.kind === 'jelly') {                         /* pulse upward, then drift down */
@@ -681,11 +703,16 @@
     var l = document.createElement('label'), r = document.createElement('input'), s = document.createElement('span');
     r.type = 'radio'; r.name = 'color'; r.value = c; r.checked = i === 0; r.setAttribute('aria-label', c);
     s.style.background = c;
-    r.addEventListener('change', function () { penColor = c; });
+    r.addEventListener('change', function () { penColor = c; setErase(false); });
     l.appendChild(r); l.appendChild(s); sw.appendChild(l);
   });
   function brush() { return +drawDlg.querySelector('input[name=brush]:checked').value; }
   function paintStroke(st) {
+    pg.globalCompositeOperation = st.e ? 'destination-out' : 'source-over';
+    paintInk(st);
+    pg.globalCompositeOperation = 'source-over';
+  }
+  function paintInk(st) {
     pg.strokeStyle = st.c; pg.fillStyle = st.c; pg.lineWidth = st.w; pg.lineCap = 'round'; pg.lineJoin = 'round';
     if (st.p.length === 1) { pg.beginPath(); pg.arc(st.p[0][0], st.p[0][1], st.w / 2, 0, 7); pg.fill(); return; }
     pg.beginPath(); pg.moveTo(st.p[0][0], st.p[0][1]);
@@ -703,16 +730,22 @@
   }
   pad.addEventListener('pointerdown', function (e) {
     e.preventDefault(); pad.setPointerCapture(e.pointerId);
-    cur = { c: penColor, w: brush() * pad.width / 640, p: [padPoint(e)] }; strokes.push(cur); repaint();
+    cur = { c: penColor, w: brush() * pad.width / 640 * (erasing ? 1.8 : 1), p: [padPoint(e)], e: erasing }; strokes.push(cur); repaint();
   });
   pad.addEventListener('pointermove', function (e) {
     if (!cur) return;
     var p = padPoint(e), q = cur.p[cur.p.length - 1];
     if (Math.abs(p[0] - q[0]) + Math.abs(p[1] - q[1]) < 1.5) return;
     cur.p.push(p);
+    pg.globalCompositeOperation = cur.e ? 'destination-out' : 'source-over';
     pg.strokeStyle = cur.c; pg.lineWidth = cur.w; pg.lineCap = 'round';
     pg.beginPath(); pg.moveTo(q[0], q[1]); pg.lineTo(p[0], p[1]); pg.stroke();
+    pg.globalCompositeOperation = 'source-over';
   });
+  /* eraser: rubs out ink; picking a colour switches back to the pen */
+  var erasing = false, eraseBtn = document.getElementById('pad-erase');
+  function setErase(on) { erasing = on; eraseBtn.setAttribute('aria-pressed', on ? 'true' : 'false'); }
+  eraseBtn.addEventListener('click', function () { setErase(!erasing); });
   ['pointerup', 'pointercancel', 'pointerleave'].forEach(function (ev) { pad.addEventListener(ev, function () { cur = null; }); });
   document.getElementById('pad-undo').addEventListener('click', function () { strokes.pop(); repaint(); });
   document.getElementById('pad-clear').addEventListener('click', function () { strokes = []; repaint(); });
@@ -739,16 +772,17 @@
     ? ['Mango', 'Kiwi', 'Peach', 'Berry', 'Lemon', 'Plum', 'Coco', 'Pepper', 'Mint', 'Bean', 'Pip', 'Sunny']
     : ['Xoài', 'Mít', 'Cam', 'Bơ', 'Ổi', 'Na', 'Mận', 'Dừa', 'Chanh', 'Nho', 'Đào', 'Kiwi'];
   function rnd(a, b) { return a + Math.random() * (b - a); }
-  function randomFish() {
-    var c = document.createElement('canvas'); c.width = 240; c.height = 150;
-    var g = c.getContext('2d'), hue = Math.floor(rnd(0, 360)), hue2 = (hue + rnd(30, 180)) % 360;
+  function randomFish(o) {
+    o = o || {};
+    var c = document.createElement('canvas'); c.width = 240; c.height = 170;
+    var g = c.getContext('2d'), hue = o.hue != null ? o.hue : Math.floor(rnd(0, 360)), hue2 = o.hue2 != null ? o.hue2 : (hue + rnd(30, 180)) % 360;
     var body = 'hsl(' + hue + ',75%,58%)', belly = 'hsl(' + hue + ',85%,86%)', fin = 'hsl(' + hue2 + ',70%,55%)';
-    var rx = rnd(72, 96), ry = rnd(36, 54), cx = 142, cy = 75;
+    var rx = o.rx || rnd(72, 96), ry = o.ry || rnd(36, 54), cx = 142, cy = 85;
     g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = '#1F3B2B';
     /* tail: forked or round */
     g.fillStyle = fin; g.beginPath();
     var tx = cx - rx + 8;
-    if (Math.random() < .5) { g.moveTo(tx, cy); g.lineTo(10, cy - ry * .95); g.lineTo(36, cy); g.lineTo(10, cy + ry * .95); }
+    if (o.fork != null ? o.fork : Math.random() < .5) { g.moveTo(tx, cy); g.lineTo(10, cy - ry * .95); g.lineTo(36, cy); g.lineTo(10, cy + ry * .95); }
     else { g.moveTo(tx, cy); g.quadraticCurveTo(0, cy - ry * 1.3, 14, cy); g.quadraticCurveTo(0, cy + ry * 1.3, tx, cy); }
     g.closePath(); g.fill(); g.stroke();
     /* top fin */
@@ -758,7 +792,7 @@
     g.fillStyle = gr; g.beginPath(); g.ellipse(cx, cy, rx, ry, 0, 0, 7); g.fill();
     /* pattern, clipped to the body */
     g.save(); g.clip();
-    var pat = Math.floor(rnd(0, 3)); g.fillStyle = fin; g.strokeStyle = fin;
+    var pat = o.pat != null ? o.pat : Math.floor(rnd(0, 3)); g.fillStyle = o.patColor || fin; g.strokeStyle = o.patColor || fin;
     if (pat === 0) { g.lineWidth = 9; for (var s = -1; s <= 1; s++) { g.beginPath(); g.moveTo(cx + s * 34, cy - ry); g.quadraticCurveTo(cx + s * 34 + 10, cy, cx + s * 34, cy + ry); g.stroke(); } }
     else if (pat === 1) { for (var d = 0; d < 7; d++) { g.beginPath(); g.arc(rnd(cx - rx * .6, cx + rx * .5), rnd(cy - ry * .7, cy + ry * .3), rnd(5, 10), 0, 7); g.fill(); } }
     g.restore();
@@ -774,57 +808,392 @@
     return c;
   }
   /* ---------- sea creature picker ---------- */
-  var CREATURES = [
-    ['random', 'Cá ngẫu nhiên', 'Random fish', 0],
-    ['🐟', 'Cá xanh', 'Blue fish', 1], ['🐠', 'Cá nhiệt đới', 'Tropical fish', 1], ['🐡', 'Cá nóc', 'Pufferfish', 1],
-    ['🦈', 'Cá mập', 'Shark', 1], ['🐬', 'Cá heo', 'Dolphin', 1], ['🐳', 'Cá voi phun nước', 'Spouting whale', 1],
-    ['🐋', 'Cá voi xanh', 'Blue whale', 1], ['🐢', 'Rùa biển', 'Sea turtle', 1], ['🐙', 'Bạch tuộc', 'Octopus', 0, 'jelly'],
-    ['🦑', 'Mực', 'Squid', 0], ['🦀', 'Cua', 'Crab', 0, 'bottom'], ['🦞', 'Tôm hùm', 'Lobster', 0, 'bottom'], ['🦐', 'Tôm', 'Shrimp', 1],
-    ['🪼', 'Sứa', 'Jellyfish', 0, 'jelly'], ['🦭', 'Hải cẩu', 'Seal', 1], ['🦦', 'Rái cá', 'Otter', 1], ['🐧', 'Chim cánh cụt', 'Penguin', 0],
-    ['🐊', 'Cá sấu', 'Crocodile', 1], ['🐸', 'Ếch', 'Frog', 0], ['🐚', 'Ốc biển', 'Sea shell', 0, 'bottom'], ['🦆', 'Vịt', 'Duck', 1, 'float']
-  ];
-  var EMOJI_FONT = '"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif';
-  function emojiCanvas(ch, faceLeft) {
-    var c = document.createElement('canvas'); c.width = 230; c.height = 230;
-    var g = c.getContext('2d');
-    g.font = '180px ' + EMOJI_FONT; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.fillText(ch, 115, 125);
-    var d = g.getImageData(0, 0, 230, 230).data, x0 = 230, y0 = 230, x1 = -1, y1 = -1;
-    for (var y = 0; y < 230; y++) for (var x = 0; x < 230; x++) if (d[(y * 230 + x) * 4 + 3] > 20) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
-    if (x1 < 0) return null;
-    var o = document.createElement('canvas'); o.width = x1 - x0 + 1; o.height = y1 - y0 + 1;
-    var og = o.getContext('2d');
-    if (faceLeft) { og.translate(o.width, 0); og.scale(-1, 1); }     /* our creatures swim facing right */
-    og.drawImage(c, x0, y0, o.width, o.height, 0, 0, o.width, o.height);
+  function seahorse() {
+    var c = document.createElement('canvas'); c.width = 150; c.height = 230;
+    var g = c.getContext('2d'), hue = Math.floor(rnd(20, 60)) + (Math.random() < .4 ? 250 : 0);
+    var gr = g.createLinearGradient(40, 0, 120, 0);
+    gr.addColorStop(0, 'hsl(' + hue + ',80%,62%)'); gr.addColorStop(1, 'hsl(' + hue + ',85%,80%)');
+    g.lineJoin = 'round'; g.lineCap = 'round'; g.lineWidth = 5; g.strokeStyle = '#1F3B2B';
+    /* back fin */
+    g.fillStyle = 'hsl(' + ((hue + 40) % 360) + ',75%,70%)';
+    g.beginPath(); g.moveTo(58, 100); g.quadraticCurveTo(22, 112, 34, 140); g.quadraticCurveTo(48, 132, 60, 128); g.closePath(); g.fill(); g.stroke();
+    /* body: head, snout, belly, curled tail */
+    g.fillStyle = gr; g.beginPath();
+    g.moveTo(70, 42); g.quadraticCurveTo(100, 26, 114, 52); g.lineTo(140, 60); g.lineTo(138, 74); g.lineTo(110, 74);
+    g.quadraticCurveTo(98, 92, 102, 114); g.quadraticCurveTo(110, 156, 86, 176);
+    g.quadraticCurveTo(66, 196, 74, 212); g.quadraticCurveTo(90, 224, 98, 206); g.quadraticCurveTo(100, 194, 86, 196);
+    g.quadraticCurveTo(76, 186, 66, 160); g.quadraticCurveTo(50, 118, 62, 84); g.quadraticCurveTo(60, 58, 70, 42);
+    g.closePath(); g.fill(); g.stroke();
+    /* crown spikes and belly ridges */
+    g.fillStyle = 'hsl(' + hue + ',80%,62%)';
+    g.beginPath(); g.moveTo(74, 40); g.lineTo(80, 22); g.lineTo(88, 34); g.lineTo(94, 20); g.lineTo(100, 34); g.closePath(); g.fill(); g.stroke();
+    g.lineWidth = 2.5; g.strokeStyle = 'rgba(31,59,43,.45)';
+    for (var r = 0; r < 5; r++) { g.beginPath(); g.moveTo(102 - r * 2, 96 + r * 15); g.lineTo(84 - r * 3, 100 + r * 15); g.stroke(); }
+    /* eye */
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(98, 52, 10, 0, 7); g.fill(); g.lineWidth = 2.5; g.strokeStyle = '#1F3B2B'; g.stroke();
+    g.fillStyle = '#1F3B2B'; g.beginPath(); g.arc(101, 52, 5, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(103, 50, 1.6, 0, 7); g.fill();
+    return c;
+  }
+  /* ---------- 50 sea creatures, drawn in code in Pollan's own cartoon style ----------
+     Side-view creatures face right with a clear tail joint so the body rig can bend them. */
+  var INK2 = '#1F3B2B';
+  function newArt(w, h) {
+    var c = document.createElement('canvas'); c.width = w || 360; c.height = h || 260;
+    var g = c.getContext('2d'); g.lineJoin = 'round'; g.lineCap = 'round'; g.strokeStyle = INK2; g.lineWidth = 4.5;
+    return [c, g];
+  }
+  function trimArt(c) {
+    var w = c.width, h = c.height, d = c.getContext('2d').getImageData(0, 0, w, h).data, x0 = w, y0 = h, x1 = -1, y1 = -1;
+    for (var y = 0; y < h; y++) for (var x = 0; x < w; x++) if (d[(y * w + x) * 4 + 3] > 8) { if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; }
+    if (x1 < 0) return c;
+    var o = document.createElement('canvas'); o.width = x1 - x0 + 5; o.height = y1 - y0 + 5;
+    o.getContext('2d').drawImage(c, x0 - 2, y0 - 2, o.width, o.height, 0, 0, o.width, o.height);
     return o;
   }
-  /* hide creatures this phone cannot draw (older phones lack the newest emoji) */
-  function supported(ch) {
-    var a = emojiCanvas(ch, 0), b = emojiCanvas('􏿽', 0);
-    if (!a) return false;
-    if (!b) return true;
-    return a.width !== b.width || a.height !== b.height;
+  function smoothPath(g, pts, close) {
+    g.moveTo(pts[0][0], pts[0][1]);
+    for (var i = 1; i < pts.length - 1; i++) g.quadraticCurveTo(pts[i][0], pts[i][1], (pts[i][0] + pts[i + 1][0]) / 2, (pts[i][1] + pts[i + 1][1]) / 2);
+    g.lineTo(pts[pts.length - 1][0], pts[pts.length - 1][1]);
+    if (close) g.closePath();
   }
+  function blob(g, pts, fill) { g.fillStyle = fill; g.beginPath(); smoothPath(g, pts, true); g.fill(); g.stroke(); }
+  function eyeAt(g, x, y, r) {
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); g.lineWidth = 2.5; g.strokeStyle = INK2; g.stroke();
+    g.fillStyle = INK2; g.beginPath(); g.arc(x + r * .25, y, r * .55, 0, 7); g.fill();
+    g.fillStyle = '#fff'; g.beginPath(); g.arc(x + r * .45, y - r * .3, r * .2, 0, 7); g.fill();
+    g.lineWidth = 4.5;
+  }
+
+  /* one flexible builder for fish, sharks and whales */
+  function fishArt(S) {
+    var a = newArt(), c = a[0], g = a[1];
+    var L = S.L || 200, Ht = S.H || 80, p = S.p || 1, q = S.q || .6, top = S.top || .52;
+    var x0 = 95, cy = 130, T = (S.ts || .75) * Ht, fin = S.fin || S.c1;
+    var mx = Math.pow(p / (p + q), p) * Math.pow(q / (p + q), q);
+    function th(u) { return Ht * (.14 * Math.sqrt(Math.max(0, 1 - u)) + .86 * Math.pow(u, p) * Math.pow(1 - u, q) / mx); }
+    function X(u) { return x0 + u * L; }
+    function TY(u) { return cy - th(u) * top; }
+    function BY(u) { return cy + th(u) * (1 - top); }
+    var s = Math.max(5, th(0) * .5);
+    /* tail */
+    var tt = S.tail || 'fork', ax = x0 + 8;
+    if (tt !== 'none') {
+      g.fillStyle = S.tailC || fin; g.beginPath();
+      if (tt === 'fork') { g.moveTo(ax, cy - s); g.quadraticCurveTo(x0 - T * .4, cy - T * .5, x0 - T * .95, cy - T * .85); g.quadraticCurveTo(x0 - T * .5, cy, x0 - T * .95, cy + T * .85); g.quadraticCurveTo(x0 - T * .4, cy + T * .5, ax, cy + s); }
+      else if (tt === 'crescent') { g.moveTo(ax, cy - s); g.quadraticCurveTo(x0 - T * .2, cy - T * .4, x0 - T * .75, cy - T * 1.05); g.quadraticCurveTo(x0 - T * .3, cy, x0 - T * .75, cy + T * 1.05); g.quadraticCurveTo(x0 - T * .2, cy + T * .4, ax, cy + s); }
+      else if (tt === 'round') { g.moveTo(ax, cy - s); g.bezierCurveTo(x0 - T * .6, cy - T * 1.1, x0 - T * 1.2, cy - T * .5, x0 - T, cy); g.bezierCurveTo(x0 - T * 1.2, cy + T * .5, x0 - T * .6, cy + T * 1.1, ax, cy + s); }
+      else if (tt === 'shark') { g.moveTo(ax, cy - s); g.quadraticCurveTo(x0 - T * .3, cy - T * .5, x0 - T * .9, cy - T * 1.15); g.quadraticCurveTo(x0 - T * .45, cy - T * .1, x0 - T * .35, cy + T * .05); g.quadraticCurveTo(x0 - T * .45, cy + T * .35, x0 - T * .55, cy + T * .6); g.quadraticCurveTo(x0 - T * .1, cy + T * .3, ax, cy + s); }
+      else if (tt === 'fluke') { g.moveTo(ax, cy - s); g.quadraticCurveTo(x0 - T * .3, cy - T * .25, x0 - T * .85, cy - T * .55); g.quadraticCurveTo(x0 - T * .45, cy, x0 - T * .85, cy + T * .55); g.quadraticCurveTo(x0 - T * .3, cy + T * .25, ax, cy + s); }
+      else { g.moveTo(ax, cy - s); g.lineTo(x0 - T, cy - T * .9); g.quadraticCurveTo(x0 - T * 1.25, cy, x0 - T, cy + T * .9); g.lineTo(ax, cy + s); }
+      g.closePath(); g.fill(); g.stroke();
+    }
+    /* fins behind the body */
+    function vfin(type, up, col) {
+      if (!type) return;
+      var E = up ? TY : BY, sg = up ? -1 : 1, A, B, h2, pts;
+      if (type === 'spiky') {
+        g.fillStyle = col;
+        for (var k = 0; k < 8; k++) { var u = .3 + k * .06, bx = X(u), by = E(u) + 4 * -sg, hh = Ht * (.95 - k * .07);
+          g.beginPath(); g.moveTo(bx - 5, by); g.lineTo(bx - 10, by + sg * hh); g.lineTo(bx + 5, by); g.closePath(); g.fill(); g.stroke(); }
+        return;
+      }
+      if (type === 'low') { A = .35; B = .72; h2 = Ht * .28; pts = [[X(B), E(B) - sg * 4], [X(B - .06), E(B - .06) + sg * h2 * .7], [X(A + .08), E(A + .08) + sg * h2], [X(A), E(A) - sg * 4]]; }
+      else if (type === 'tall') { A = .3; B = .62; h2 = Ht * .8; pts = [[X(B), E(B) - sg * 4], [X(B - .1), E(B - .1) + sg * h2 * .6], [X(A - .14), E(A) + sg * h2], [X(A - .02), E(A) + sg * h2 * .3], [X(A), E(A) - sg * 4]]; }
+      else if (type === 'shark') { A = .42; B = .62; h2 = Ht * (up ? .62 : .3); pts = [[X(B), E(B) - sg * 4], [X(B - .07), E(B - .07) + sg * h2 * .5], [X(A - .05), E(A) + sg * h2], [X(A + .02), E(A + .02) + sg * h2 * .3], [X(A), E(A) - sg * 4]]; }
+      else if (type === 'sail') { A = .15; B = .82; h2 = Ht * 1.1; pts = [[X(B), E(B) - sg * 4], [X(B - .05), E(B) + sg * h2 * .9], [X(.5), E(.5) + sg * h2], [X(A + .05), E(A) + sg * h2 * .5], [X(A), E(A) - sg * 4]]; }
+      else { A = .06; B = .82; h2 = Ht * .22; pts = [[X(B), E(B) - sg * 4], [X(B - .05), E(B - .05) + sg * h2], [X(.4), E(.4) + sg * h2], [X(A), E(A) + sg * h2 * .6], [X(A - .02), E(A) - sg * 4]]; }
+      blob(g, pts, col);
+    }
+    vfin(S.dorsal, true, S.finC || fin); vfin(S.anal, false, S.finC || fin);
+    if (S.beak) blob(g, [[X(.93), cy - Ht * .02], [X(1) + L * .1, cy - Ht * .02], [X(1) + L * .11, cy + Ht * .12], [X(.93), cy + Ht * .16]], S.c1);
+    /* body */
+    var up = [], dn = [], i;
+    for (i = 0; i <= 22; i++) { var u2 = i / 22; up.push([X(u2), TY(u2)]); dn.push([X(u2), BY(u2)]); }
+    var pts = up.concat(dn.reverse());
+    function bodyPath() { g.beginPath(); smoothPath(g, pts, true); }
+    var gr = g.createLinearGradient(0, cy - Ht * top, 0, cy + Ht * (1 - top));
+    gr.addColorStop(0, S.c1); gr.addColorStop(S.split || .55, S.c1); gr.addColorStop(Math.min(1, (S.split || .55) + .15), S.c2 || S.c1); gr.addColorStop(1, S.c2 || S.c1);
+    bodyPath(); g.fillStyle = gr; g.fill();
+    /* patterns, clipped to the body */
+    g.save(); bodyPath(); g.clip();
+    var pc = S.pc || INK2, pats = [].concat(S.pat || []);
+    pats.forEach(function (pt) {
+      g.fillStyle = pc; g.strokeStyle = pc;
+      if (pt === 'bands') (S.bands || [.75, .45, .15]).forEach(function (u) { var w = Ht * .2; g.fillStyle = S.bandC || '#fff'; g.fillRect(X(u) - w / 2, 0, w, 260); g.strokeStyle = INK2; g.lineWidth = 3; g.strokeRect(X(u) - w / 2, -5, w, 270); });
+      else if (pt === 'vbars') { g.lineWidth = 5; for (var u = .08; u < 1; u += .075) { g.beginPath(); g.moveTo(X(u), 0); g.lineTo(X(u) - 6, 260); g.stroke(); } }
+      else if (pt === 'stripes') { for (var k = 1; k <= 3; k++) g.fillRect(0, cy - Ht * top + k * Ht / 4 - 3, 360, 6); }
+      else if (pt === 'spots') { for (var k2 = 0; k2 < 34; k2++) { g.beginPath(); g.arc(X(rnd(.05, .95)), rnd(cy - Ht * .5, cy + Ht * .4), rnd(2.5, 6), 0, 7); g.fill(); } }
+      else if (pt === 'tiger') { g.lineWidth = 5; for (var u3 = .15; u3 < .85; u3 += .07) { g.beginPath(); g.moveTo(X(u3), TY(u3)); g.lineTo(X(u3) - 4, TY(u3) + Ht * .35); g.stroke(); } }
+      else if (pt === 'wavy') { g.lineWidth = 3.5; for (var u4 = .1; u4 < .85; u4 += .07) { g.beginPath(); g.moveTo(X(u4), TY(u4)); g.quadraticCurveTo(X(u4) + 10, cy - Ht * .2, X(u4) - 2, cy - Ht * .05); g.stroke(); } }
+      else if (pt === 'patch') { g.fillStyle = '#F5F7FA'; g.beginPath(); g.ellipse(X(.55), cy + Ht * .38, L * .38, Ht * .32, 0, 0, 7); g.fill(); g.beginPath(); g.ellipse(X(.84), TY(.84) + Ht * .2, Ht * .2, Ht * .09, -.2, 0, 7); g.fill(); }
+      else if (pt === 'grooves') { g.lineWidth = 2.5; g.strokeStyle = 'rgba(31,59,43,.4)'; for (var k3 = 0; k3 < 4; k3++) { g.beginPath(); g.moveTo(X(.55), BY(.55) - 6 - k3 * 6); g.lineTo(X(.97), BY(.97) - 2 - k3 * 4); g.stroke(); } }
+      else if (pt === 'mask') { g.fillRect(X(S.eyeU || .84) - Ht * .1, 0, Ht * .2, 260); }
+      else if (pt === 'eyespot') { g.beginPath(); g.arc(X(.22), cy - Ht * .08, Ht * .13, 0, 7); g.fill(); g.lineWidth = 3; g.strokeStyle = '#fff'; g.stroke(); }
+      else if (pt === 'tang') { g.beginPath(); g.moveTo(X(.85), TY(.85) + 6); g.quadraticCurveTo(X(.5), cy + Ht * .25, X(.1), TY(.1) + 4); g.quadraticCurveTo(X(.45), cy - Ht * .05, X(.85), TY(.85) + 6); g.fill(); }
+      else if (pt === 'dotline') { for (var u5 = .2; u5 < .9; u5 += .07) { g.beginPath(); g.arc(X(u5), cy - Ht * .12, 3, 0, 7); g.fill(); } }
+    });
+    g.restore();
+    bodyPath(); g.lineWidth = 4.5; g.strokeStyle = INK2; g.stroke();
+    /* extras */
+    if (S.spikes) { g.fillStyle = S.c2 || S.c1; for (i = 2; i < up.length - 2; i += 2) { var pp = up[i], pd = dn[dn.length - 1 - i];
+      [[pp, -1], [pd, 1]].forEach(function (z) { g.beginPath(); g.moveTo(z[0][0] - 4, z[0][1]); g.lineTo(z[0][0] - 2, z[0][1] + z[1] * 11); g.lineTo(z[0][0] + 4, z[0][1]); g.fill(); g.stroke(); }); } }
+    if (S.hump) blob(g, [[X(.78), TY(.78) + 6], [X(.84), TY(.9) - Ht * .2], [X(.95), TY(.95) - Ht * .05], [X(.96), TY(.96) + 6]], S.c1);
+    if (S.sword) { g.fillStyle = S.c1; g.beginPath(); g.moveTo(X(.97), cy - th(.97) * .5); g.lineTo(X(1) + L * S.sword, cy - 2); g.lineTo(X(.97), cy + th(.97) * .2); g.closePath(); g.fill(); g.stroke(); }
+    if (S.tusk) { g.lineWidth = 6; g.strokeStyle = '#F4EBD0'; g.beginPath(); g.moveTo(X(.98), cy - 6); g.lineTo(X(1) + L * .5, cy - 22); g.stroke(); g.lineWidth = 2; g.strokeStyle = INK2; g.stroke(); g.lineWidth = 4.5; }
+    if (S.hammer) { blob(g, [[X(.95), cy - Ht * .6], [X(1) + 6, cy - Ht * .62], [X(1) + 8, cy + Ht * .15], [X(.95), cy + Ht * .12]], S.c1); }
+    if (S.lure) { g.lineWidth = 3; g.beginPath(); g.moveTo(X(.82), TY(.82) + 4); g.quadraticCurveTo(X(.95), TY(.82) - Ht * .7, X(1) + 18, TY(.9) - Ht * .25); g.stroke();
+      g.fillStyle = '#FFF27A'; g.beginPath(); g.arc(X(1) + 18, TY(.9) - Ht * .25, 9, 0, 7); g.fill(); g.lineWidth = 2.5; g.stroke(); g.lineWidth = 4.5; }
+    if (S.pect) {
+      var pcx = X(S.pect === 'wing' ? .5 : .66), pcy = cy + Ht * (S.pect === 'long' ? .3 : .08);
+      g.save(); g.translate(pcx, pcy); g.rotate(S.pect === 'wing' ? -.12 : S.pect === 'long' ? .55 : .5);
+      var prx = S.pect === 'wing' ? L * .42 : S.pect === 'long' ? L * .3 : Ht * .24, pry = S.pect === 'wing' ? Ht * .28 : Ht * .1;
+      g.fillStyle = S.pectC || S.finC || fin; g.beginPath(); g.ellipse(-prx * .55, 0, prx, pry, 0, 0, 7); g.fill(); g.stroke(); g.restore();
+    }
+    if (S.gills) { g.lineWidth = 2.5; for (i = 0; i < S.gills; i++) { g.beginPath(); g.moveTo(X(.72 - i * .025), cy - Ht * .15); g.lineTo(X(.71 - i * .025), cy + Ht * .1); g.stroke(); } g.lineWidth = 4.5; }
+    else { g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.45)'; g.beginPath(); g.arc(X(.68), cy, th(.68) * .35, -1.1, 1.1); g.stroke(); g.strokeStyle = INK2; g.lineWidth = 4.5; }
+    if (S.blow) { g.lineWidth = 3; g.beginPath(); g.arc(X(.8), TY(.8) + 5, 5, Math.PI * 1.1, Math.PI * 1.9); g.stroke(); g.lineWidth = 4.5; }
+    /* face */
+    var eu = S.eyeU || .84, er = S.eye || Ht * .1;
+    if (S.eyeTop) { eyeAt(g, X(.82), TY(.82) + er * .9, er); eyeAt(g, X(.9), TY(.9) + er * 1.1, er * .85); }
+    else if (S.hammer) { eyeAt(g, X(1) + 1, cy - Ht * .5, er * .8); }
+    else eyeAt(g, X(eu), cy - th(eu) * top * .38, er);
+    var mxp = S.beak ? X(1) + L * .1 : X(.985), myp = cy + th(.97) * .15;
+    g.lineWidth = 3;
+    if (S.mouth === 'teeth') { g.fillStyle = '#fff'; g.beginPath(); g.moveTo(mxp - 22, myp); for (i = 0; i < 4; i++) { g.lineTo(mxp - 19 + i * 6, myp + 6); g.lineTo(mxp - 16 + i * 6, myp); } g.closePath(); g.fill(); g.stroke(); }
+    else if (S.mouth === 'lips') { g.fillStyle = '#E8838C'; g.beginPath(); g.ellipse(mxp - 2, myp, 7, 5, 0, 0, 7); g.fill(); g.stroke(); }
+    else if (S.mouth === 'parrot') { g.fillStyle = '#F2F2F2'; g.beginPath(); g.moveTo(mxp - 14, myp - 9); g.quadraticCurveTo(mxp + 10, myp - 6, mxp + 4, myp + 6); g.quadraticCurveTo(mxp - 8, myp + 6, mxp - 14, myp + 2); g.closePath(); g.fill(); g.stroke(); }
+    else { g.beginPath(); g.arc(mxp - 12, myp - 4, 8, .3, 1.5); g.stroke(); }
+    g.lineWidth = 4.5;
+    return trimArt(c);
+  }
+
+  /* special creatures */
+  function jellyArt(col, longT) {
+    var a = newArt(240, longT ? 330 : 280), c = a[0], g = a[1];
+    g.lineWidth = 5;
+    var tcol = col.replace('62%)', '48%)');
+    for (var t = 0; t < 6; t++) { var x = 55 + t * 26; g.strokeStyle = tcol; g.beginPath(); g.moveTo(x, 118);
+      for (var y = 118; y < (longT ? 320 : 250); y += 22) g.quadraticCurveTo(x + (t % 2 ? 12 : -12), y + 11, x, y + 22); g.stroke(); }
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    g.fillStyle = col.replace('62%)', '80%)');
+    [[100, 118], [140, 118]].forEach(function (o) { g.beginPath(); g.moveTo(o[0] - 10, o[1]); g.bezierCurveTo(o[0] - 26, o[1] + 50, o[0] + 20, o[1] + 70, o[0] - 2, o[1] + 120); g.bezierCurveTo(o[0] + 30, o[1] + 70, o[0] + 2, o[1] + 40, o[0] + 12, o[1]); g.closePath(); g.fill(); g.stroke(); });
+    var gr = g.createRadialGradient(110, 60, 10, 120, 90, 100); gr.addColorStop(0, col.replace('62%)', '86%)')); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(28, 120); g.bezierCurveTo(28, 10, 212, 10, 212, 120);
+    for (var k = 0; k < 6; k++) { var xa = 212 - k * 30.7; g.quadraticCurveTo(xa - 15, 136, xa - 30.7, 120); }
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.5)'; g.beginPath(); g.ellipse(85, 55, 26, 12, -.5, 0, 7); g.fill();
+    eyeAt(g, 98, 88, 9); eyeAt(g, 146, 88, 9);
+    g.lineWidth = 3; g.beginPath(); g.arc(122, 98, 10, .3, 2.8); g.stroke();
+    return trimArt(c);
+  }
+  function octopusArt(col) {
+    var a = newArt(300, 280), c = a[0], g = a[1];
+    g.lineWidth = 16; g.strokeStyle = col;
+    for (var k = 0; k < 8; k++) { var bx = 90 + k * 17, dir = k < 4 ? -1 : 1, len = 90 + (k % 3) * 18;
+      g.beginPath(); g.moveTo(bx, 140); g.bezierCurveTo(bx + dir * 20, 140 + len * .5, bx - dir * 30, 140 + len * .8, bx + dir * 25, 140 + len); g.stroke(); }
+    g.lineWidth = 2.5; g.strokeStyle = INK2;
+    for (var k2 = 0; k2 < 8; k2++) { var bx2 = 90 + k2 * 17; g.fillStyle = '#FFE0E6'; for (var s = 0; s < 3; s++) { g.beginPath(); g.arc(bx2 + (k2 < 4 ? -4 : 4), 170 + s * 22, 3.5, 0, 7); g.fill(); } }
+    g.lineWidth = 4.5;
+    var gr = g.createRadialGradient(140, 70, 10, 150, 100, 100); gr.addColorStop(0, '#fff'); gr.addColorStop(.25, col); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(150, 90, 72, 66, 0, 0, 7); g.fill(); g.stroke();
+    eyeAt(g, 128, 110, 12); eyeAt(g, 176, 110, 12);
+    g.lineWidth = 3; g.beginPath(); g.arc(152, 126, 9, .3, 2.8); g.stroke();
+    return trimArt(c);
+  }
+  function squidArt(col, cuttle) {
+    var a = newArt(380, 220), c = a[0], g = a[1];
+    g.lineWidth = 6; g.strokeStyle = col;
+    for (var k = 0; k < 8; k++) { var y = 92 + k * 6; g.beginPath(); g.moveTo(100, y); g.quadraticCurveTo(60, y + (k % 2 ? 14 : -14), cuttle ? 55 : 25 - (k === 3 || k === 4 ? 25 : 0), y + (k - 3.5) * 4); g.stroke(); }
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    if (cuttle) { blob(g, [[110, 70], [200, 52], [300, 70], [320, 110], [300, 150], [200, 168], [110, 150], [100, 110]], col.replace('55%)', '72%)')); }
+    else blob(g, [[300, 110], [345, 70], [330, 110], [345, 150]], col.replace('55%)', '70%)'));
+    var gr = g.createLinearGradient(0, 70, 0, 150); gr.addColorStop(0, col); gr.addColorStop(1, col.replace('55%)', '80%)'));
+    g.fillStyle = gr; g.beginPath();
+    if (cuttle) g.ellipse(210, 110, 95, 40, 0, 0, 7); else { g.moveTo(95, 85); g.quadraticCurveTo(250, 70, 335, 110); g.quadraticCurveTo(250, 150, 95, 135); g.closePath(); }
+    g.fill(); g.stroke();
+    if (cuttle) { g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.4)'; for (var z = 0; z < 6; z++) { g.beginPath(); g.moveTo(150 + z * 22, 78); g.quadraticCurveTo(160 + z * 22, 100, 150 + z * 22, 118); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5; }
+    g.fillStyle = col; g.beginPath(); g.ellipse(105, 110, 24, 26, 0, 0, 7); g.fill(); g.stroke();
+    eyeAt(g, 110, 102, 10);
+    return trimArt(c);
+  }
+  function crabArt(col) {
+    var a = newArt(320, 240), c = a[0], g = a[1];
+    g.lineWidth = 9; g.strokeStyle = col;
+    for (var k = 0; k < 3; k++) { [-1, 1].forEach(function (sd) { var bx = 160 + sd * 50; g.beginPath(); g.moveTo(bx, 150 + k * 10); g.quadraticCurveTo(bx + sd * 50, 140 + k * 14, bx + sd * 62, 190 + k * 12); g.stroke(); }); }
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    [-1, 1].forEach(function (sd) {
+      g.lineWidth = 10; g.strokeStyle = col; g.beginPath(); g.moveTo(160 + sd * 60, 125); g.quadraticCurveTo(160 + sd * 95, 110, 160 + sd * 100, 80); g.stroke();
+      g.strokeStyle = INK2; g.lineWidth = 4.5;
+      blob(g, [[160 + sd * 88, 92], [160 + sd * 128, 48], [160 + sd * 112, 72], [160 + sd * 136, 82], [160 + sd * 108, 104]], col);
+      g.lineWidth = 4; g.beginPath(); g.moveTo(160 + sd * 25, 100); g.lineTo(160 + sd * 30, 70); g.stroke(); g.lineWidth = 4.5;
+      eyeAt(g, 160 + sd * 30, 64, 10);
+    });
+    var gr = g.createRadialGradient(150, 115, 10, 160, 135, 90); gr.addColorStop(0, '#fff'); gr.addColorStop(.2, col); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(160, 140, 74, 46, 0, 0, 7); g.fill(); g.stroke();
+    g.lineWidth = 3; g.beginPath(); g.arc(160, 146, 12, .3, 2.8); g.stroke();
+    return trimArt(c);
+  }
+  function lobsterArt(col) {
+    var a = newArt(400, 220), c = a[0], g = a[1];
+    g.lineWidth = 3; g.beginPath(); g.moveTo(300, 92); g.quadraticCurveTo(360, 40, 395, 60); g.moveTo(300, 96); g.quadraticCurveTo(350, 70, 390, 96); g.stroke(); g.lineWidth = 4.5;
+    g.lineWidth = 5; g.strokeStyle = col; for (var k = 0; k < 4; k++) { g.beginPath(); g.moveTo(200 + k * 20, 128); g.lineTo(190 + k * 20, 160); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5;
+    blob(g, [[45, 100], [12, 70], [20, 110], [12, 150], [45, 120]], col);
+    for (var s = 0; s < 5; s++) { g.fillStyle = col; g.beginPath(); g.ellipse(70 + s * 26, 110, 18, 26 - s, 0, 0, 7); g.fill(); g.stroke(); }
+    g.fillStyle = col; g.beginPath(); g.ellipse(240, 108, 70, 34, 0, 0, 7); g.fill(); g.stroke();
+    g.lineWidth = 9; g.strokeStyle = col; g.beginPath(); g.moveTo(290, 120); g.quadraticCurveTo(320, 140, 335, 130); g.stroke(); g.strokeStyle = INK2; g.lineWidth = 4.5;
+    blob(g, [[325, 118], [380, 108], [362, 128], [384, 142], [330, 146]], col);
+    eyeAt(g, 292, 92, 9);
+    return trimArt(c);
+  }
+  function shrimpArt(col) {
+    var a = newArt(340, 220), c = a[0], g = a[1];
+    g.lineWidth = 2.5; g.beginPath(); g.moveTo(270, 80); g.quadraticCurveTo(320, 30, 338, 60); g.moveTo(272, 84); g.quadraticCurveTo(330, 70, 336, 100); g.stroke(); g.lineWidth = 4.5;
+    g.lineWidth = 4; g.strokeStyle = col; for (var k = 0; k < 5; k++) { g.beginPath(); g.moveTo(150 + k * 22, 140); g.lineTo(142 + k * 22, 168); g.stroke(); } g.strokeStyle = INK2; g.lineWidth = 4.5;
+    blob(g, [[62, 140], [20, 120], [30, 150], [20, 176], [62, 152]], col);
+    var segs = [[80, 140, 20], [105, 125, 24], [135, 114, 27], [168, 108, 29], [200, 106, 30], [235, 104, 32]];
+    segs.forEach(function (sg) { g.fillStyle = col; g.beginPath(); g.ellipse(sg[0], sg[1], sg[2] * .8, sg[2], 0, 0, 7); g.fill(); g.stroke(); });
+    g.fillStyle = col; g.beginPath(); g.ellipse(262, 100, 30, 26, -.2, 0, 7); g.fill(); g.stroke();
+    eyeAt(g, 270, 90, 8);
+    return trimArt(c);
+  }
+  function starArt(col) {
+    var a = newArt(260, 260), c = a[0], g = a[1], pts = [];
+    for (var k = 0; k < 10; k++) { var ang = -Math.PI / 2 + k * Math.PI / 5, r = k % 2 ? 42 : 112; pts.push([130 + Math.cos(ang) * r, 135 + Math.sin(ang) * r]); }
+    var gr = g.createRadialGradient(130, 120, 10, 130, 135, 110); gr.addColorStop(0, '#FFE3B3'); gr.addColorStop(.4, col); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(pts[0][0], pts[0][1]);
+    for (k = 1; k <= 10; k++) { var pq = pts[k % 10], pr = pts[(k - 1) % 10]; g.quadraticCurveTo(pr[0], pr[1], (pr[0] + pq[0]) / 2, (pr[1] + pq[1]) / 2); }
+    g.closePath(); g.fill(); g.stroke();
+    g.fillStyle = 'rgba(255,255,255,.7)'; for (var d = 0; d < 20; d++) { var aa = rnd(0, 6.28), rr = rnd(20, 80); g.beginPath(); g.arc(130 + Math.cos(aa) * rr, 135 + Math.sin(aa) * rr, 3, 0, 7); g.fill(); }
+    eyeAt(g, 115, 125, 9); eyeAt(g, 147, 125, 9);
+    g.lineWidth = 3; g.beginPath(); g.arc(131, 138, 9, .3, 2.8); g.stroke();
+    return trimArt(c);
+  }
+  function urchinArt(col) {
+    var a = newArt(260, 260), c = a[0], g = a[1];
+    g.lineWidth = 5; for (var k = 0; k < 36; k++) { var ang = k / 36 * 6.28; g.strokeStyle = k % 2 ? col : INK2; g.beginPath(); g.moveTo(130 + Math.cos(ang) * 50, 140 + Math.sin(ang) * 44); g.lineTo(130 + Math.cos(ang) * 105, 140 + Math.sin(ang) * 95); g.stroke(); }
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    var gr = g.createRadialGradient(115, 120, 6, 130, 140, 70); gr.addColorStop(0, '#E9D5FF'); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.ellipse(130, 140, 62, 54, 0, 0, 7); g.fill(); g.stroke();
+    eyeAt(g, 112, 136, 10); eyeAt(g, 148, 136, 10);
+    return trimArt(c);
+  }
+  function turtleArt(shell, skin) {
+    var a = newArt(380, 240), c = a[0], g = a[1];
+    blob(g, [[100, 150], [60, 170], [70, 185], [110, 165]], skin);
+    blob(g, [[230, 150], [300, 200], [312, 190], [250, 140]], skin);
+    blob(g, [[250, 118], [290, 95], [325, 92], [340, 112], [320, 132], [280, 134]], skin);
+    eyeAt(g, 318, 106, 8); g.lineWidth = 3; g.beginPath(); g.arc(328, 118, 7, .4, 1.6); g.stroke(); g.lineWidth = 4.5;
+    var gr = g.createLinearGradient(0, 50, 0, 160); gr.addColorStop(0, shell.replace('40%)', '55%)')); gr.addColorStop(1, shell);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(70, 150); g.bezierCurveTo(80, 40, 250, 30, 270, 150); g.quadraticCurveTo(170, 168, 70, 150); g.fill(); g.stroke();
+    g.lineWidth = 3; g.strokeStyle = 'rgba(31,59,43,.55)';
+    [[130, 100], [175, 85], [220, 100], [150, 135], [200, 135]].forEach(function (h) { g.beginPath(); for (var k = 0; k < 6; k++) { var an = k / 6 * 6.28; g.lineTo(h[0] + Math.cos(an) * 20, h[1] + Math.sin(an) * 17); } g.closePath(); g.stroke(); });
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    return trimArt(c);
+  }
+  function mantaArt(col) {
+    var a = newArt(380, 260), c = a[0], g = a[1];
+    g.lineWidth = 4; g.beginPath(); g.moveTo(120, 130); g.quadraticCurveTo(60, 140, 8, 122); g.stroke(); g.lineWidth = 4.5;
+    var gr = g.createLinearGradient(0, 20, 0, 240); gr.addColorStop(0, col); gr.addColorStop(.5, col.replace('35%)', '50%)')); gr.addColorStop(1, col);
+    g.fillStyle = gr; g.beginPath(); g.moveTo(320, 120); g.quadraticCurveTo(270, 60, 210, 18); g.quadraticCurveTo(190, 90, 110, 130);
+    g.quadraticCurveTo(190, 170, 210, 242); g.quadraticCurveTo(270, 180, 320, 140); g.closePath(); g.fill(); g.stroke();
+    blob(g, [[318, 112], [350, 100], [340, 120]], col); blob(g, [[318, 148], [350, 160], [340, 140]], col);
+    g.fillStyle = 'rgba(255,255,255,.45)'; for (var k = 0; k < 10; k++) { g.beginPath(); g.arc(rnd(170, 290), rnd(90, 170), rnd(3, 6), 0, 7); g.fill(); }
+    eyeAt(g, 300, 108, 8); eyeAt(g, 300, 152, 8);
+    return trimArt(c);
+  }
+  function nautilusArt() {
+    var a = newArt(340, 260), c = a[0], g = a[1];
+    g.lineWidth = 5; g.strokeStyle = '#E8A87C'; for (var k = 0; k < 7; k++) { g.beginPath(); g.moveTo(200, 120 + k * 6); g.quadraticCurveTo(250, 118 + k * 8, 300 + (k % 3) * 10, 128 + k * 8); g.stroke(); }
+    g.strokeStyle = INK2; g.lineWidth = 4.5;
+    blob(g, [[190, 100], [240, 96], [252, 130], [230, 160], [190, 160]], '#F0B48A');
+    eyeAt(g, 228, 120, 9);
+    g.fillStyle = '#FBF1E1'; g.beginPath(); g.arc(130, 130, 95, 0, 7); g.fill(); g.stroke();
+    g.save(); g.beginPath(); g.arc(130, 130, 95, 0, 7); g.clip();
+    g.strokeStyle = '#C0703B'; g.lineWidth = 12; for (var s = 0; s < 7; s++) { var an = -2.4 + s * .45; g.beginPath(); g.moveTo(130 + Math.cos(an) * 40, 130 + Math.sin(an) * 40); g.quadraticCurveTo(130 + Math.cos(an + .3) * 80, 130 + Math.sin(an + .3) * 80, 130 + Math.cos(an + .15) * 100, 130 + Math.sin(an + .15) * 100); g.stroke(); }
+    g.restore(); g.strokeStyle = INK2; g.lineWidth = 4;
+    g.beginPath(); for (var t = 0; t < 40; t++) { var an2 = t * .32, rr = 6 + t * 1.6; g.lineTo(130 + Math.cos(an2) * rr * .55, 130 + Math.sin(an2) * rr * .55); } g.stroke();
+    return trimArt(c);
+  }
+
+  /* the collection: [Vietnamese name, English name, art, swim style] */
+  var SPECIES = [
+    ['Cá hề', 'Clownfish', function () { return fishArt({ L: 170, H: 85, p: .9, q: .55, c1: '#FF8A2A', c2: '#FFB566', tail: 'round', dorsal: 'low', anal: 'low', pect: 'small', pat: 'bands', bands: [.8, .5, .14], eye: 9 }); }, 'swim'],
+    ['Cá đuôi gai xanh', 'Blue tang', function () { return fishArt({ L: 180, H: 95, q: .7, c1: '#2F6FE0', c2: '#5A9BF0', tail: 'fan', tailC: '#F7D038', dorsal: 'long', anal: 'long', pect: 'small', pectC: '#F7D038', pat: 'tang', eye: 9 }); }, 'swim'],
+    ['Cá thần tiên', 'Angelfish', function () { return fishArt({ L: 130, H: 110, q: .8, c1: '#F4D35E', c2: '#FFF2B0', tail: 'fan', dorsal: 'tall', anal: 'tall', pat: 'bands', bandC: '#3A3550', bands: [.7, .42], eye: 9 }); }, 'slow'],
+    ['Cá bướm', 'Butterflyfish', function () { return fishArt({ L: 140, H: 115, q: 1.2, c1: '#FFE14D', c2: '#FFF3A6', tail: 'round', dorsal: 'long', anal: 'long', pat: ['mask', 'eyespot'], eye: 8 }); }, 'swim'],
+    ['Cá nóc', 'Pufferfish', function () { return fishArt({ L: 150, H: 125, p: .8, q: .5, c1: '#E9C46A', c2: '#FFF1C9', tail: 'round', ts: .45, dorsal: 'low', pat: 'spots', pc: '#8C6A3F', spikes: 1, eye: 13, mouth: 'lips' }); }, 'slow'],
+    ['Cá nóc hòm', 'Boxfish', function () { return fishArt({ L: 150, H: 95, p: .25, q: .25, c1: '#FFD23F', c2: '#FFE98A', tail: 'round', ts: .5, pat: 'spots', eye: 10, mouth: 'lips' }); }, 'slow'],
+    ['Cá mao tiên', 'Lionfish', function () { return fishArt({ L: 170, H: 85, c1: '#F2A07B', c2: '#FFE3D3', fin: '#F6B596', tail: 'round', dorsal: 'spiky', anal: 'low', pect: 'wing', pat: 'vbars', pc: '#B8432C', eye: 8 }); }, 'slow'],
+    ['Cá vẹt', 'Parrotfish', function () { return fishArt({ L: 190, H: 90, q: .5, c1: '#2EC4B6', c2: '#9BF1E6', fin: '#FF6FA8', tail: 'crescent', dorsal: 'long', anal: 'long', pect: 'small', pat: 'wavy', pc: '#FF6FA8', mouth: 'parrot', eye: 8 }); }, 'swim'],
+    ['Cá bò', 'Triggerfish', function () { return fishArt({ L: 170, H: 100, q: .9, c1: '#3D5A80', c2: '#98C1D9', fin: '#EE6C4D', tail: 'fan', dorsal: 'shark', anal: 'low', pat: 'stripes', pc: '#E0FBFC', eye: 9 }); }, 'swim'],
+    ['Cá mú', 'Grouper', function () { return fishArt({ L: 210, H: 95, q: .55, c1: '#8D6E52', c2: '#D9C2A3', tail: 'round', dorsal: 'long', anal: 'low', pect: 'small', pat: 'spots', pc: '#5A4330', mouth: 'lips', eye: 8 }); }, 'slow'],
+    ['Cá hồng', 'Red snapper', function () { return fishArt({ L: 200, H: 85, q: .7, c1: '#E4572E', c2: '#FFB199', tail: 'fork', dorsal: 'long', anal: 'low', pect: 'small', eye: 9 }); }, 'swim'],
+    ['Cá thu', 'Mackerel', function () { return fishArt({ L: 220, H: 60, p: 1.2, q: .8, c1: '#2B6E8F', c2: '#E6F1F5', split: .45, tail: 'fork', dorsal: 'low', anal: 'low', pat: 'wavy', eye: 7 }); }, 'fast'],
+    ['Cá mòi', 'Sardine', function () { return fishArt({ L: 190, H: 50, p: 1.1, q: .9, c1: '#5B7DA8', c2: '#E8EEF5', split: .45, tail: 'fork', dorsal: 'low', pat: 'dotline', eye: 7 }); }, 'swim'],
+    ['Cá ngừ', 'Tuna', function () { return fishArt({ L: 230, H: 85, p: 1.4, q: .9, c1: '#1F4E79', c2: '#DDE6EE', split: .45, fin: '#F2C230', tail: 'crescent', dorsal: 'shark', anal: 'low', pect: 'small', eye: 8 }); }, 'fast'],
+    ['Cá kiếm', 'Swordfish', function () { return fishArt({ L: 220, H: 70, p: 1.3, q: .9, c1: '#3E5C76', c2: '#C9D6E3', tail: 'crescent', dorsal: 'shark', pect: 'small', sword: .45, eye: 8 }); }, 'fast'],
+    ['Cá cờ', 'Sailfish', function () { return fishArt({ L: 220, H: 65, p: 1.3, q: .9, c1: '#2C5F8A', c2: '#D3E2EE', fin: '#3E7CB1', tail: 'crescent', dorsal: 'sail', pat: 'vbars', pc: 'rgba(255,255,255,.45)', sword: .3, eye: 7 }); }, 'fast'],
+    ['Cá nhồng', 'Barracuda', function () { return fishArt({ L: 260, H: 45, p: 1.2, q: 1.1, c1: '#7A8B99', c2: '#E5E9EC', tail: 'fork', dorsal: 'low', anal: 'low', pat: 'tiger', pc: '#4A5560', mouth: 'teeth', eye: 7 }); }, 'fast'],
+    ['Cá chình', 'Moray eel', function () { return fishArt({ L: 290, H: 46, p: .6, q: .4, c1: '#4E7D3A', c2: '#9CC47C', tail: 'none', dorsal: 'long', anal: 'long', pat: 'spots', pc: '#F2D16B', mouth: 'teeth', eye: 7 }); }, 'swim'],
+    ['Cá lồng đèn', 'Anglerfish', function () { return fishArt({ L: 170, H: 110, p: .7, q: .35, c1: '#4B3F72', c2: '#7E6BA8', tail: 'round', ts: .5, lure: 1, mouth: 'teeth', eye: 7 }); }, 'slow'],
+    ['Cá chuồn', 'Flying fish', function () { return fishArt({ L: 200, H: 55, c1: '#3B7DD8', c2: '#E3EEFA', split: .45, tail: 'fork', dorsal: 'low', pect: 'wing', pectC: '#8FC1F2', eye: 8 }); }, 'fast'],
+    ['Cá mặt trăng', 'Ocean sunfish', function () { return fishArt({ L: 150, H: 140, p: .15, q: .5, c1: '#A9B4C2', c2: '#E4E9EF', tail: 'fan', ts: .35, dorsal: 'tall', anal: 'tall', eye: 10 }); }, 'slow'],
+    ['Cá bơn', 'Flounder', function () { return fishArt({ L: 170, H: 80, p: .9, c1: '#B08A5C', c2: '#D9C09A', tail: 'round', dorsal: 'long', anal: 'long', pat: 'spots', pc: '#7A5C3A', eyeTop: 1, eye: 8 }); }, 'bottom'],
+    ['Cá mập trắng', 'Great white shark', function () { return fishArt({ L: 240, H: 80, p: 1.2, q: .9, c1: '#7F8C99', c2: '#F2F4F6', split: .5, tail: 'shark', dorsal: 'shark', anal: 'shark', pect: 'small', gills: 3, mouth: 'teeth', eye: 6 }); }, 'fast'],
+    ['Cá mập búa', 'Hammerhead shark', function () { return fishArt({ L: 240, H: 75, p: 1.2, q: .9, c1: '#8A9AA8', c2: '#EEF1F4', split: .5, tail: 'shark', dorsal: 'shark', pect: 'small', gills: 3, hammer: 1, eye: 7 }); }, 'fast'],
+    ['Cá mập hổ', 'Tiger shark', function () { return fishArt({ L: 240, H: 80, p: 1.2, q: .9, c1: '#8C8F7A', c2: '#F0EFE6', split: .5, tail: 'shark', dorsal: 'shark', pect: 'small', gills: 3, pat: 'tiger', pc: '#55584A', eye: 6 }); }, 'fast'],
+    ['Cá mập voi', 'Whale shark', function () { return fishArt({ L: 260, H: 85, q: .5, c1: '#3F5E7A', c2: '#DCE6EE', split: .5, tail: 'shark', dorsal: 'shark', pect: 'small', gills: 4, pat: 'spots', pc: '#FFFFFF', eye: 6 }); }, 'slow'],
+    ['Cá kèn', 'Trumpetfish', function () { return fishArt({ L: 290, H: 32, p: .8, q: 1.6, c1: '#D9A441', c2: '#F5E0A8', tail: 'fan', ts: 1.1, dorsal: 'low', eye: 6 }); }, 'swim'],
+    ['Cá Napoleon', 'Humphead wrasse', function () { return fishArt({ L: 200, H: 100, q: .5, c1: '#3FA796', c2: '#9BE0D2', tail: 'round', dorsal: 'long', anal: 'long', pect: 'small', pat: 'wavy', pc: '#2C6E63', hump: 1, mouth: 'lips', eye: 8 }); }, 'slow'],
+    ['Cá hồi', 'Salmon', function () { return fishArt({ L: 210, H: 70, p: 1.1, q: .8, c1: '#8A9BA8', c2: '#F2B5A0', split: .45, tail: 'fork', dorsal: 'low', anal: 'low', pat: 'spots', pc: '#5A6670', eye: 8 }); }, 'swim'],
+    ['Cá chim', 'Pomfret', function () { return fishArt({ L: 140, H: 110, q: .8, c1: '#C8D0D8', c2: '#F2F4F6', tail: 'fork', ts: .9, dorsal: 'tall', anal: 'tall', eye: 9 }); }, 'swim'],
+    ['Cá heo', 'Dolphin', function () { return fishArt({ L: 220, H: 70, p: 1.2, q: .9, c1: '#6C8EAD', c2: '#E9EEF2', split: .5, tail: 'fluke', dorsal: 'shark', pect: 'small', beak: 1, blow: 1, eye: 7 }); }, 'fast'],
+    ['Cá voi xanh', 'Blue whale', function () { return fishArt({ L: 280, H: 75, q: .6, c1: '#4A6D8C', c2: '#B8CAD8', split: .55, tail: 'fluke', dorsal: 'low', pect: 'small', pat: 'grooves', blow: 1, eye: 6 }); }, 'slow'],
+    ['Cá voi sát thủ', 'Orca', function () { return fishArt({ L: 230, H: 80, p: 1.1, q: .7, c1: '#1E1E24', c2: '#1E1E24', tail: 'fluke', dorsal: 'shark', pect: 'small', pat: 'patch', blow: 1, eye: 6 }); }, 'fast'],
+    ['Cá voi trắng', 'Beluga', function () { return fishArt({ L: 210, H: 80, q: .35, c1: '#EEF2F5', c2: '#D8E1E8', tail: 'fluke', pect: 'small', blow: 1, eye: 7 }); }, 'slow'],
+    ['Kỳ lân biển', 'Narwhal', function () { return fishArt({ L: 220, H: 70, q: .5, c1: '#8C9BA6', c2: '#E5EBEF', tail: 'fluke', pect: 'small', pat: 'spots', pc: '#5F6D77', tusk: 1, eye: 7 }); }, 'swim'],
+    ['Cá voi lưng gù', 'Humpback whale', function () { return fishArt({ L: 260, H: 80, q: .6, c1: '#2F3E4C', c2: '#DDE3E8', split: .55, tail: 'fluke', dorsal: 'low', pect: 'long', pectC: '#EEF2F5', pat: 'grooves', blow: 1, eye: 6 }); }, 'slow'],
+    ['Sứa hồng', 'Pink jellyfish', function () { return jellyArt('hsl(330,80%,62%)'); }, 'jelly'],
+    ['Sứa bờm sư tử', 'Lion\'s mane jellyfish', function () { return jellyArt('hsl(28,85%,62%)', 1); }, 'jelly'],
+    ['Sứa mặt trăng', 'Moon jellyfish', function () { return jellyArt('hsl(205,70%,62%)'); }, 'jelly'],
+    ['Bạch tuộc', 'Octopus', function () { return octopusArt('#E76F8A'); }, 'jelly'],
+    ['Mực ống', 'Squid', function () { return squidArt('hsl(350,70%,55%)'); }, 'swim'],
+    ['Mực nang', 'Cuttlefish', function () { return squidArt('hsl(30,55%,55%)', 1); }, 'slow'],
+    ['Cua', 'Crab', function () { return crabArt('#E4572E'); }, 'bottom'],
+    ['Tôm hùm', 'Lobster', function () { return lobsterArt('#D7442B'); }, 'bottom'],
+    ['Tôm', 'Shrimp', function () { return shrimpArt('#F7A072'); }, 'swim'],
+    ['Sao biển', 'Starfish', function () { return starArt('#F28C38'); }, 'bottom'],
+    ['Nhím biển', 'Sea urchin', function () { return urchinArt('#7B4FA8'); }, 'bottom'],
+    ['Rùa biển', 'Sea turtle', function () { return turtleArt('hsl(100,35%,40%)', '#9CC47C'); }, 'slow'],
+    ['Cá ngựa', 'Seahorse', seahorse, 'upright'],
+    ['Cá đuối manta', 'Manta ray', function () { return mantaArt('hsl(210,30%,35%)'); }, 'slow'],
+    ['Ốc anh vũ', 'Nautilus', nautilusArt, 'slow']
+  ];
+
   var pickDlg = document.getElementById('pick-dlg'), picker = document.getElementById('picker'), built = false;
+  function addTile(label, art, onPick) {
+    var b = document.createElement('button'), em = document.createElement('span'), nm = document.createElement('span');
+    b.type = 'button'; b.className = 'pick';
+    em.className = 'em'; em.setAttribute('aria-hidden', 'true');
+    art.style.maxWidth = '64px'; art.style.maxHeight = '46px'; art.style.width = 'auto'; art.style.height = 'auto';
+    em.appendChild(art); nm.textContent = label;
+    b.appendChild(em); b.appendChild(nm);
+    b.addEventListener('click', function () { onPick(b); });
+    picker.appendChild(b);
+  }
   function buildPicker() {
     if (built) return; built = true;
-    CREATURES.forEach(function (cr) {
-      if (cr[0] !== 'random' && !supported(cr[0])) return;
-      var b = document.createElement('button'), em = document.createElement('span'), nm = document.createElement('span');
-      b.type = 'button'; b.className = 'pick';
-      em.className = 'em'; em.setAttribute('aria-hidden', 'true');
-      if (cr[0] === 'random') { var mini = randomFish(); mini.style.width = '46px'; mini.style.height = 'auto'; em.appendChild(mini); }
-      else em.textContent = cr[0];
-      nm.textContent = lang === 'en' ? cr[2] : cr[1];
-      b.appendChild(em); b.appendChild(nm);
-      b.addEventListener('click', function () {
-        var art = cr[0] === 'random' ? randomFish() : emojiCanvas(cr[0], cr[3]);
-        if (!art) return;
+    SPECIES.forEach(function (sp) {
+      var label = lang === 'en' ? sp[1] : sp[0];
+      addTile(label, sp[2](), function (b) {
         var typed = document.getElementById('pname').value.trim();
-        var name = typed || (cr[0] === 'random' ? FISH_NAMES[Math.floor(Math.random() * FISH_NAMES.length)] : nm.textContent);
-        dropFish(art, name, b, pickDlg, cr[4] || 'swim');
+        dropFish(sp[2](), typed || label, b, pickDlg, sp[3]);
       });
-      picker.appendChild(b);
+    });
+    addTile(lang === 'en' ? 'Surprise fish' : 'Cá bất ngờ', randomFish(), function (b) {
+      var typed = document.getElementById('pname').value.trim();
+      dropFish(randomFish(), typed || FISH_NAMES[Math.floor(Math.random() * FISH_NAMES.length)], b, pickDlg, 'swim');
     });
   }
   document.getElementById('spawn').addEventListener('click', function () {
